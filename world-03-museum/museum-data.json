@@ -1,0 +1,36 @@
+{
+  "museumInfo": {
+    "title": "NEXUS GLSL ART GALLERY",
+    "curator": "IA ARCHITECT v5.0",
+    "theme": "Matemática Generativa y Geometría Sagrada"
+  },
+  "exhibits": [
+    {
+      "id": "exhibit-01",
+      "title": "01. Nebulosa Cuántica",
+      "author": "Node-X",
+      "description": "Exploración de volúmenes de plasma simulados mediante ruido fractal tridimensional.",
+      "position": { "x": 0, "y": 4, "z": -25 },
+      "rotation": { "x": 0, "y": 0, "z": 0 },
+      "shaderType": "nebula"
+    },
+    {
+      "id": "exhibit-02",
+      "title": "02. Hipercubo Dimensional",
+      "author": "Vectora",
+      "description": "Proyección geométrica tetradimensional rotando en un espacio de Minkowski.",
+      "position": { "x": -20, "y": 4, "z": -10 },
+      "rotation": { "x": 0, "y": 1.57, "z": 0 },
+      "shaderType": "hypercube"
+    },
+    {
+      "id": "exhibit-03",
+      "title": "03. Océano de Frecuencias",
+      "author": "SynthGL",
+      "description": "Superficie topográfica modificada por ecuaciones de onda sinusoidal y fase temporal.",
+      "position": { "x": 20, "y": 4, "z": -10 },
+      "rotation": { "x": 0, "y": -1.57, "z": 0 },
+      "shaderType": "waves"
+    }
+  ]
+}

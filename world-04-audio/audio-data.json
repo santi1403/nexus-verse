@@ -1,0 +1,22 @@
+{
+  "visualizerConfig": {
+    "title": "NEXUS AUDIO REACTIVE 3D",
+    "fftSize": 512,
+    "smoothing": 0.85,
+    "colorPalette": ["#00f3ff", "#ff0055", "#f3e600", "#00ff66"]
+  },
+  "presetTracks": [
+    {
+      "id": "track-1",
+      "name": "01. Cyber Grid Pulse (Synthesized)",
+      "type": "synth-generator",
+      "bpm": 128
+    },
+    {
+      "id": "track-2",
+      "name": "02. Deep Quantum Waves",
+      "type": "synth-generator",
+      "bpm": 110
+    }
+  ]
+}

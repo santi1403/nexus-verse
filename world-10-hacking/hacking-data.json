@@ -1,0 +1,40 @@
+{
+  "network": {
+    "nodeCount": 28,
+    "radiusMin": 11.0,
+    "radiusMax": 21.0,
+    "linkDistance": 10.5,
+    "packetCount": 48,
+    "rainCount": 520
+  },
+  "nodeTypes": [
+    { "id": "relay", "label": "RELAY", "color": "#00ff66", "risk": 1 },
+    { "id": "vault", "label": "BÓVEDA", "color": "#f3e600", "risk": 2 },
+    { "id": "firewall", "label": "FIREWALL", "color": "#ff2d95", "risk": 3 },
+    { "id": "ghost", "label": "GHOST", "color": "#bd00ff", "risk": 4 }
+  ],
+  "terminal": {
+    "bootLines": [
+      "NEXUS QUANTUM SHELL v10.4 :: ONLINE",
+      "ENLACE CUÁNTICO ESTABLECIDO",
+      "28 NODOS DETECTADOS EN LA MALLA"
+    ],
+    "scanMessages": [
+      "ESCANEO COMPLETADO :: INTEGRIDAD PARCIAL",
+      "PAQUETES INTERCEPTADOS :: RUTA TRAZADA",
+      "HANDSHAKE CUÁNTICO :: CLAVE EXPUESTA"
+    ],
+    "breachMessages": [
+      "INTRUSIÓN :: CAPA DE FUEGO AGRIETADA",
+      "SALTO CUÁNTICO :: NODO COMPROMETIDO",
+      "INYECCIÓN DE DATOS :: ACCESO CONCEDIDO"
+    ]
+  },
+  "camera": {
+    "distance": 48.0,
+    "minDistance": 18.0,
+    "maxDistance": 92.0,
+    "autoRotateSpeed": 0.08
+  },
+  "breachInterval": 7.5
+}

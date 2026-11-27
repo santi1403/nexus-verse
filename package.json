@@ -1,0 +1,16 @@
+{
+  "name": "nexus-verse",
+  "version": "1.1.0",
+  "private": true,
+  "type": "module",
+  "description": "NEXUS-VERSE: 10 universos 3D con Three.js",
+  "scripts": {
+    "serve": "python server.py",
+    "test": "npm run test:static && npm run test:e2e",
+    "test:static": "node tests/static-check.mjs",
+    "test:e2e": "node tests/e2e.mjs"
+  },
+  "devDependencies": {
+    "playwright": "^1.56.0"
+  }
+}

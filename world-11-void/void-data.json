@@ -1,0 +1,31 @@
+{
+  "name": "11. Catedral del Vacío",
+  "palette": {
+    "primary": "#7d00ff",
+    "secondary": "#00f3ff",
+    "accent": "#ff2d95",
+    "background": "#04010e"
+  },
+  "cathedral": {
+    "archCount": 14,
+    "archRadius": 38,
+    "archTube": 1.1,
+    "archHeight": 22,
+    "spireCount": 7
+  },
+  "particles": {
+    "count": 4200,
+    "radius": 120,
+    "size": 0.65
+  },
+  "singularity": {
+    "radius": 9,
+    "rotationSpeed": 0.15
+  },
+  "camera": {
+    "distance": 70,
+    "minDistance": 24,
+    "maxDistance": 160,
+    "orbitSpeed": 0.12
+  }
+}

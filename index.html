@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#03030a">
+    <meta name="description" content="NEXUS-VERSE: diez universos 3D interactivos construidos con Three.js y shaders GLSL.">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; media-src 'self' blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'self'">
+    <title>NEXUS-VERSE // 10 Universos 3D</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='10' fill='%2303030a'/%3E%3Cpath d='M14 48V16l18 20 18-20v32' fill='none' stroke='%2300f3ff' stroke-width='5' stroke-linejoin='round'/%3E%3C/svg%3E">
+    <link rel="stylesheet" href="styles.css">
+    <!-- Three.js r128 vendorizado: funciona sin conexión y sin depender de un CDN -->
+    <script src="vendor/three.min.js"></script>
+</head>
+<body>
+    <!-- Contenedor WebGL para los mundos tridimensionales -->
+    <div id="webgl-container"></div>
+
+    <!-- HUD Superior del Sistema -->
+    <header id="top-hud">
+        <div class="brand">⚡ NEXUS-VERSE <span class="badge" id="world-badge">INICIANDO</span></div>
+        <div class="world-selector">
+            <select id="world-dropdown" aria-label="Seleccionar universo"></select>
+        </div>
+        <div class="hud-right">
+            <span class="coords" id="player-coords">POS: X:0.0 Y:0.0 Z:0.0</span>
+            <span class="coords fps" id="fps-counter">FPS: --</span>
+            <button id="settings-toggle" aria-label="Abrir ajustes" title="Ajustes (O)">⚙</button>
+        </div>
+    </header>
+
+    <!-- Controles e Indicadores de Movimiento (dinámicos por universo) -->
+    <div id="controls-hud">
+        <div id="control-hints">
+            <div class="key-hint"><span>[W A S D]</span> Mover / Volar</div>
+            <div class="key-hint"><span>[ESPACIO / SHIFT]</span> Subir / Bajar</div>
+            <div class="key-hint"><span>[MOUSE]</span> Girar Cámara Orbital</div>
+            <div class="key-hint"><span>[E]</span> Interactuar con Holograma</div>
+        </div>
+    </div>
+
+    <!-- Alerta de Proximidad a Cartel Holográfico -->
+    <div id="proximity-prompt" class="hidden">
+        PRESIONA <span class="highlight">[E]</span> PARA ABRIR PROYECTO HOLOGRÁFICO
+    </div>
+
+    <!-- Modal de Proyecto al acercarse a un nodo holográfico -->
+    <div id="holo-modal" class="hidden">
+        <div class="modal-content">
+            <button id="close-modal">✕ CERRAR</button>
+            <img src="world-01-cyberpunk/holo-badge.svg" alt="Holo Badge" class="modal-svg">
+            <h2 id="modal-title">PROYECTO</h2>
+            <p id="modal-category" class="modal-tag">CATEGORÍA</p>
+            <p id="modal-description">Descripción detallada del nodo holográfico interactivo.</p>
+            <div class="modal-stats" id="modal-stats"></div>
+        </div>
+    </div>
+
+    <!-- Pantalla de arranque -->
+    <div id="boot-overlay">
+        <div class="boot-box">
+            <div class="boot-logo">⚡ NEXUS-VERSE</div>
+            <div class="boot-spinner" aria-hidden="true"></div>
+            <div class="boot-status" id="boot-status">INICIALIZANDO NÚCLEO WEBGL...</div>
+            <div class="boot-sub">10 UNIVERSOS · THREE.JS + GLSL</div>
+        </div>
+    </div>
+
+    <!-- Banda de errores no bloqueantes -->
+    <div id="error-banner" class="hidden" role="alert">
+        <span class="error-icon">⚠</span>
+        <span id="error-text">Error</span>
+        <button id="error-close" aria-label="Cerrar aviso">✕</button>
+    </div>
+
+    <!-- Notificación de logros desbloqueados -->
+    <div id="achievement-toast" role="status" aria-live="polite"></div>
+
+    <noscript>
+        <div class="noscript-warning">NEXUS-VERSE necesita JavaScript y WebGL para funcionar.</div>
+    </noscript>
+
+    <!-- Punto de entrada modular ES6 -->
+    <script type="module" src="app.js?v=7"></script>
+</body>
+</html>

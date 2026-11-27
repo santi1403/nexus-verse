@@ -1,0 +1,37 @@
+# Changelog — NEXUS-VERSE
+
+## 1.1.0 (2026-11-27)
+
+### Añadido
+- Portales interuniversales (tecla `F` / botón HUD) con salto cíclico 1→…→11→1.
+- Universo 11 «Catedral del Vacío»: geometría procedural, shader de singularidad, partículas y cámara orbital.
+- Color grading por universo (tinte, saturación, contraste), aberración cromática, grano y vignette en el compositor.
+- Perfil de calidad «Ultra» con sombras PCF suaves y exposición HDR.
+- Misiones por universo con barra de progreso, XP, niveles y récords de estancia.
+- Modo foto (`F9` captura PNG, `F10` oculta HUD).
+- Replay de cámara (`F7`, hasta 60 s) con congelación de la física.
+- Tutorial interactivo en el primer acceso a cada universo.
+- Accesibilidad: alto contraste, escala de texto y navegación por teclado.
+- Tests E2E ampliados a 11 universos y a los nuevos sistemas transversales.
+
+## 1.0.0 (2026-11-26)
+
+### Añadido
+- **AssetManager**: progreso real de carga, timeout de red y precarga de mundos vecinos.
+- **Perfil persistente**: visitas, tiempo de juego y 14 logros en `localStorage`.
+- **Panel de ajustes**: pausa global, calidad gráfica, volumen maestro, movimiento reducido, bloom y controles táctiles.
+- **Diagnóstico**: FPS, draw calls, triángulos, texturas y sparkline con `F3`; exportación vía `NEXUS.exportDiagnostics()`.
+- **AudioBus**: contexto WebAudio compartido, ganancia maestro, audio espacial y crossfade entre mundos.
+- **Controles táctiles**: joystick virtual y botones de acción para móvil/tablet.
+- **Post-procesado**: bloom, FXAA y vignette con compositor propio; activable desde ajustes.
+- **Simulación de paso fijo** a 60 Hz, determinista e independiente del framerate.
+- **CI/CD**: `tests/e2e.mjs` (Playwright, 10 universos) y `tests/static-check.mjs` con workflow en GitHub Actions.
+- **Producción**: `server.py` con CSP, `nosniff`, `Cache-Control: no-cache` y `/health`; `Dockerfile` y `render.yaml` para Render.
+- **Error boundary** global con registro estructurado (`NEXUS.getReport().errors`).
+
+### Cambiado
+- `app.js` usa compositor, simulación fija y sistemas transversales.
+- Mundo 2: Sol más pequeño y menos saturado, corona corregida.
+
+### Arreglado
+- Caché de módulos dinámicos mitigada con versionado (`?v=`) y `Cache-Control: no-cache`.

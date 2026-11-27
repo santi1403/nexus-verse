@@ -1,0 +1,216 @@
+/**
+ * NEXUS-VERSE // Panel de ajustes, pausa global y perfil
+ */
+export class SettingsPanel {
+    constructor(engine) {
+        this.engine = engine;
+        this.panel = null;
+        this.open = false;
+        this.paused = false;
+        this.callbacks = {};
+        this.settings = {
+            quality: 'high',
+            reducedMotion: false,
+            bloom: true,
+            volume: 0.7,
+            touchControls: false,
+            highContrast: false,
+            textScale: 1
+        };
+    }
+
+    init(callbacks = {}) {
+        this.callbacks = callbacks;
+        if (document.getElementById('nexus-settings-panel')) return;
+
+        const style = document.createElement('style');
+        style.id = 'nexus-settings-style';
+        style.textContent = `
+            #nexus-settings-panel {
+                position: fixed; top: 0; right: 0; bottom: 0; width: min(420px, 94vw);
+                z-index: 60; background: rgba(3,6,18,.96); border-left: 1px solid #00f3ff;
+                box-shadow: -12px 0 40px rgba(0,0,0,.7); overflow-y: auto;
+                transform: translateX(100%); transition: transform .25s ease;
+                font-family: 'Courier New', Courier, monospace; color: #dce9ff; padding: 20px;
+            }
+            #nexus-settings-panel.visible { transform: translateX(0); }
+            #nexus-settings-panel h2 { color:#00f3ff; font-size:1.05rem; margin-bottom:12px; letter-spacing:2px; }
+            #nexus-settings-panel h3 { color:#ff2d95; font-size:.85rem; margin:18px 0 8px; letter-spacing:1px; }
+            .settings-row { display:flex; align-items:center; justify-content:space-between; gap:12px; margin:10px 0; font-size:.8rem; }
+            .settings-row select, .settings-row input[type=range] { accent-color:#00f3ff; }
+            .settings-row select { background:#0a1226; color:#00f3ff; border:1px solid #00f3ff; padding:5px 8px; font-family:inherit; }
+            .settings-buttons { display:flex; gap:8px; flex-wrap:wrap; margin-top:14px; }
+            .settings-buttons button {
+                background:rgba(0,243,255,.08); color:#00f3ff; border:1px solid rgba(0,243,255,.5);
+                padding:7px 12px; font-family:inherit; font-size:.75rem; cursor:pointer; border-radius:4px;
+            }
+            .settings-buttons button:hover { background:rgba(0,243,255,.2); }
+            .settings-buttons button.danger { color:#ff2d95; border-color:rgba(255,45,149,.6); }
+            .achievement-list { display:flex; flex-direction:column; gap:6px; font-size:.72rem; }
+            .achievement { display:flex; gap:8px; align-items:center; padding:6px 8px; border-left:2px solid #333; background:rgba(255,255,255,.03); }
+            .achievement.unlocked { border-left-color:#00ff66; color:#00ff66; }
+            .achievement .icon { font-size:1rem; }
+            .achievement small { color:#8fa6c4; display:block; }
+            #nexus-settings-close { float:right; background:none; color:#fff; border:none; cursor:pointer; font-size:1.1rem; }
+            .settings-note { font-size:.7rem; color:#8fa6c4; line-height:1.5; margin-top:14px; }
+        `;
+        document.head.appendChild(style);
+
+        const panel = document.createElement('aside');
+        panel.id = 'nexus-settings-panel';
+        panel.setAttribute('role', 'dialog');
+        panel.setAttribute('aria-label', 'Ajustes de NEXUS-VERSE');
+        panel.innerHTML = `
+            <button id="nexus-settings-close" aria-label="Cerrar ajustes">✕</button>
+            <h2>⚙️ NEXUS // AJUSTES</h2>
+            <h3>RENDIMIENTO</h3>
+            <div class="settings-row"><label for="setting-quality">Calidad gráfica</label>
+                <select id="setting-quality">
+                    <option value="low">Baja · 0.75x</option>
+                    <option value="medium">Media · 1.0x</option>
+                    <option value="high">Alta · 2.0x</option>
+                    <option value="ultra">Ultra · sombras + FX</option>
+                </select>
+            </div>
+            <div class="settings-row"><label for="setting-bloom">Bloom / resplandor</label>
+                <input type="checkbox" id="setting-bloom" checked>
+            </div>
+            <div class="settings-row"><label for="setting-motion">Reducir movimiento</label>
+                <input type="checkbox" id="setting-motion">
+            </div>
+            <h3>AUDIO</h3>
+            <div class="settings-row"><label for="setting-volume">Volumen maestro</label>
+                <input type="range" id="setting-volume" min="0" max="1" step="0.05" value="0.7">
+            </div>
+            <h3>ACCESIBILIDAD</h3>
+            <div class="settings-row"><label for="setting-contrast">Alto contraste</label>
+                <input type="checkbox" id="setting-contrast">
+            </div>
+            <div class="settings-row"><label for="setting-text-scale">Escala de texto</label>
+                <input type="range" id="setting-text-scale" min="0.85" max="1.4" step="0.05" value="1">
+            </div>
+            <div class="settings-note">Navegación por teclado: Tab para controles, Enter para activar, F3 diagnóstico, F7 replay, F9 foto, F10 HUD.</div>
+            <h3>JUEGO</h3>
+            <div class="settings-row"><label for="setting-touch">Controles táctiles</label>
+                <input type="checkbox" id="setting-touch">
+            </div>
+            <div class="settings-buttons">
+                <button id="setting-pause">⏸ PAUSAR</button>
+                <button id="setting-diagnostics">📊 DIAGNÓSTICO</button>
+                <button id="setting-export">💾 EXPORTAR PERFIL</button>
+                <button id="setting-reset" class="danger">↺ RESET PERFIL</button>
+            </div>
+            <h3>📈 PROGRESO Y RÉCORDS</h3>
+            <div id="settings-progress" class="settings-note"></div>
+            <h3>🏆 LOGROS</h3>
+            <div class="achievement-list" id="settings-achievements"></div>
+            <div class="settings-note">ESC cierra este panel. Si el ratón está capturado, ESC lo libera primero.</div>
+        `;
+        document.body.appendChild(panel);
+        this.panel = panel;
+
+        document.getElementById('nexus-settings-close').onclick = () => this.hide();
+        panel.querySelector('#setting-quality').value = this.settings.quality;
+        panel.querySelector('#setting-quality').onchange = event => {
+            this.settings.quality = event.target.value;
+            this.callbacks.onQuality?.(event.target.value);
+        };
+        panel.querySelector('#setting-bloom').onchange = event => {
+            this.settings.bloom = event.target.checked;
+            this.callbacks.onBloom?.(event.target.checked);
+        };
+        panel.querySelector('#setting-motion').onchange = event => {
+            this.settings.reducedMotion = event.target.checked;
+            this.callbacks.onReducedMotion?.(event.target.checked);
+        };
+        panel.querySelector('#setting-volume').oninput = event => {
+            this.settings.volume = Number(event.target.value);
+            this.callbacks.onVolume?.(this.settings.volume);
+        };
+        panel.querySelector('#setting-touch').onchange = event => {
+            this.settings.touchControls = event.target.checked;
+            this.callbacks.onTouch?.(event.target.checked);
+        };
+        panel.querySelector('#setting-contrast').onchange = event => {
+            this.settings.highContrast = event.target.checked;
+            this.callbacks.onHighContrast?.(event.target.checked);
+        };
+        panel.querySelector('#setting-text-scale').oninput = event => {
+            this.settings.textScale = Number(event.target.value);
+            document.documentElement.style.setProperty('--nexus-text-scale', String(this.settings.textScale));
+            this.callbacks.onTextScale?.(this.settings.textScale);
+        };
+        panel.querySelector('#setting-pause').onclick = () => this.togglePause();
+        panel.querySelector('#setting-diagnostics').onclick = () => this.callbacks.onDiagnostics?.();
+        panel.querySelector('#setting-export').onclick = () => this.callbacks.onExportProfile?.();
+        panel.querySelector('#setting-reset').onclick = () => this.callbacks.onResetProfile?.();
+
+        this.onKeyDown = event => {
+            if (event.code === 'Escape' || event.code === 'KeyO') {
+                if (event.code === 'Escape' && document.pointerLockElement) return;
+                if (this.open) this.hide();
+                else if (event.code === 'KeyO') this.show();
+            }
+        };
+        window.addEventListener('keydown', this.onKeyDown);
+        this.refreshAchievements([]);
+    }
+
+    show() {
+        if (!this.panel) return;
+        this.open = true;
+        this.panel.classList.add('visible');
+        const achievements = this.callbacks.getAchievements?.() || [];
+        this.refreshAchievements(achievements);
+        this.refreshProgress(this.callbacks.getProgress?.(), this.callbacks.getWorlds?.());
+    }
+
+    hide() {
+        if (!this.panel) return;
+        this.open = false;
+        this.panel.classList.remove('visible');
+    }
+
+    toggle() { this.open ? this.hide() : this.show(); }
+
+    togglePause(force) {
+        this.paused = typeof force === 'boolean' ? force : !this.paused;
+        const button = this.panel?.querySelector('#setting-pause');
+        if (button) button.textContent = this.paused ? '▶ REANUDAR' : '⏸ PAUSAR';
+        this.callbacks.onPause?.(this.paused);
+        document.body.classList.toggle('nexus-paused', this.paused);
+        return this.paused;
+    }
+
+    refreshProgress(summary, worlds) {
+        const box = this.panel?.querySelector('#settings-progress');
+        if (!box || !summary) return;
+        const names = worlds || [];
+        const records = Object.entries(summary.records || {});
+        box.innerHTML = `
+            NIVEL ${summary.level || 1} · XP ${summary.xp || 0}<br>
+            TIEMPO: ${Math.round((summary.playtimeSeconds || 0) / 60)} min · LOGROS ${summary.achievementCount}/${summary.totalAchievements}<br>
+            ${records.length
+                ? records.slice(0, 12).map(([id, r]) => `M${id}: ${r.bestSeconds}s (${r.visits}v)`).join(' · ')
+                : 'Aún no hay récords de estancia.'}
+        `;
+    }
+
+    refreshAchievements(unlocked) {
+        const box = this.panel?.querySelector('#settings-achievements');
+        if (!box) return;
+        const list = this.callbacks.getAllAchievements?.() || [];
+        box.innerHTML = list.map(a => `
+            <div class="achievement ${unlocked.includes(a.id) ? 'unlocked' : ''}">
+                <span class="icon">${a.icon}</span>
+                <span>${a.name}<small>${a.description}</small></span>
+            </div>
+        `).join('');
+    }
+
+    dispose() {
+        window.removeEventListener('keydown', this.onKeyDown);
+        this.panel?.remove();
+        document.getElementById('nexus-settings-style')?.remove();
+    }
+}

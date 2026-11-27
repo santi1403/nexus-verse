@@ -1,0 +1,45 @@
+{
+  "track": {
+    "name": "NEO-TOKYO OVERDRIVE",
+    "roadWidth": 10.0,
+    "segments": 820,
+    "controlPoints": [
+      [0, 0, 0],
+      [0, 2, -60],
+      [34, 7, -120],
+      [12, 4, -190],
+      [-42, 9, -250],
+      [-86, 3, -314],
+      [-44, 1, -378],
+      [24, 5, -440],
+      [72, 2, -506],
+      [28, 7, -572],
+      [-18, 3, -640]
+    ]
+  },
+  "ship": {
+    "maxSpeed": 150.0,
+    "reverseSpeed": 38.0,
+    "acceleration": 54.0,
+    "brake": 92.0,
+    "drag": 0.42,
+    "steerSpeed": 7.0,
+    "maxLateral": 3.4,
+    "hoverHeight": 1.35
+  },
+  "camera": {
+    "distance": 13.5,
+    "height": 4.6,
+    "lookAhead": 10.0,
+    "fovBase": 62.0,
+    "fovMax": 82.0,
+    "smoothing": 4.6
+  },
+  "palette": {
+    "sky": "#0b0118",
+    "sun": "#ff2d95",
+    "grid": "#00f3ff",
+    "road": "#1b0630",
+    "rail": "#ff2d95"
+  }
+}

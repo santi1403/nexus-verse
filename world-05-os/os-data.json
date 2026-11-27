@@ -1,0 +1,30 @@
+{
+  "osConfig": {
+    "systemName": "NEXUS-OS v5.2",
+    "user": "ROOT_ADMIN",
+    "theme": "CYBER_BLUE"
+  },
+  "windows": [
+    {
+      "id": "win-terminal",
+      "title": "01. Terminal de Comandos",
+      "position": { "x": -8, "y": 4, "z": -12 },
+      "size": { "width": 5, "height": 3.5 },
+      "appType": "terminal"
+    },
+    {
+      "id": "win-stats",
+      "title": "02. Monitor de Sistema",
+      "position": { "x": 8, "y": 4, "z": -12 },
+      "size": { "width": 5, "height": 3.5 },
+      "appType": "stats"
+    },
+    {
+      "id": "win-code",
+      "title": "03. Editor de Núcleo GLSL",
+      "position": { "x": 0, "y": 7, "z": -16 },
+      "size": { "width": 6, "height": 4 },
+      "appType": "editor"
+    }
+  ]
+}

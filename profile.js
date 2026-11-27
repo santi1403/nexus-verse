@@ -1,0 +1,174 @@
+/**
+ * NEXUS-VERSE // Perfil del explorador
+ * Guarda visitas, estadísticas y logros en localStorage con degradación segura.
+ */
+const STORAGE_KEY = 'nexus-verse.profile.v1';
+
+const ACHIEVEMENTS = [
+    { id: 'first-contact', name: 'PRIMER CONTACTO', description: 'Entrar a cualquier universo', icon: '🚀' },
+    { id: 'half-way', name: 'CRUCE DE DIMENSIONES', description: 'Visitar 5 universos', icon: '🌀' },
+    { id: 'all-worlds', name: 'NEXUS COMPLETO', description: 'Visitar los 10 universos', icon: '🏆' },
+    { id: 'solar-tour', name: 'VIAJERO SOLAR', description: 'Explorar el Sistema Solar Gravitacional', icon: '☀️' },
+    { id: 'cyber-explorer', name: 'EXPLORADOR NEÓN', description: 'Explorar el mundo cyberpunk', icon: '🌆' },
+    { id: 'gallery-goer', name: 'CURADOR', description: 'Explorar el Museo GLSL', icon: '🖼️' },
+    { id: 'dj-nexus', name: 'DJ NEXUS', description: 'Explorar el visualizador de audio', icon: '🎧' },
+    { id: 'sysadmin', name: 'SYSADMIN', description: 'Explorar NEXUS-OS', icon: '💻' },
+    { id: 'fluid-physicist', name: 'FÍSICO DE FLUIDOS', description: 'Explorar el arenero', icon: '💧' },
+    { id: 'racer', name: 'PILOTO SYNTHWAVE', description: 'Explorar las carreras', icon: '🏎️' },
+    { id: 'fractal-hunter', name: 'CAZADOR DE FRACTALES', description: 'Explorar el laboratorio fractal', icon: '❃' },
+    { id: 'satellite-watcher', name: 'VIGÍA ORBITAL', description: 'Explorar la red satelital', icon: '🛰️' },
+    { id: 'hacker', name: 'ROOT ACCESS', description: 'Explorar el hackeo cuántico', icon: '🕶️' },
+    { id: 'marathon', name: 'MARATÓN NEXUS', description: 'Pasar 10 minutos explorando', icon: '⏱️' }
+];
+
+const WORLD_ACHIEVEMENTS = {
+    1: 'cyber-explorer', 2: 'solar-tour', 3: 'gallery-goer', 4: 'dj-nexus', 5: 'sysadmin',
+    6: 'fluid-physicist', 7: 'racer', 8: 'fractal-hunter', 9: 'satellite-watcher', 10: 'hacker'
+};
+
+export class NEXUSProfile {
+    constructor(storage = null) {
+        this.storage = storage;
+        if (this.storage === null) {
+            try { this.storage = window.localStorage; } catch (error) { this.storage = null; }
+        }
+        this.state = this.load();
+        this.sessionStart = Date.now();
+        this.listeners = new Set();
+    }
+
+    load() {
+        const base = {
+            version: 1,
+            visited: [],
+            visitCounts: {},
+            unlocked: [],
+            playtimeMs: 0,
+            xp: 0,
+            records: {},
+            events: [],
+            firstSeen: Date.now(),
+            lastSeen: Date.now()
+        };
+        try {
+            const raw = this.storage && this.storage.getItem(STORAGE_KEY);
+            if (!raw) return base;
+            const parsed = JSON.parse(raw);
+            return {
+                ...base,
+                ...parsed,
+                visited: Array.isArray(parsed.visited) ? parsed.visited : [],
+                unlocked: Array.isArray(parsed.unlocked) ? parsed.unlocked : [],
+                visitCounts: parsed.visitCounts && typeof parsed.visitCounts === 'object' ? parsed.visitCounts : {},
+                xp: Number(parsed.xp) || 0,
+                records: parsed.records && typeof parsed.records === 'object' ? parsed.records : {},
+                events: Array.isArray(parsed.events) ? parsed.events.slice(-100) : []
+            };
+        } catch (error) {
+            return base;
+        }
+    }
+
+    save() {
+        try {
+            this.state.lastSeen = Date.now();
+            if (this.storage) this.storage.setItem(STORAGE_KEY, JSON.stringify(this.state));
+        } catch (error) { /* almacenamiento no disponible */ }
+    }
+
+    onUnlock(listener) {
+        this.listeners.add(listener);
+        return () => this.listeners.delete(listener);
+    }
+
+    unlock(id) {
+        if (!id || this.state.unlocked.includes(id)) return false;
+        const achievement = ACHIEVEMENTS.find(a => a.id === id);
+        if (!achievement) return false;
+        this.state.unlocked.push(id);
+        this.state.events.push({ type: 'achievement', id, at: Date.now() });
+        this.save();
+        this.listeners.forEach(listener => {
+            try { listener(achievement); } catch (error) { console.warn('[NEXUS] Profile listener:', error); }
+        });
+        return true;
+    }
+
+    recordVisit(worldId, worldName) {
+        const id = Number(worldId);
+        if (!this.state.visited.includes(id)) this.state.visited.push(id);
+        this.state.visitCounts[id] = (this.state.visitCounts[id] || 0) + 1;
+        this.state.events.push({ type: 'visit', id, name: worldName, at: Date.now() });
+        this.state.events = this.state.events.slice(-100);
+
+        this.unlock('first-contact');
+        if (WORLD_ACHIEVEMENTS[id]) this.unlock(WORLD_ACHIEVEMENTS[id]);
+        if (this.state.visited.length >= 5) this.unlock('half-way');
+        if (this.state.visited.length >= 10) this.unlock('all-worlds');
+        this.save();
+    }
+
+    addXp(amount) {
+        this.state.xp = (this.state.xp || 0) + Math.max(0, Math.round(amount));
+        this.save();
+        return this.state.xp;
+    }
+
+    recordEvent(type, data = {}) {
+        this.state.events.push({ type, ...data, at: Date.now() });
+        this.state.events = this.state.events.slice(-100);
+        this.save();
+    }
+
+    setRecord(worldId, seconds) {
+        const id = String(worldId);
+        const current = this.state.records[id];
+        if (!current || seconds > current.bestSeconds) {
+            this.state.records[id] = {
+                bestSeconds: Math.round(seconds * 10) / 10,
+                visits: (current?.visits || 0) + 1,
+                at: Date.now()
+            };
+            this.save();
+            return true;
+        }
+        current.visits = (current.visits || 0) + 1;
+        this.save();
+        return false;
+    }
+
+    tick(seconds) {
+        this.state.playtimeMs += Math.round(seconds * 1000);
+        if (this.state.playtimeMs >= 600000) this.unlock('marathon');
+        // Guardar cada 15 s para no escribir en cada frame
+        if (!this._lastSave || Date.now() - this._lastSave > 15000) {
+            this._lastSave = Date.now();
+            this.save();
+        }
+    }
+
+    getSummary() {
+        return {
+            visited: [...this.state.visited],
+            visitCount: this.state.visited.length,
+            unlocked: [...this.state.unlocked],
+            achievementCount: this.state.unlocked.length,
+            totalAchievements: ACHIEVEMENTS.length,
+            playtimeSeconds: Math.round(this.state.playtimeMs / 1000),
+            xp: this.state.xp || 0,
+            level: Math.floor((this.state.xp || 0) / 200) + 1,
+            records: { ...this.state.records }
+        };
+    }
+
+    export() {
+        return JSON.stringify({ ...this.getSummary(), events: this.state.events }, null, 2);
+    }
+
+    reset() {
+        try { this.storage && this.storage.removeItem(STORAGE_KEY); } catch (error) { /* noop */ }
+        this.state = this.load();
+    }
+
+    get achievements() { return ACHIEVEMENTS; }
+}

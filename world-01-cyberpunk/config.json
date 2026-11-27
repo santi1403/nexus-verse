@@ -1,0 +1,54 @@
+{
+  "cityRadius": 220,
+  "buildingCount": 140,
+  "fogDensity": 0.0085,
+  "fogColor": "#050214",
+  "playerSpeed": 38.0,
+  "holograms": [
+    {
+      "id": "holo-1",
+      "title": "PROYECTO ALPHA // IA NEURONAL",
+      "category": "DEEP LEARNING & VISION",
+      "position": [0, 12, -45],
+      "color": "#00f3ff",
+      "description": "Sistema de reconocimiento visual en tiempo real entrenado sobre redes convolucionales cuánticas.",
+      "stats": ["LATENCIA: 2ms", "PRECISIÓN: 99.4%", "NÚCLEOS: 1024"]
+    },
+    {
+      "id": "holo-2",
+      "title": "CYBER-BANK // PROTOCOLO DEFI",
+      "category": "BLOCKCHAIN & CRIPTOGRAFÍA",
+      "position": [55, 22, -20],
+      "color": "#ff0055",
+      "description": "Infraestructura financiera descentralizada con contratos inteligentes auditados y cifrado de conocimiento cero.",
+      "stats": ["TPS: 85,000", "SEGURIDAD: ZK-SNARK", "ESTADO: ACTIVO"]
+    },
+    {
+      "id": "holo-3",
+      "title": "ORBITAL SAT-NET // TELEMETRÍA",
+      "category": "INGENIERÍA AEROESPACIAL",
+      "position": [-55, 18, -30],
+      "color": "#f3e600",
+      "description": "Constelación de micro-satélites en órbita baja para comunicaciones láser de ultra baja latencia.",
+      "stats": ["ALTITUD: 540km", "ENLACE: LÁSER ÓPTICO", "COBERTURA: 100%"]
+    },
+    {
+      "id": "holo-4",
+      "title": "NEXUS KERNEL // SISTEMA OPERATIVO",
+      "category": "ARQUITECTURA DE SISTEMAS",
+      "position": [35, 35, 45],
+      "color": "#00ff66",
+      "description": "Microkernel escrito en Rust y C++ diseñado para ejecutar entornos gráficos WebGL a 120 FPS estables.",
+      "stats": ["MEMORIA: 12MB", "FPS: 120Hz", "ARQUITECTURA: x64/ARM"]
+    },
+    {
+      "id": "holo-5",
+      "title": "SINTETIZADOR BIO-DIGITAL",
+      "category": "BIOTECNOLOGÍA & AUDIO",
+      "position": [-40, 28, 50],
+      "color": "#bd00ff",
+      "description": "Motor de audio generativo que traduce ondas cerebrales en frecuencias armónicas tridimensionales.",
+      "stats": ["FRECUENCIA: 432Hz", "CANALES: 7.1", "MODO: CUÁNTICO"]
+    }
+  ]
+}

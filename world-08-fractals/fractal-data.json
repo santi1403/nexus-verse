@@ -1,0 +1,26 @@
+{
+  "fractal": {
+    "default": "sierpinski",
+    "pointCount": 32000,
+    "warmup": 30,
+    "scale": 26.0,
+    "types": [
+      { "id": "sierpinski", "label": "SIERPINSKI 3D", "detail": "Chaos game sobre tetraedro" },
+      { "id": "lorenz", "label": "ATRACTOR LORENZ", "detail": "Sistema caótico determinista" },
+      { "id": "galaxy", "label": "GALAXIA LOGARÍTMICA", "detail": "Espiral de polvo fractal" },
+      { "id": "julia", "label": "CONJUNTO DE JULIA", "detail": "Fractal caótico complejo c=-0.7 + 0.27i" },
+      { "id": "mandelbrot", "label": "CONJUNTO DE MANDELBROT", "detail": "Multiplicación compleja con iteraciones" }
+    ]
+  },
+  "particles": {
+    "minSize": 0.9,
+    "maxSize": 2.1
+  },
+  "camera": {
+    "distance": 54.0,
+    "minDistance": 16.0,
+    "maxDistance": 130.0,
+    "autoRotateSpeed": 0.1
+  },
+  "palette": ["#00f3ff", "#ff0055", "#f3e600", "#00ff66", "#bd00ff"]
+}

@@ -1,0 +1,39 @@
+{
+  "globe": {
+    "radius": 12.0,
+    "coreColor": "#04121f",
+    "gridColor": "#00f3ff",
+    "atmosphereColor": "#2b7bff",
+    "equatorColor": "#22e0ff"
+  },
+  "constellation": {
+    "count": 64,
+    "minAltitude": 1.6,
+    "maxAltitude": 5.4,
+    "minSpeed": 0.13,
+    "maxSpeed": 0.4,
+    "size": 0.24
+  },
+  "links": {
+    "maxDistance": 7.2,
+    "maxGroundDistance": 5.4,
+    "updateInterval": 0.28,
+    "maxLinks": 260
+  },
+  "groundStations": [
+    { "id": "gs-madrid", "name": "MADRID DSN", "lat": 40.4, "lon": -3.7 },
+    { "id": "gs-canberra", "name": "CANBERRA DSN", "lat": -35.3, "lon": 149.1 },
+    { "id": "gs-houston", "name": "HOUSTON MCC", "lat": 29.5, "lon": -95.3 },
+    { "id": "gs-tokyo", "name": "TOKYO GROUND", "lat": 35.7, "lon": 139.7 },
+    { "id": "gs-nairobi", "name": "NAIROBI RELAY", "lat": -1.3, "lon": 36.8 },
+    { "id": "gs-santiago", "name": "SANTIAGO SOUTH", "lat": -33.4, "lon": -70.6 },
+    { "id": "gs-svalbard", "name": "SVALBARD POLAR", "lat": 78.2, "lon": 15.6 },
+    { "id": "gs-capetown", "name": "CAPE TOWN LINK", "lat": -33.9, "lon": 18.4 }
+  ],
+  "camera": {
+    "distance": 38.0,
+    "minDistance": 16.0,
+    "maxDistance": 85.0,
+    "autoRotateSpeed": 0.07
+  }
+}

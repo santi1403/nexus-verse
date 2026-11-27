@@ -1,0 +1,265 @@
+{
+  "simulationConfig": {
+    "gravitationalConstant": 0.0002959122082855911,
+    "timeScaleDefault": 1.0,
+    "orbitSegments": 256,
+    "starfieldCount": 4500,
+    "asteroidBeltCount": 850,
+    "cameraMinDistance": 4.0,
+    "cameraMaxDistance": 650.0
+  },
+  "celestialBodies": [
+    {
+      "id": "sun",
+      "name": "SOL // ESTRELLA TIPO G2V",
+      "type": "Estrella Secuencia Principal",
+      "radius": 6.0,
+      "distance": 0.0,
+      "orbitSpeed": 0.0,
+      "rotationSpeed": 0.004,
+      "axialTilt": 7.25,
+      "color": "#ffaa00",
+      "emissive": "#ff5500",
+      "atmosphereColor": "#ffdd44",
+      "telemetry": {
+        "mass": "1.989 × 10^30 kg",
+        "surfaceTemp": "5,778 K",
+        "gravity": "274.0 m/s²",
+        "composition": "73% Hidrógeno, 25% Helio"
+      },
+      "moons": []
+    },
+    {
+      "id": "mercury",
+      "name": "MERCURIO",
+      "type": "Planeta Telúrico",
+      "radius": 1.4,
+      "distance": 24.0,
+      "orbitSpeed": 0.041,
+      "rotationSpeed": 0.002,
+      "axialTilt": 0.03,
+      "eccentricity": 0.205,
+      "color": "#a8a8a8",
+      "atmosphereColor": "#555555",
+      "telemetry": {
+        "mass": "3.285 × 10^23 kg",
+        "surfaceTemp": "440 K (Día) / 100 K (Noche)",
+        "gravity": "3.7 m/s²",
+        "orbitalPeriod": "88 días terrestres"
+      },
+      "moons": []
+    },
+    {
+      "id": "venus",
+      "name": "VENUS",
+      "type": "Planeta Telúrico Invernadero",
+      "radius": 2.3,
+      "distance": 34.0,
+      "orbitSpeed": 0.016,
+      "rotationSpeed": -0.0015,
+      "axialTilt": 177.36,
+      "eccentricity": 0.007,
+      "color": "#e3bb76",
+      "atmosphereColor": "#ffcc88",
+      "telemetry": {
+        "mass": "4.867 × 10^24 kg",
+        "surfaceTemp": "737 K",
+        "gravity": "8.87 m/s²",
+        "orbitalPeriod": "224.7 días terrestres"
+      },
+      "moons": []
+    },
+    {
+      "id": "earth",
+      "name": "TIERRA // SECTOR 001",
+      "type": "Planeta Oceánico Habitable",
+      "radius": 2.5,
+      "distance": 48.0,
+      "orbitSpeed": 0.010,
+      "rotationSpeed": 0.025,
+      "axialTilt": 23.44,
+      "eccentricity": 0.017,
+      "color": "#2266ff",
+      "atmosphereColor": "#00aaff",
+      "telemetry": {
+        "mass": "5.972 × 10^24 kg",
+        "surfaceTemp": "288 K",
+        "gravity": "9.807 m/s²",
+        "orbitalPeriod": "365.25 días"
+      },
+      "moons": [
+        {
+          "id": "moon",
+          "name": "LUNA",
+          "radius": 0.65,
+          "distance": 4.8,
+          "orbitSpeed": 0.085,
+          "color": "#cccccc"
+        }
+      ]
+    },
+    {
+      "id": "mars",
+      "name": "MARTE // COLONIA ARES",
+      "type": "Planeta Desértico Férrico",
+      "radius": 1.9,
+      "distance": 64.0,
+      "orbitSpeed": 0.0053,
+      "rotationSpeed": 0.024,
+      "axialTilt": 25.19,
+      "eccentricity": 0.094,
+      "color": "#dd4422",
+      "atmosphereColor": "#ff6644",
+      "telemetry": {
+        "mass": "6.39 × 10^23 kg",
+        "surfaceTemp": "210 K",
+        "gravity": "3.721 m/s²",
+        "orbitalPeriod": "687 días terrestres"
+      },
+      "moons": [
+        {
+          "id": "phobos",
+          "name": "FOBOS",
+          "radius": 0.25,
+          "distance": 3.0,
+          "orbitSpeed": 0.14,
+          "color": "#998877"
+        },
+        {
+          "id": "deimos",
+          "name": "DEIMOS",
+          "radius": 0.20,
+          "distance": 4.1,
+          "orbitSpeed": 0.09,
+          "color": "#aa9988"
+        }
+      ]
+    },
+    {
+      "id": "jupiter",
+      "name": "JÚPITER // GIGANTE GASEOSO",
+      "type": "Gigante Gaseoso",
+      "radius": 6.2,
+      "distance": 96.0,
+      "orbitSpeed": 0.00084,
+      "rotationSpeed": 0.055,
+      "axialTilt": 3.13,
+      "eccentricity": 0.049,
+      "color": "#d8ca9d",
+      "atmosphereColor": "#ffaa66",
+      "telemetry": {
+        "mass": "1.898 × 10^27 kg",
+        "surfaceTemp": "165 K",
+        "gravity": "24.79 m/s²",
+        "orbitalPeriod": "11.86 años terrestres"
+      },
+      "moons": [
+        {
+          "id": "io",
+          "name": "ÍO",
+          "radius": 0.55,
+          "distance": 8.5,
+          "orbitSpeed": 0.11,
+          "color": "#ffee55"
+        },
+        {
+          "id": "europa",
+          "name": "EUROPA",
+          "radius": 0.50,
+          "distance": 10.5,
+          "orbitSpeed": 0.08,
+          "color": "#eef5ff"
+        },
+        {
+          "id": "ganymede",
+          "name": "GANÍMEDES",
+          "radius": 0.75,
+          "distance": 13.0,
+          "orbitSpeed": 0.05,
+          "color": "#bbaa99"
+        }
+      ]
+    },
+    {
+      "id": "saturn",
+      "name": "SATURNO // SISTEMA ANULAR",
+      "type": "Gigante Gaseoso Anillado",
+      "radius": 5.2,
+      "distance": 135.0,
+      "orbitSpeed": 0.00034,
+      "rotationSpeed": 0.048,
+      "axialTilt": 26.73,
+      "eccentricity": 0.057,
+      "hasRings": true,
+      "ringInnerRadius": 6.8,
+      "ringOuterRadius": 12.5,
+      "color": "#f4d03f",
+      "atmosphereColor": "#ffeebb",
+      "telemetry": {
+        "mass": "5.683 × 10^26 kg",
+        "surfaceTemp": "134 K",
+        "gravity": "10.44 m/s²",
+        "orbitalPeriod": "29.45 años terrestres"
+      },
+      "moons": [
+        {
+          "id": "titan",
+          "name": "TITÁN",
+          "radius": 0.72,
+          "distance": 14.5,
+          "orbitSpeed": 0.045,
+          "color": "#ff9933"
+        }
+      ]
+    },
+    {
+      "id": "uranus",
+      "name": "URANO // GIGANTE DE HIELO",
+      "type": "Gigante Helado",
+      "radius": 3.6,
+      "distance": 172.0,
+      "orbitSpeed": 0.00012,
+      "rotationSpeed": -0.032,
+      "axialTilt": 97.77,
+      "eccentricity": 0.046,
+      "color": "#4fd0e7",
+      "atmosphereColor": "#88ffff",
+      "telemetry": {
+        "mass": "8.681 × 10^25 kg",
+        "surfaceTemp": "76 K",
+        "gravity": "8.69 m/s²",
+        "orbitalPeriod": "84 años terrestres"
+      },
+      "moons": []
+    },
+    {
+      "id": "neptune",
+      "name": "NEPTUNO // FRONTERA EXTERIOR",
+      "type": "Gigante Helado Supersónico",
+      "radius": 3.5,
+      "distance": 205.0,
+      "orbitSpeed": 0.00006,
+      "rotationSpeed": 0.034,
+      "axialTilt": 28.32,
+      "eccentricity": 0.011,
+      "color": "#2b55ff",
+      "atmosphereColor": "#4477ff",
+      "telemetry": {
+        "mass": "1.024 × 10^26 kg",
+        "surfaceTemp": "72 K",
+        "gravity": "11.15 m/s²",
+        "orbitalPeriod": "164.8 años terrestres"
+      },
+      "moons": [
+        {
+          "id": "triton",
+          "name": "TRITÓN",
+          "radius": 0.52,
+          "distance": 6.5,
+          "orbitSpeed": -0.07,
+          "color": "#ccddff"
+        }
+      ]
+    }
+  ]
+}

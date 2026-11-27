@@ -1,0 +1,30 @@
+{
+  "arena": {
+    "width": 36,
+    "depth": 36,
+    "height": 26,
+    "wallColor": "#22e0ff",
+    "floorColor": "#050b18",
+    "emitterRingColor": "#ff0055"
+  },
+  "fluid": {
+    "particleCount": 780,
+    "gravity": -14.0,
+    "viscosity": 0.986,
+    "repulsion": 2.1,
+    "smoothingRadius": 2.35,
+    "restitution": 0.58,
+    "spawnRadius": 9.0,
+    "spawnHeight": 17.0,
+    "emitterRate": 90,
+    "maxSpeed": 48.0,
+    "colors": ["#22e0ff", "#00f3ff", "#ff0055", "#ff2d95"]
+  },
+  "camera": {
+    "position": [0, 20, 48],
+    "target": [0, 10, 0],
+    "minDistance": 24,
+    "maxDistance": 82,
+    "autoRotateSpeed": 0.075
+  }
+}
