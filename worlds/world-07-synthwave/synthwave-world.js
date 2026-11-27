@@ -24,16 +24,16 @@ export class SynthwaveWorld {
     }
 
     async init() {
-        const response = await fetch('./world-07-synthwave/synthwave-data.json');
+        const response = await fetch('./worlds/world-07-synthwave/synthwave-data.json');
         if (!response.ok) throw new Error('No se pudo cargar synthwave-data.json (HTTP ' + response.status + ')');
         this.config = await response.json();
 
         const [vertShader, fragShader] = await Promise.all([
-            fetch('./world-07-synthwave/synthwave.vert').then(r => {
+            fetch('./worlds/world-07-synthwave/synthwave.vert').then(r => {
                 if (!r.ok) throw new Error('synthwave.vert HTTP ' + r.status);
                 return r.text();
             }),
-            fetch('./world-07-synthwave/synthwave.frag').then(r => {
+            fetch('./worlds/world-07-synthwave/synthwave.frag').then(r => {
                 if (!r.ok) throw new Error('synthwave.frag HTTP ' + r.status);
                 return r.text();
             })

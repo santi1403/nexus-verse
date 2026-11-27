@@ -1,16 +1,16 @@
 import { WORLDS, getWorldEntry, NEXUS_VERSION } from './world-registry.js';
-import { AssetManager } from './asset-manager.js';
-import { NEXUSProfile } from './profile.js';
-import { SettingsPanel } from './settings.js';
-import { Diagnostics } from './diagnostics.js';
-import { AudioBus } from './audio-bus.js';
-import { TouchControls } from './touch-controls.js';
-import { PostProcessing } from './post-processing.js';
-import { PortalSystem } from './portal.js';
-import { MissionSystem } from './missions.js';
-import { PhotoMode } from './photo-mode.js';
-import { ReplaySystem } from './replay.js';
-import { TutorialSystem } from './tutorial.js';
+import { AssetManager } from './core/asset-manager.js';
+import { NEXUSProfile } from './core/profile.js';
+import { SettingsPanel } from './ui/settings.js';
+import { Diagnostics } from './ui/diagnostics.js';
+import { AudioBus } from './core/audio-bus.js';
+import { TouchControls } from './ui/touch-controls.js';
+import { PostProcessing } from './core/post-processing.js';
+import { PortalSystem } from './systems/portal.js';
+import { MissionSystem } from './systems/missions.js';
+import { PhotoMode } from './systems/photo-mode.js';
+import { ReplaySystem } from './systems/replay.js';
+import { TutorialSystem } from './systems/tutorial.js';
 
 const BOOT_MESSAGES = [
     'INICIALIZANDO NÚCLEO WEBGL...',

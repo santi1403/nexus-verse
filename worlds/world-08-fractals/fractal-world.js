@@ -24,16 +24,16 @@ export class FractalWorld {
 
     async init() {
         initJuliaModes();
-        const response = await fetch('./world-08-fractals/fractal-data.json');
+        const response = await fetch('./worlds/world-08-fractals/fractal-data.json');
         if (!response.ok) throw new Error('No se pudo cargar fractal-data.json (HTTP ' + response.status + ')');
         this.config = await response.json();
 
         const [vertShader, fragShader] = await Promise.all([
-            fetch('./world-08-fractals/fractal.vert').then(r => {
+            fetch('./worlds/world-08-fractals/fractal.vert').then(r => {
                 if (!r.ok) throw new Error('fractal.vert HTTP ' + r.status);
                 return r.text();
             }),
-            fetch('./world-08-fractals/fractal.frag').then(r => {
+            fetch('./worlds/world-08-fractals/fractal.frag').then(r => {
                 if (!r.ok) throw new Error('fractal.frag HTTP ' + r.status);
                 return r.text();
             })

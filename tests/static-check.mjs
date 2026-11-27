@@ -35,7 +35,8 @@ for (const file of files) {
         while ((match = regex.exec(source))) {
             const spec = match[1].split('?')[0];
             // Los fetch() de los mundos son relativos al documento (index.html), no al módulo
-            const base = spec.startsWith('./world-') ? root : path.dirname(file);
+            const rootRelative = spec.startsWith('./worlds/') || spec === './manifest.json' || /^\.\/world-\d{2}\//.test(spec);
+            const base = rootRelative ? root : path.dirname(file);
             const target = path.resolve(base, spec);
             if (!fs.existsSync(target)) problems.push(`${rel}:referencia no existe -> ${spec}`);
         }

@@ -4,7 +4,7 @@
  */
 import { spawn } from 'node:child_process';
 import { chromium } from 'playwright';
-import { WORLDS } from '../world-registry.js';
+import { WORLDS } from '../src/world-registry.js';
 
 const WORLD_IDS = WORLDS.map(w => w.id);
 

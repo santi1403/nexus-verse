@@ -23,16 +23,16 @@ export class FluidWorld {
     }
 
     async init() {
-        const response = await fetch('./world-06-fluids/fluids-data.json');
+        const response = await fetch('./worlds/world-06-fluids/fluids-data.json');
         if (!response.ok) throw new Error('No se pudo cargar fluids-data.json (HTTP ' + response.status + ')');
         this.config = await response.json();
 
         const [vertShader, fragShader] = await Promise.all([
-            fetch('./world-06-fluids/fluids.vert').then(r => {
+            fetch('./worlds/world-06-fluids/fluids.vert').then(r => {
                 if (!r.ok) throw new Error('fluids.vert HTTP ' + r.status);
                 return r.text();
             }),
-            fetch('./world-06-fluids/fluids.frag').then(r => {
+            fetch('./worlds/world-06-fluids/fluids.frag').then(r => {
                 if (!r.ok) throw new Error('fluids.frag HTTP ' + r.status);
                 return r.text();
             })

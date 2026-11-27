@@ -22,13 +22,13 @@ export class OSWorld {
     }
 
     async init() {
-        const res = await fetch('./world-05-os/os-data.json');
+        const res = await fetch('./worlds/world-05-os/os-data.json');
         const osConfig = await res.json();
         this.windowsData = osConfig.windows;
 
         const [vertShader, fragShader] = await Promise.all([
-            fetch('./world-05-os/os.vert').then(r => r.text()),
-            fetch('./world-05-os/os.frag').then(r => r.text())
+            fetch('./worlds/world-05-os/os.vert').then(r => r.text()),
+            fetch('./worlds/world-05-os/os.frag').then(r => r.text())
         ]);
 
         this.scene.background = new THREE.Color(0x010206);

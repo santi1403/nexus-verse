@@ -8,7 +8,7 @@
     <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; media-src 'self' blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'self'">
     <title>NEXUS-VERSE // 10 Universos 3D</title>
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='10' fill='%2303030a'/%3E%3Cpath d='M14 48V16l18 20 18-20v32' fill='none' stroke='%2300f3ff' stroke-width='5' stroke-linejoin='round'/%3E%3C/svg%3E">
-    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="src/styles.css">
     <!-- Three.js r128 vendorizado: funciona sin conexión y sin depender de un CDN -->
     <script src="vendor/three.min.js"></script>
 </head>
@@ -48,7 +48,7 @@
     <div id="holo-modal" class="hidden">
         <div class="modal-content">
             <button id="close-modal">✕ CERRAR</button>
-            <img src="world-01-cyberpunk/holo-badge.svg" alt="Holo Badge" class="modal-svg">
+            <img src="worlds/world-01-cyberpunk/holo-badge.svg" alt="Holo Badge" class="modal-svg">
             <h2 id="modal-title">PROYECTO</h2>
             <p id="modal-category" class="modal-tag">CATEGORÍA</p>
             <p id="modal-description">Descripción detallada del nodo holográfico interactivo.</p>
@@ -81,6 +81,6 @@
     </noscript>
 
     <!-- Punto de entrada modular ES6 -->
-    <script type="module" src="app.js?v=7"></script>
+    <script type="module" src="src/app.js?v=8"></script>
 </body>
 </html>

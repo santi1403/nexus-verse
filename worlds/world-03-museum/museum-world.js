@@ -19,13 +19,13 @@ export class MuseumWorld {
     }
 
     async init() {
-        const res = await fetch('./world-03-museum/museum-data.json');
+        const res = await fetch('./worlds/world-03-museum/museum-data.json');
         const museumConfig = await res.json();
         this.exhibitsData = museumConfig.exhibits;
 
         const [vertShader, fragShader] = await Promise.all([
-            fetch('./world-03-museum/exhibit.vert').then(r => r.text()),
-            fetch('./world-03-museum/exhibit.frag').then(r => r.text())
+            fetch('./worlds/world-03-museum/exhibit.vert').then(r => r.text()),
+            fetch('./worlds/world-03-museum/exhibit.frag').then(r => r.text())
         ]);
 
         this.scene.background = new THREE.Color(0x02040c);

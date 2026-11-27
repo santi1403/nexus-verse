@@ -21,13 +21,13 @@ export class VoidWorld {
     }
 
     async init() {
-        const response = await fetch('./world-11-void/void-data.json');
+        const response = await fetch('./worlds/world-11-void/void-data.json');
         if (!response.ok) throw new Error('void-data.json HTTP ' + response.status);
         this.config = await response.json();
 
         const [vert, frag] = await Promise.all([
-            fetch('./world-11-void/void.vert').then(r => r.text()),
-            fetch('./world-11-void/void.frag').then(r => r.text())
+            fetch('./worlds/world-11-void/void.vert').then(r => r.text()),
+            fetch('./worlds/world-11-void/void.frag').then(r => r.text())
         ]);
 
         const p = this.config.palette;

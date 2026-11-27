@@ -18,9 +18,9 @@ export class CyberpunkWorld {
 
     async init() {
         const [configRes, vertRes, fragRes] = await Promise.all([
-            fetch('./world-01-cyberpunk/config.json'),
-            fetch('./world-01-cyberpunk/neon.vert'),
-            fetch('./world-01-cyberpunk/neon.frag')
+            fetch('./worlds/world-01-cyberpunk/config.json'),
+            fetch('./worlds/world-01-cyberpunk/neon.vert'),
+            fetch('./worlds/world-01-cyberpunk/neon.frag')
         ]);
 
         this.config = await configRes.json();

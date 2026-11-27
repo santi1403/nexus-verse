@@ -24,16 +24,16 @@ export class HackingWorld {
     }
 
     async init() {
-        const response = await fetch('./world-10-hacking/hacking-data.json');
+        const response = await fetch('./worlds/world-10-hacking/hacking-data.json');
         if (!response.ok) throw new Error('No se pudo cargar hacking-data.json (HTTP ' + response.status + ')');
         this.config = await response.json();
 
         const [vertShader, fragShader] = await Promise.all([
-            fetch('./world-10-hacking/hacking.vert').then(r => {
+            fetch('./worlds/world-10-hacking/hacking.vert').then(r => {
                 if (!r.ok) throw new Error('hacking.vert HTTP ' + r.status);
                 return r.text();
             }),
-            fetch('./world-10-hacking/hacking.frag').then(r => {
+            fetch('./worlds/world-10-hacking/hacking.frag').then(r => {
                 if (!r.ok) throw new Error('hacking.frag HTTP ' + r.status);
                 return r.text();
             })

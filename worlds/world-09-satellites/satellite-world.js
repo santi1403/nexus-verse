@@ -22,16 +22,16 @@ export class SatelliteWorld {
     }
 
     async init() {
-        const response = await fetch('./world-09-satellites/satellite-data.json');
+        const response = await fetch('./worlds/world-09-satellites/satellite-data.json');
         if (!response.ok) throw new Error('No se pudo cargar satellite-data.json (HTTP ' + response.status + ')');
         this.config = await response.json();
 
         const [vertShader, fragShader] = await Promise.all([
-            fetch('./world-09-satellites/satellite.vert').then(r => {
+            fetch('./worlds/world-09-satellites/satellite.vert').then(r => {
                 if (!r.ok) throw new Error('satellite.vert HTTP ' + r.status);
                 return r.text();
             }),
-            fetch('./world-09-satellites/satellite.frag').then(r => {
+            fetch('./worlds/world-09-satellites/satellite.frag').then(r => {
                 if (!r.ok) throw new Error('satellite.frag HTTP ' + r.status);
                 return r.text();
             })

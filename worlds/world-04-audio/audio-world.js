@@ -24,8 +24,8 @@ export class AudioWorld {
 
     async init() {
         const [vertShader, fragShader] = await Promise.all([
-            fetch('./world-04-audio/audio.vert').then(r => r.text()),
-            fetch('./world-04-audio/audio.frag').then(r => r.text())
+            fetch('./worlds/world-04-audio/audio.vert').then(r => r.text()),
+            fetch('./worlds/world-04-audio/audio.frag').then(r => r.text())
         ]);
 
         this.scene.background = new THREE.Color(0x02030a);

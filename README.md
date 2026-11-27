@@ -4,9 +4,10 @@ Sitio web estático (HTML + CSS + JavaScript ES modules + Three.js r128 local). 
 
 ## Estructura
 
-- `index.html`, `app.js`, `styles.css`, `world-registry.js`, `manifest.json`
+- `index.html`, `manifest.json`, `server.py` (raíz)
 - `vendor/three.min.js` (Three.js r128, sin CDN)
-- `world-01-cyberpunk/` … `world-11-void/` (un módulo por universo)
+- `src/` — motor, sistemas y UI (`core/`, `systems/`, `ui/`)
+- `worlds/world-01-cyberpunk/` … `worlds/world-11-void/` (un módulo por universo)
 
 ## Arrancar en local
 
@@ -24,7 +25,7 @@ Abre http://127.0.0.1:8123/index.html
 
 Cada universo tiene su propio HUD con sus controles; en la esquina inferior izquierda aparecen las teclas del mundo activo. El desplegable de arriba cambia entre universos.
 
-## Probar los 10 universos en el navegador
+## Probar los 11 universos en el navegador
 
 ```js
 await window.NEXUS.loadWorld(2);
@@ -59,7 +60,7 @@ Opción B — Manual:
 3. Dockerfile path: `./Dockerfile`.
 4. Plan: Free.
 5. Render inyecta `PORT` (normalmente `10000`); el `CMD` del Dockerfile lo respeta.
-6. Health check path: `/`.
+6. Health check path: `/health`.
 7. **Create Web Service**.
 
 El contenedor sirve los archivos estáticos con `server.py` (Python estándar) enlazado a `0.0.0.0`, con cabeceras de seguridad, caché de revalidación y endpoint `/health` para Render.

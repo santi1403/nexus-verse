@@ -29,5 +29,5 @@ jobs:
       - name: Static checks
         run: npm run test:static
 
-      - name: End-to-end (10 universos)
+      - name: End-to-end (11 universos)
         run: npm run test:e2e

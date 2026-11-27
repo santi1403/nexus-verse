@@ -17,16 +17,16 @@ export class SolarWorld {
     }
 
     async init() {
-        const res = await fetch('./world-02-solar/planets-data.json?v=3');
+        const res = await fetch('./worlds/world-02-solar/planets-data.json?v=3');
         const configData = await res.json();
         this.config = configData.simulationConfig;
         this.celestialBodiesData = configData.celestialBodies;
 
         const [sunVert, sunFrag, atmosVert, atmosFrag] = await Promise.all([
-            fetch('./world-02-solar/sun.vert?v=3').then(r => r.text()),
-            fetch('./world-02-solar/sun.frag?v=3').then(r => r.text()),
-            fetch('./world-02-solar/atmosphere.vert?v=3').then(r => r.text()),
-            fetch('./world-02-solar/atmosphere.frag?v=3').then(r => r.text())
+            fetch('./worlds/world-02-solar/sun.vert?v=3').then(r => r.text()),
+            fetch('./worlds/world-02-solar/sun.frag?v=3').then(r => r.text()),
+            fetch('./worlds/world-02-solar/atmosphere.vert?v=3').then(r => r.text()),
+            fetch('./worlds/world-02-solar/atmosphere.frag?v=3').then(r => r.text())
         ]);
 
         this.scene.background = new THREE.Color(0x010208);

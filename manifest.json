@@ -3,16 +3,16 @@
   "version": "11.0.0-PRO-RELEASE",
   "targetFiles": 120,
   "worlds": [
-    { "id": 1, "name": "01. Mundo Abierto Cyberpunk 3D", "folder": "world-01-cyberpunk", "active": true },
-    { "id": 2, "name": "02. Sistema Solar Gravitacional", "folder": "world-02-solar", "active": true },
-    { "id": 3, "name": "03. Museo Virtual GLSL", "folder": "world-03-museum", "active": true },
-    { "id": 4, "name": "04. Visualizador Audio Reactivo", "folder": "world-04-audio", "active": true },
-    { "id": 5, "name": "05. Escritorio OS Futurista", "folder": "world-05-os", "active": true },
-    { "id": 6, "name": "06. Arenero Física de Fluidos", "folder": "world-06-fluids", "active": true },
-    { "id": 7, "name": "07. Carreras Synthwave F-Zero", "folder": "world-07-synthwave", "active": true },
-    { "id": 8, "name": "08. Explorador Fractales 3D", "folder": "world-08-fractals", "active": true },
-    { "id": 9, "name": "09. Tráfico Satelital Global", "folder": "world-09-satellites", "active": true },
-    { "id": 10, "name": "10. Hackeo Cuántico Redes", "folder": "world-10-hacking", "active": true },
-    { "id": 11, "name": "11. Catedral del Vacío", "folder": "world-11-void", "active": true }
+    { "id": 1, "name": "01. Mundo Abierto Cyberpunk 3D", "folder": "worlds/world-01-cyberpunk", "active": true },
+    { "id": 2, "name": "02. Sistema Solar Gravitacional", "folder": "worlds/world-02-solar", "active": true },
+    { "id": 3, "name": "03. Museo Virtual GLSL", "folder": "worlds/world-03-museum", "active": true },
+    { "id": 4, "name": "04. Visualizador Audio Reactivo", "folder": "worlds/world-04-audio", "active": true },
+    { "id": 5, "name": "05. Escritorio OS Futurista", "folder": "worlds/world-05-os", "active": true },
+    { "id": 6, "name": "06. Arenero Física de Fluidos", "folder": "worlds/world-06-fluids", "active": true },
+    { "id": 7, "name": "07. Carreras Synthwave F-Zero", "folder": "worlds/world-07-synthwave", "active": true },
+    { "id": 8, "name": "08. Explorador Fractales 3D", "folder": "worlds/world-08-fractals", "active": true },
+    { "id": 9, "name": "09. Tráfico Satelital Global", "folder": "worlds/world-09-satellites", "active": true },
+    { "id": 10, "name": "10. Hackeo Cuántico Redes", "folder": "worlds/world-10-hacking", "active": true },
+    { "id": 11, "name": "11. Catedral del Vacío", "folder": "worlds/world-11-void", "active": true }
   ]
 }

@@ -9,7 +9,7 @@ export const NEXUS_VERSION = 'nx-2026-11-27-pro2';
 export const WORLDS = [
     {
         id: 1,
-        folder: 'world-01-cyberpunk',
+        folder: 'worlds/world-01-cyberpunk',
         name: '01. Mundo Abierto Cyberpunk 3D',
         badge: 'WORLD 01: CYBERPUNK',
         accent: '#00f3ff',
@@ -19,11 +19,11 @@ export const WORLDS = [
             ['MOUSE', 'Girar Cámara Orbital'],
             ['E', 'Interactuar con Holograma']
         ],
-        load: () => import('./world-01-cyberpunk/cyberpunk-world.js?v=' + NEXUS_VERSION).then(m => m.CyberpunkWorld)
+        load: () => import('../worlds/world-01-cyberpunk/cyberpunk-world.js?v=' + NEXUS_VERSION).then(m => m.CyberpunkWorld)
     },
     {
         id: 2,
-        folder: 'world-02-solar',
+        folder: 'worlds/world-02-solar',
         name: '02. Sistema Solar Gravitacional',
         badge: 'WORLD 02: SISTEMA SOLAR',
         accent: '#ffaa00',
@@ -33,11 +33,11 @@ export const WORLDS = [
             ['Q / E', 'Alabeo Lateral'],
             ['CÁMARA', 'Tercera Persona Automática']
         ],
-        load: () => import('./world-02-solar/solar-world.js?v=' + NEXUS_VERSION).then(m => m.SolarWorld)
+        load: () => import('../worlds/world-02-solar/solar-world.js?v=' + NEXUS_VERSION).then(m => m.SolarWorld)
     },
     {
         id: 3,
-        folder: 'world-03-museum',
+        folder: 'worlds/world-03-museum',
         name: '03. Museo Virtual GLSL',
         badge: 'WORLD 03: GLSL MUSEUM',
         accent: '#00ff66',
@@ -47,11 +47,11 @@ export const WORLDS = [
             ['MOUSE', 'Mirar Alrededor'],
             ['ESC', 'Liberar Ratón']
         ],
-        load: () => import('./world-03-museum/museum-world.js?v=' + NEXUS_VERSION).then(m => m.MuseumWorld)
+        load: () => import('../worlds/world-03-museum/museum-world.js?v=' + NEXUS_VERSION).then(m => m.MuseumWorld)
     },
     {
         id: 4,
-        folder: 'world-04-audio',
+        folder: 'worlds/world-04-audio',
         name: '04. Visualizador Audio Reactivo',
         badge: 'WORLD 04: AUDIO REACTIVE',
         accent: '#ff0055',
@@ -60,11 +60,11 @@ export const WORLDS = [
             ['CÁMARA', 'Órbita Cinematográfica'],
             ['ESCALA', 'Terreno Reactivo a Bass / Treble']
         ],
-        load: () => import('./world-04-audio/audio-world.js?v=' + NEXUS_VERSION).then(m => m.AudioWorld)
+        load: () => import('../worlds/world-04-audio/audio-world.js?v=' + NEXUS_VERSION).then(m => m.AudioWorld)
     },
     {
         id: 5,
-        folder: 'world-05-os',
+        folder: 'worlds/world-05-os',
         name: '05. Escritorio OS Futurista',
         badge: 'WORLD 05: NEXUS-OS',
         accent: '#00a2ff',
@@ -74,11 +74,11 @@ export const WORLDS = [
             ['MOUSE', 'Mirar Ventanas Holográficas'],
             ['ESC', 'Liberar Ratón']
         ],
-        load: () => import('./world-05-os/os-world.js?v=' + NEXUS_VERSION).then(m => m.OSWorld)
+        load: () => import('../worlds/world-05-os/os-world.js?v=' + NEXUS_VERSION).then(m => m.OSWorld)
     },
     {
         id: 6,
-        folder: 'world-06-fluids',
+        folder: 'worlds/world-06-fluids',
         name: '06. Arenero Física de Fluidos',
         badge: 'WORLD 06: FLUID PHYSICS',
         accent: '#22e0ff',
@@ -88,11 +88,11 @@ export const WORLDS = [
             ['FÍSICA', 'SPH-Lite en Tiempo Real'],
             ['HUD', 'Partículas / Viscosidad']
         ],
-        load: () => import('./world-06-fluids/fluid-world.js?v=' + NEXUS_VERSION).then(m => m.FluidWorld)
+        load: () => import('../worlds/world-06-fluids/fluid-world.js?v=' + NEXUS_VERSION).then(m => m.FluidWorld)
     },
     {
         id: 7,
-        folder: 'world-07-synthwave',
+        folder: 'worlds/world-07-synthwave',
         name: '07. Carreras Synthwave F-Zero',
         badge: 'WORLD 07: SYNTHWAVE GP',
         accent: '#ff2d95',
@@ -102,11 +102,11 @@ export const WORLDS = [
             ['C', 'Autopiloto ON / OFF'],
             ['R', 'Reiniciar Carrera']
         ],
-        load: () => import('./world-07-synthwave/synthwave-world.js?v=' + NEXUS_VERSION).then(m => m.SynthwaveWorld)
+        load: () => import('../worlds/world-07-synthwave/synthwave-world.js?v=' + NEXUS_VERSION).then(m => m.SynthwaveWorld)
     },
     {
         id: 8,
-        folder: 'world-08-fractals',
+        folder: 'worlds/world-08-fractals',
         name: '08. Explorador Fractales 3D',
         badge: 'WORLD 08: FRACTAL LAB',
         accent: '#bd00ff',
@@ -116,11 +116,11 @@ export const WORLDS = [
             ['1 / 2 / 3', 'Cambiar Fractal'],
             ['R', 'Reiniciar Vista']
         ],
-        load: () => import('./world-08-fractals/fractal-world.js?v=' + NEXUS_VERSION).then(m => m.FractalWorld)
+        load: () => import('../worlds/world-08-fractals/fractal-world.js?v=' + NEXUS_VERSION).then(m => m.FractalWorld)
     },
     {
         id: 9,
-        folder: 'world-09-satellites',
+        folder: 'worlds/world-09-satellites',
         name: '09. Tráfico Satelital Global',
         badge: 'WORLD 09: SAT-NET',
         accent: '#2b7bff',
@@ -130,11 +130,11 @@ export const WORLDS = [
             ['ENLACES', 'Malla Satelital Dinámica'],
             ['HUD', 'Telemetría en Vivo']
         ],
-        load: () => import('./world-09-satellites/satellite-world.js?v=' + NEXUS_VERSION).then(m => m.SatelliteWorld)
+        load: () => import('../worlds/world-09-satellites/satellite-world.js?v=' + NEXUS_VERSION).then(m => m.SatelliteWorld)
     },
     {
         id: 10,
-        folder: 'world-10-hacking',
+        folder: 'worlds/world-10-hacking',
         name: '10. Hackeo Cuántico Redes',
         badge: 'WORLD 10: QUANTUM HACK',
         accent: '#ff2244',
@@ -144,11 +144,11 @@ export const WORLDS = [
             ['ESCANEAR', 'Detectar Nodos'],
             ['INTRUSIÓN', 'Simular Ataque Cuántico']
         ],
-        load: () => import('./world-10-hacking/hacking-world.js?v=' + NEXUS_VERSION).then(m => m.HackingWorld)
+        load: () => import('../worlds/world-10-hacking/hacking-world.js?v=' + NEXUS_VERSION).then(m => m.HackingWorld)
     },
     {
         id: 11,
-        folder: 'world-11-void',
+        folder: 'worlds/world-11-void',
         name: '11. Catedral del Vacío',
         badge: 'WORLD 11: THE VOID',
         accent: '#bd7dff',
@@ -159,7 +159,7 @@ export const WORLDS = [
             ['F', 'Portal al siguiente universo'],
             ['F9 / F10', 'Foto / Ocultar HUD']
         ],
-        load: () => import('./world-11-void/void-world.js?v=' + NEXUS_VERSION).then(m => m.VoidWorld)
+        load: () => import('../worlds/world-11-void/void-world.js?v=' + NEXUS_VERSION).then(m => m.VoidWorld)
     }
 ];
 
