@@ -87,9 +87,7 @@ export class PlanetDiveWorld {
 
         this.surfaceR = this.config.radius;
         this.distance = this.surfaceR * 3.2;
-        this.camera.up.set(0, 1, 0);
-        this.camera.position.set(0, this.surfaceR * 0.4, this.distance);
-        this.camera.lookAt(0, 0, 0);
+        this.applyOrbitCamera();
     }
 
     buildOutside(vert, frag, palette) {
@@ -621,6 +619,17 @@ export class PlanetDiveWorld {
         this.camDist = Math.max(5, this.config.radius * 0.35);
     }
 
+    applyOrbitCamera() {
+        this.distance = Math.max(this.config.radius * 1.35, Math.min(this.config.radius * 6, this.distance));
+        this.camera.up.set(0, 1, 0);
+        this.camera.position.set(
+            Math.sin(this.theta) * Math.cos(this.pitch) * this.distance,
+            Math.sin(this.pitch) * this.distance + this.config.radius * 0.25,
+            Math.cos(this.theta) * Math.cos(this.pitch) * this.distance
+        );
+        this.camera.lookAt(0, 0, 0);
+    }
+
     swapToOutside() {
         this.surfaceGroup.visible = false;
         this.outside.visible = true;
@@ -629,9 +638,7 @@ export class PlanetDiveWorld {
         this.bossHud?.classList.remove('visible');
         this.scene.background = new THREE.Color(this.config.palette.background || '#02030a');
         this.distance = Math.max(this.config.radius * 2.8, this.distance);
-        this.camera.up.set(0, 1, 0);
-        this.camera.position.set(0, this.config.radius * 0.4, this.distance);
-        this.camera.lookAt(0, 0, 0);
+        this.applyOrbitCamera();
         this.state = 'outside';
         this.setHudText(this.config.outsideText || 'CLIC EN EL PLANETA O [E] PARA ATERRIZAR');
     }
@@ -955,20 +962,14 @@ export class PlanetDiveWorld {
         }
 
         if (this.planetMesh) {
-            if (this.state !== 'surface') this.planetMesh.rotation.y += delta * 0.018;
+            // Sin rotación automática: la vista se mantiene estática salvo input del usuario.
             this.planetMesh.material.uniforms.uTime.value = elapsed;
         }
 
         if (this.state === 'outside' || this.state === 'diving-in') {
-            if (!this.dragging) this.theta += delta * 0.035;
             this.distance = Math.max(this.config.radius * 1.35,
                 Math.min(this.config.radius * 6, this.distance));
-            this.camera.position.set(
-                Math.sin(this.theta) * Math.cos(this.pitch) * this.distance,
-                Math.sin(this.pitch) * this.distance + this.config.radius * 0.25,
-                Math.cos(this.theta) * Math.cos(this.pitch) * this.distance
-            );
-            this.camera.lookAt(0, 0, 0);
+            if (this.dragging) this.applyOrbitCamera();
             if (this.actionButton) this.actionButton.classList.add('visible');
         } else if (this.state === 'surface') {
             this.updatePlayer(delta, elapsed);
