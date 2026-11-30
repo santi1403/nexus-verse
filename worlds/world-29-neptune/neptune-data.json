@@ -39,5 +39,13 @@
       "value": "164,8 años"
     }
   ],
-  "surfaceText": "SUPERFICIE DE NEPTUNO · camina entre vientos supersónicos y datos"
+  "surfaceText": "SUPERFICIE DE NEPTUNO · camina entre vientos supersónicos y datos · <b>CLIC</b> dispara al boss",
+  "boss": {
+    "name": "LEVIATÁN ABISAL",
+    "creature": "leviathan",
+    "color": "#6688ff",
+    "lore": "Serpiente marina colosal que surca los vientos supersónicos.",
+    "weakPoints": 3,
+    "hpPerPoint": 1
+  }
 }

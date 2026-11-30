@@ -39,5 +39,13 @@
       "value": "13 anillos"
     }
   ],
-  "surfaceText": "SUPERFICIE DE URANO · camina sobre hielo de metano y recoge datos"
+  "surfaceText": "SUPERFICIE DE URANO · camina sobre hielo de metano y recoge datos · <b>CLIC</b> dispara al boss",
+  "boss": {
+    "name": "YMIR EL GIGANTE DE HIELO",
+    "creature": "ymir",
+    "color": "#88ffff",
+    "lore": "Gigante primordial congelado en la atmósfera de metano.",
+    "weakPoints": 3,
+    "hpPerPoint": 1
+  }
 }

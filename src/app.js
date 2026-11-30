@@ -551,6 +551,8 @@ class NexusEngine {
             'core21-hud-overlay',
             'planet-info-overlay',
             'planet-dive-fade',
+            'planet-crosshair',
+            'boss-hud',
             'world-22-mercury-hud',
             'world-23-venus-hud',
             'world-24-earth-hud',

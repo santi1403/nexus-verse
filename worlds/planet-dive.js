@@ -47,6 +47,14 @@ export class PlanetDiveWorld {
         this.jumpOffset = 0;
         this.surfaceR = 12;
         this.playerShadow = null;
+
+        // Boss / combate
+        this.boss = null;
+        this.bossParts = null;
+        this.weakPoints = [];
+        this.bossDefeated = false;
+        this.beams = [];
+        this.crosshair = null;
     }
 
     async init() {
@@ -165,6 +173,7 @@ export class PlanetDiveWorld {
         this.buildPlayer(palette);
         this.buildSurfaceProps(palette);
         this.buildInfoBeacons(palette);
+        this.buildBoss(palette);
     }
 
     buildPlayer(palette) {
@@ -380,6 +389,17 @@ export class PlanetDiveWorld {
             .planet-info-card button { margin-top:16px; background:transparent; color:#00f3ff;
                 border:1px solid #00f3ff; padding:6px 12px; font-family:inherit; cursor:pointer; }
             #planet-dive-fade { position:fixed; inset:0; z-index:55; background:#000; opacity:0; pointer-events:none; }
+            #planet-crosshair { position:fixed; left:50%; top:50%; width:28px; height:28px; margin:-14px 0 0 -14px; z-index:40; pointer-events:none; display:none; }
+            #planet-crosshair.visible { display:block; }
+            #planet-crosshair::before, #planet-crosshair::after { content:''; position:absolute; background:#00ffcc; box-shadow:0 0 8px #00ffcc; }
+            #planet-crosshair::before { left:13px; top:0; width:2px; height:28px; }
+            #planet-crosshair::after { top:13px; left:0; width:28px; height:2px; }
+            #boss-hud { position:fixed; top:78px; right:25px; z-index:22; width:280px; font-family:'Courier New',monospace; color:#ffe9e9; pointer-events:none; display:none; }
+            #boss-hud.visible { display:block; }
+            #boss-hud .box { background:rgba(30,4,8,.85); border:1px solid #ff5566; border-left:3px solid #ff5566; padding:12px 14px; border-radius:5px; }
+            #boss-hud h4 { color:#ff7788; font-size:.85rem; margin-bottom:4px; }
+            #boss-hud p { font-size:.7rem; color:#ffd0d5; line-height:1.4; }
+            #boss-hud .wp { margin-top:8px; font-size:.72rem; color:#fff; }
         `;
         document.head.appendChild(style);
 
@@ -419,6 +439,17 @@ export class PlanetDiveWorld {
         panel.addEventListener('click', event => {
             if (event.target === panel || event.target.id === 'planet-info-close') this.closeInfo();
         });
+
+        const crosshair = document.createElement('div');
+        crosshair.id = 'planet-crosshair';
+        document.body.appendChild(crosshair);
+        this.crosshair = crosshair;
+
+        const bossHud = document.createElement('div');
+        bossHud.id = 'boss-hud';
+        bossHud.innerHTML = '<div class="box"><h4 id="boss-hud-name">BOSS</h4><p id="boss-hud-lore"></p><div class="wp" id="boss-hud-wp"></div></div>';
+        document.body.appendChild(bossHud);
+        this.bossHud = bossHud;
 
         this.setHudText(this.config.outsideText || 'CLIC EN EL PLANETA O [E] PARA ATERRIZAR');
     }
@@ -480,6 +511,11 @@ export class PlanetDiveWorld {
     }
 
     onClick(event) {
+        if (this.state === 'surface') {
+            if (this.infoPanel?.classList.contains('visible')) return;
+            this.shoot();
+            return;
+        }
         if (this.state !== 'outside' || !this.planetMesh) return;
         const rect = this.renderer.domElement.getBoundingClientRect();
         const ndc = new THREE.Vector2(
@@ -536,7 +572,9 @@ export class PlanetDiveWorld {
 
         this.state = 'surface';
         this.closeInfo();
-        this.setHudText(`${this.config.surfaceText || 'CAMINA POR LA SUPERFICIE'} · <b>WASD</b> caminar · <b>Mouse</b> mirar · <b>E</b> leer dato · <b>X</b> volver`);
+        this.crosshair?.classList.add('visible');
+        this.updateBossHud();
+        this.setHudText(`${this.config.surfaceText || 'CAMINA POR LA SUPERFICIE'} · <b>WASD</b> caminar · <b>Mouse</b> mirar · <b>CLIC</b> disparar · <b>E</b> leer dato · <b>X</b> volver`);
     }
 
     // Alias compatibilidad
@@ -566,6 +604,8 @@ export class PlanetDiveWorld {
         this.surfaceGroup.visible = false;
         this.outside.visible = true;
         if (this.playerShadow) this.playerShadow.visible = false;
+        this.crosshair?.classList.remove('visible');
+        this.bossHud?.classList.remove('visible');
         this.scene.background = new THREE.Color(this.config.palette.background || '#02030a');
         this.distance = Math.max(this.config.radius * 2.8, this.distance);
         this.camera.up.set(0, 1, 0);
@@ -625,7 +665,262 @@ export class PlanetDiveWorld {
 
     closeInfo() { this.infoPanel?.classList.remove('visible'); }
 
+    // ─── BOSS / COMBATE ─────────────────────────────────────────────
+    buildBoss(palette) {
+        const cfg = this.config.boss;
+        if (!cfg) return;
+        this.bossDefeated = false;
+        this.weakPoints = [];
+        this.beams = [];
+
+        const group = new THREE.Group();
+        group.name = 'boss-' + cfg.creature;
+        const accent = new THREE.Color(cfg.color || palette.secondary);
+        const dark = new THREE.Color(palette.surface).multiplyScalar(0.35);
+        const matBody = new THREE.MeshStandardMaterial({ color: dark, emissive: accent, emissiveIntensity: 0.25, metalness: 0.55, roughness: 0.35 });
+        const matGlow = new THREE.MeshStandardMaterial({ color: accent, emissive: accent, emissiveIntensity: 1.2, metalness: 0.3, roughness: 0.2 });
+
+        const add = (geo, mat, x, y, z, sx=1, sy=1, sz=1, rx=0, ry=0, rz=0) => {
+            const m = new THREE.Mesh(geo, mat);
+            m.position.set(x,y,z); m.scale.set(sx,sy,sz); m.rotation.set(rx,ry,rz);
+            group.add(m); this.disposables.push(geo, mat); return m;
+        };
+
+        const type = cfg.creature;
+        if (type === 'talos') {
+            add(new THREE.CylinderGeometry(2.2,2.8,7,8), matBody, 0,5.5,0);
+            add(new THREE.SphereGeometry(1.8,16,16), matBody, 0,10.5,0);
+            add(new THREE.BoxGeometry(1.4,4.5,1.4), matBody, -3.2,6.5,0,1,1,1,0,0,0.2);
+            add(new THREE.BoxGeometry(1.4,4.5,1.4), matBody, 3.2,6.5,0,1,1,1,0,0,-0.2);
+            add(new THREE.CylinderGeometry(1.1,1.3,4.5,8), matBody, -1.2,1.8,0);
+            add(new THREE.CylinderGeometry(1.1,1.3,4.5,8), matBody, 1.2,1.8,0);
+            add(new THREE.BoxGeometry(2.2,0.8,1.6), matGlow, 0,10.8,1.5);
+        } else if (type === 'kraken') {
+            add(new THREE.SphereGeometry(3.2,20,16), matBody, 0,7,0,1,0.8,1);
+            for (let i=0;i<8;i++){
+                const a=(i/8)*Math.PI*2;
+                const t = add(new THREE.CylinderGeometry(0.45,0.15,8,8), matBody, Math.cos(a)*2.2,3.5,Math.sin(a)*2.2);
+                t.rotation.z = Math.cos(a)*0.7; t.rotation.x = Math.sin(a)*0.7;
+            }
+            add(new THREE.SphereGeometry(0.9,12,12), matGlow, -1.2,8.2,2.2);
+            add(new THREE.SphereGeometry(0.9,12,12), matGlow, 1.2,8.2,2.2);
+        } else if (type === 'megalodon') {
+            add(new THREE.SphereGeometry(2.6,20,16), matBody, 0,6,0,1.8,0.9,1);
+            add(new THREE.ConeGeometry(2.2,5,8), matBody, 0,6,5.5,1,1,1,Math.PI/2,0,0);
+            add(new THREE.ConeGeometry(1.8,4,8), matBody, 0,6,-5.2,1,1,1,-Math.PI/2,0,0);
+            add(new THREE.BoxGeometry(5,0.3,2.5), matGlow, 0,8.8,0);
+            add(new THREE.BoxGeometry(3,0.3,1.8), matBody, -3.2,6,-0.5,1,1,1,0,0,0.4);
+            add(new THREE.BoxGeometry(3,0.3,1.8), matBody, 3.2,6,-0.5,1,1,1,0,0,-0.4);
+        } else if (type === 'cerberus') {
+            add(new THREE.SphereGeometry(2.8,16,16), matBody, 0,4.5,0,1.4,0.9,1.2);
+            for (let i=-1;i<=1;i++) {
+                add(new THREE.CylinderGeometry(0.7,0.9,2.8,8), matBody, i*1.8,6.8,1.8,1,1,1,0.35,0,0);
+                add(new THREE.SphereGeometry(1.1,12,12), matBody, i*2.2,8.8,2.8);
+                add(new THREE.ConeGeometry(0.35,1,6), matGlow, i*2.2,8.2,3.8,1,1,1,Math.PI/2,0,0);
+            }
+            add(new THREE.CylinderGeometry(0.5,0.8,3.5,8), matBody, -1.8,2, -1.2);
+            add(new THREE.CylinderGeometry(0.5,0.8,3.5,8), matBody, 1.8,2,-1.2);
+            add(new THREE.CylinderGeometry(0.5,0.8,3.5,8), matBody, -1.8,2,1.2);
+            add(new THREE.CylinderGeometry(0.5,0.8,3.5,8), matBody, 1.8,2,1.2);
+        } else if (type === 'typhon') {
+            add(new THREE.CylinderGeometry(2.5,3.2,8,10), matBody, 0,6,0);
+            for (let i=0;i<3;i++){ const a=(i/3)*Math.PI*2; add(new THREE.SphereGeometry(1.3,12,12), matBody, Math.cos(a)*1.5,11,Math.sin(a)*1.5); }
+            for (let i=0;i<6;i++){ const a=(i/6)*Math.PI*2; const arm=add(new THREE.CylinderGeometry(0.35,0.2,6,6), matBody, Math.cos(a)*2.8,6,Math.sin(a)*2.8); arm.rotation.z=Math.cos(a)*0.8; arm.rotation.x=Math.sin(a)*0.8; }
+            add(new THREE.TorusGeometry(4.5,0.25,8,32), matGlow, 0,8,0,1,1,1,Math.PI/2,0,0);
+        } else if (type === 'cronos') {
+            add(new THREE.CylinderGeometry(2.4,3,8.5,8), matBody, 0,6,0);
+            add(new THREE.SphereGeometry(1.9,16,16), matBody, 0,11.5,0);
+            add(new THREE.BoxGeometry(2,5,1.5), matBody, -3.4,7,0,1,1,1,0,0,0.25);
+            add(new THREE.BoxGeometry(2,5,1.5), matBody, 3.4,7,0,1,1,1,0,0,-0.25);
+            add(new THREE.TorusGeometry(5.5,0.35,8,48), matGlow, 0,5,0,1,1,1,Math.PI/2,0,0);
+            add(new THREE.TorusGeometry(7,0.25,8,48), matGlow, 0,3.5,0,1,1,1,Math.PI/2.2,0,0);
+            add(new THREE.ConeGeometry(0.8,2.5,6), matGlow, 0,13.8,0);
+        } else if (type === 'ymir') {
+            add(new THREE.CylinderGeometry(3,3.5,9,8), matBody, 0,6.5,0);
+            add(new THREE.SphereGeometry(2.2,16,16), matBody, 0,12.5,0);
+            add(new THREE.BoxGeometry(2.2,5,2.2), matBody, -3.8,7.5,0,1,1,1,0,0,0.15);
+            add(new THREE.BoxGeometry(2.2,5,2.2), matBody, 3.8,7.5,0,1,1,1,0,0,-0.15);
+            add(new THREE.CylinderGeometry(1.4,1.8,5,8), matBody, -1.5,2.2,0);
+            add(new THREE.CylinderGeometry(1.4,1.8,5,8), matBody, 1.5,2.2,0);
+            add(new THREE.ConeGeometry(0.7,2.2,5), matGlow, -1.2,14.2,0.8,1,1,1,0.2,0,0.2);
+            add(new THREE.ConeGeometry(0.7,2.2,5), matGlow, 1.2,14.2,0.8,1,1,1,0.2,0,-0.2);
+        } else { // leviathan
+            for (let i=0;i<7;i++) {
+                const s = 2.6 - i*0.25;
+                add(new THREE.SphereGeometry(s,14,12), matBody, 0, 4 + i*1.4, -i*2.2, 1.4,0.8,1.2);
+            }
+            add(new THREE.SphereGeometry(2.8,16,14), matBody, 0,5.5,3.5,1.5,0.8,1.3);
+            add(new THREE.ConeGeometry(0.8,2.2,6), matGlow, -1.3,7.5,4.8,1,1,1,Math.PI/2.5,0,0);
+            add(new THREE.ConeGeometry(0.8,2.2,6), matGlow, 1.3,7.5,4.8,1,1,1,Math.PI/2.5,0,0);
+            add(new THREE.BoxGeometry(6,0.2,2.2), matGlow, 0,6.5,-2,1,1,1,0.2,0,0);
+        }
+
+        // weak points
+        const wpPositions = this.getWeakPointPositions(type);
+        wpPositions.forEach((p, i) => {
+            const wp = new THREE.Mesh(
+                new THREE.SphereGeometry(0.9, 16, 16),
+                new THREE.MeshStandardMaterial({ color: 0xff2244, emissive: 0xff3355, emissiveIntensity: 2.2, metalness: 0.2, roughness: 0.15 })
+            );
+            wp.position.set(p.x, p.y, p.z);
+            wp.userData = { isWeakPoint: true, alive: true, index: i };
+            group.add(wp);
+            this.weakPoints.push(wp);
+            this.disposables.push(wp.geometry, wp.material);
+        });
+
+        const scale = this.config.boss.scale || 2.8;
+        group.scale.setScalar(scale);
+
+        // place boss on opposite side of planet from spawn
+        const normal = new THREE.Vector3(0.6, 0.5, 0.62).normalize();
+        group.position.copy(normal).multiplyScalar(this.config.radius);
+        group.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), normal);
+        group.visible = true;
+        this.boss = group;
+        this.bossParts = { type, accent };
+        this.surfaceGroup.add(group);
+    }
+
+    getWeakPointPositions(type) {
+        const map = {
+            talos: [ {x:0,y:10.5,z:1.8}, {x:-3.2,y:6.5,z:1}, {x:1.2,y:2,z:1.2} ],
+            kraken: [ {x:0,y:9.5,z:0}, {x:-2.5,y:6.5,z:2}, {x:2.5,y:5.5,z:-1.5} ],
+            megalodon: [ {x:0,y:8.8,z:2.5}, {x:-2.8,y:6,z:0}, {x:0,y:5,z:-4.5} ],
+            cerberus: [ {x:-2.2,y:8.8,z:3.2}, {x:2.2,y:8.8,z:3.2}, {x:0,y:4.5,z:2.2} ],
+            typhon: [ {x:0,y:12,z:0}, {x:-2.5,y:6,z:2.5}, {x:2.5,y:6,z:-2.5} ],
+            cronos: [ {x:0,y:11.5,z:2}, {x:-3.4,y:7,z:1.2}, {x:0,y:5,z:5.5} ],
+            ymir: [ {x:0,y:12.5,z:2.2}, {x:-3.8,y:7.5,z:1.5}, {x:1.5,y:2.5,z:1.5} ],
+            leviathan: [ {x:0,y:7.8,z:4.8}, {x:0,y:9,z:-2}, {x:0,y:6.5,z:-10} ]
+        };
+        return map[type] || map.talos;
+    }
+
+    shoot() {
+        if (this.state !== 'surface' || this.bossDefeated) return;
+        const N = window.NEXUS;
+        N?.audio?.playTone({ frequency: 220, type: 'sawtooth', duration: 0.08, gain: 0.07 });
+        N?.audio?.playTone({ frequency: 880, type: 'square', duration: 0.04, gain: 0.03 });
+
+        const origin = this.camera.position.clone();
+        const dir = new THREE.Vector3(0, 0, -1).applyQuaternion(this.camera.quaternion).normalize();
+        this.createBeam(origin, dir);
+
+        const ray = new THREE.Raycaster(origin, dir, 0, 200);
+        const hits = ray.intersectObjects(this.weakPoints.filter(w => w.userData.alive), false);
+        if (hits.length) this.hitWeakPoint(hits[0].object);
+    }
+
+    createBeam(origin, dir) {
+        const end = origin.clone().add(dir.clone().multiplyScalar(60));
+        const geo = new THREE.BufferGeometry().setFromPoints([origin, end]);
+        const mat = new THREE.LineBasicMaterial({ color: 0x00ffcc, transparent: true, opacity: 0.95 });
+        const line = new THREE.Line(geo, mat);
+        line.userData.life = 0.12;
+        this.scene.add(line);
+        this.beams.push(line);
+        this.disposables.push(geo, mat);
+    }
+
+    hitWeakPoint(wp) {
+        if (!wp.userData.alive) return;
+        wp.userData.alive = false;
+        wp.material.emissive.setHex(0x222222);
+        wp.material.color.setHex(0x333333);
+        wp.material.emissiveIntensity = 0.1;
+        wp.scale.setScalar(0.45);
+
+        const N = window.NEXUS;
+        N?.audio?.playTone({ frequency: 120, type: 'square', duration: 0.25, gain: 0.12 });
+        N?.audio?.playTone({ frequency: 520, type: 'triangle', duration: 0.18, gain: 0.08 });
+
+        // explosion particles
+        const burstGeo = new THREE.BufferGeometry();
+        const count = 40;
+        const pos = new Float32Array(count * 3);
+        const vel = [];
+        for (let i=0;i<count;i++){ pos[i*3]=wp.getWorldPosition(new THREE.Vector3()).x; pos[i*3+1]=wp.getWorldPosition(new THREE.Vector3()).y; pos[i*3+2]=wp.getWorldPosition(new THREE.Vector3()).z; vel.push(new THREE.Vector3((Math.random()-0.5)*8,(Math.random()-0.5)*8,(Math.random()-0.5)*8)); }
+        // simpler: just create small spheres as burst
+        for (let i=0;i<18;i++){
+            const p = new THREE.Mesh(new THREE.SphereGeometry(0.25,6,6), new THREE.MeshBasicMaterial({ color: 0xff6644, transparent:true, opacity:1 }));
+            p.position.copy(wp.getWorldPosition(new THREE.Vector3()));
+            p.userData.vel = new THREE.Vector3((Math.random()-0.5)*10, Math.random()*8, (Math.random()-0.5)*10);
+            p.userData.life = 0.8;
+            this.scene.add(p);
+            this.beams.push(p);
+            this.disposables.push(p.geometry, p.material);
+        }
+
+        this.updateBossHud();
+        const alive = this.weakPoints.filter(w => w.userData.alive).length;
+        N?.missions?.registerAction(this.worldId, 1);
+        if (alive === 0) this.defeatBoss();
+    }
+
+    defeatBoss() {
+        this.bossDefeated = true;
+        const N = window.NEXUS;
+        N?.audio?.playTone({ frequency: 220, type: 'sine', duration: 0.5, gain: 0.12 });
+        N?.audio?.playTone({ frequency: 440, type: 'sine', duration: 0.6, gain: 0.1 });
+        N?.audio?.playTone({ frequency: 660, type: 'triangle', duration: 0.8, gain: 0.08 });
+        N?.profile?.recordEvent('boss-defeated', { planet: this.folder });
+        this.setHudText(`<b>¡BOSS DERROTADO!</b> ${this.config.boss?.name || ''} ha caído. <b>X</b> volver a órbita`);
+        this.updateBossHud();
+        if (this.boss) this.boss.userData.defeatTime = 0;
+    }
+
+    updateBossHud() {
+        const name = document.getElementById('boss-hud-name');
+        const lore = document.getElementById('boss-hud-lore');
+        const wp = document.getElementById('boss-hud-wp');
+        const hud = document.getElementById('boss-hud');
+        if (!this.config.boss) { hud?.classList.remove('visible'); return; }
+        if (this.state === 'surface') hud?.classList.add('visible'); else hud?.classList.remove('visible');
+        if (name) name.textContent = this.bossDefeated ? '☠ ' + this.config.boss.name + ' DERROTADO' : '⚠ ' + this.config.boss.name;
+        if (lore) lore.textContent = this.config.boss.lore || '';
+        const alive = this.weakPoints.filter(w => w.userData.alive).length;
+        if (wp) wp.innerHTML = `Puntos débiles: <b style="color:#ff5566">${alive}/3</b> · <b style="color:#00ffcc">CLIC</b> para disparar`;
+    }
+
+    updateBoss(delta, elapsed) {
+        if (!this.boss) return;
+        if (this.bossDefeated) {
+            this.boss.userData.defeatTime = (this.boss.userData.defeatTime || 0) + delta;
+            const t = this.boss.userData.defeatTime;
+            this.boss.position.addScaledVector(this.boss.position.clone().normalize(), -delta * 2);
+            this.boss.rotation.z += delta * 0.4;
+            if (t > 2.5) this.boss.visible = false;
+            return;
+        }
+        this.boss.rotation.y += delta * 0.15;
+        this.boss.position.copy(this.boss.position.clone().normalize().multiplyScalar(this.config.radius + Math.sin(elapsed * 1.5) * 0.15));
+        this.weakPoints.forEach((wp, i) => {
+            if (!wp.userData.alive) return;
+            wp.material.emissiveIntensity = 1.8 + Math.sin(elapsed * 4 + i) * 0.8;
+            wp.scale.setScalar(0.9 + Math.sin(elapsed * 3 + i) * 0.12);
+        });
+    }
+
+    updateBeams(delta) {
+        for (let i = this.beams.length - 1; i >= 0; i--) {
+            const b = this.beams[i];
+            b.userData.life -= delta;
+            if (b.userData.vel) {
+                b.position.addScaledVector(b.userData.vel, delta);
+                b.userData.vel.multiplyScalar(0.96);
+                if (b.material) b.material.opacity = Math.max(0, b.userData.life / 0.8);
+            } else if (b.material) {
+                b.material.opacity = Math.max(0, b.userData.life / 0.12);
+            }
+            if (b.userData.life <= 0) {
+                this.scene.remove(b);
+                this.beams.splice(i, 1);
+            }
+        }
+    }
+
     update(delta, elapsed) {
+        this.updateBeams(delta);
         const fading = this.state === 'diving-in' || this.state === 'diving-out';
         if (fading) {
             this.transition += delta / 0.9;
@@ -657,7 +952,9 @@ export class PlanetDiveWorld {
         } else if (this.state === 'surface') {
             this.updatePlayer(delta, elapsed);
             this.updateBeacons(delta, elapsed);
+            this.updateBoss(delta, elapsed);
             this.updateSurfaceCamera();
+            this.updateBossHud();
         } else if (this.state === 'diving-out') {
             // mantener cámara suave mirando al planeta durante salida
             this.camera.lookAt(0, 0, 0);
@@ -783,6 +1080,8 @@ export class PlanetDiveWorld {
         window.removeEventListener('keyup', this.onKeyUp);
         this.setGlobalNodes(true);
         this.camera.up.set(0, 1, 0);
+        this.crosshair?.remove();
+        this.bossHud?.remove();
         this.hud?.remove();
         this.actionButton?.remove();
         this.fade?.remove();
@@ -790,6 +1089,10 @@ export class PlanetDiveWorld {
         document.getElementById(this.folder + '-hud-style')?.remove();
         document.getElementById('planet-info-overlay')?.remove();
         document.getElementById('planet-dive-fade')?.remove();
+        document.getElementById('planet-crosshair')?.remove();
+        document.getElementById('boss-hud')?.remove();
+        this.beams.forEach(b => { try { this.scene.remove(b); } catch(e){} });
+        this.beams = [];
         this.disposables.forEach(d => { try { d.dispose(); } catch (e) { /* noop */ } });
         this.disposables = [];
         this.infoNodes = [];

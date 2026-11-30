@@ -39,5 +39,13 @@
       "value": "243 días"
     }
   ],
-  "surfaceText": "SUPERFICIE DE VENUS · camina bajo presión extrema y recoge datos"
+  "surfaceText": "SUPERFICIE DE VENUS · camina bajo presión extrema y recoge datos · <b>CLIC</b> dispara al boss",
+  "boss": {
+    "name": "KRAKEN DEL ABISMO ÁCIDO",
+    "creature": "kraken",
+    "color": "#88ff66",
+    "lore": "Monstruo tentacular nacido en los mares de ácido de Venus.",
+    "weakPoints": 3,
+    "hpPerPoint": 1
+  }
 }

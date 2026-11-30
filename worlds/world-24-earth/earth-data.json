@@ -39,5 +39,13 @@
       "value": "1 luna"
     }
   ],
-  "surfaceText": "SUPERFICIE DE LA TIERRA · camina por la biosfera y descubre sus datos"
+  "surfaceText": "SUPERFICIE DE LA TIERRA · camina por la biosfera y descubre sus datos · <b>CLIC</b> dispara al boss",
+  "boss": {
+    "name": "MEGALODÓN PRIMORDIAL",
+    "creature": "megalodon",
+    "color": "#44ddff",
+    "lore": "Tiburón colosal que domina los océanos primigenios de la Tierra.",
+    "weakPoints": 3,
+    "hpPerPoint": 1
+  }
 }

@@ -39,5 +39,13 @@
       "value": "24 h 37 min"
     }
   ],
-  "surfaceText": "SUPERFICIE DE MARTE · camina entre rocas rojas y estaciones de datos"
+  "surfaceText": "SUPERFICIE DE MARTE · camina entre rocas rojas y estaciones de datos · <b>CLIC</b> dispara al boss",
+  "boss": {
+    "name": "CERBERO DE ARES",
+    "creature": "cerberus",
+    "color": "#ff5533",
+    "lore": "Guardián de tres cabezas que vigila los desiertos rojos de Marte.",
+    "weakPoints": 3,
+    "hpPerPoint": 1
+  }
 }

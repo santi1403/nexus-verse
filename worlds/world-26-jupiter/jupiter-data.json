@@ -39,5 +39,13 @@
       "value": "95 satélites"
     }
   ],
-  "surfaceText": "PLATAFORMA DE JÚPITER · camina entre nubes y tormentas gigantes"
+  "surfaceText": "PLATAFORMA DE JÚPITER · camina entre nubes y tormentas gigantes · <b>CLIC</b> dispara al boss",
+  "boss": {
+    "name": "TIFÓN DE LA TORMENTA",
+    "creature": "typhon",
+    "color": "#ffcc44",
+    "lore": "Titán de las tempestades que ruge dentro de la Gran Mancha Roja.",
+    "weakPoints": 3,
+    "hpPerPoint": 1
+  }
 }

@@ -39,5 +39,13 @@
       "value": "88 días"
     }
   ],
-  "surfaceText": "SUPERFICIE DE MERCURIO · camina con tu astronauta entre cráteres y datos"
+  "surfaceText": "SUPERFICIE DE MERCURIO · camina con tu astronauta entre cráteres y datos · <b>CLIC</b> dispara al boss",
+  "boss": {
+    "name": "TALOS DE HIERRO",
+    "creature": "talos",
+    "color": "#ff9944",
+    "lore": "Autómata de bronce que custodia el núcleo ardiente de Mercurio.",
+    "weakPoints": 3,
+    "hpPerPoint": 1
+  }
 }

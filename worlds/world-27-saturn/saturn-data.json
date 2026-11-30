@@ -40,5 +40,13 @@
       "value": "Cassini Grand Finale"
     }
   ],
-  "surfaceText": "SUPERFICIE DE SATURNO · camina bajo los anillos y lee los datos"
+  "surfaceText": "SUPERFICIE DE SATURNO · camina bajo los anillos y lee los datos · <b>CLIC</b> dispara al boss",
+  "boss": {
+    "name": "CRONOS ANILLADO",
+    "creature": "cronos",
+    "color": "#ffe8a0",
+    "lore": "Señor del tiempo que porta los anillos como armas cósmicas.",
+    "weakPoints": 3,
+    "hpPerPoint": 1
+  }
 }
