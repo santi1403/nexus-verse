@@ -71,7 +71,7 @@ El contenedor sirve los archivos estáticos con `server.py` (Python estándar) e
 - **Perfil**: logros y visitas persistentes en `localStorage`.
 - **Ajustes**: pausa global, calidad, volumen, movimiento reducido, bloom y controles táctiles (`O` / botón ⚙).
 - **Diagnóstico**: FPS, draw calls y triángulos en vivo con `F3`.
-- **AudioBus**: bus maestro WebAudio con crossfade entre mundos.
+- **AudioBus + Soundscape**: bus maestro WebAudio con crossfade y 21 paisajes sonoros procedurales únicos (uno por universo), con melodías y sonido de interacción propio.
 - **TouchControls**: joystick y botones para móvil.
 - **PostFX**: bloom, FXAA y vignette (conmutable en ajustes).
 - **Física de paso fijo** a 60 Hz para simulaciones estables.

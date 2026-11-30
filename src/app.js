@@ -6,6 +6,7 @@ import { Diagnostics } from './ui/diagnostics.js';
 import { AudioBus } from './core/audio-bus.js';
 import { TouchControls } from './ui/touch-controls.js';
 import { PostProcessing } from './core/post-processing.js';
+import { SoundscapeSystem } from './core/soundscape.js';
 import { PortalSystem } from './systems/portal.js';
 import { MissionSystem } from './systems/missions.js';
 import { PhotoMode } from './systems/photo-mode.js';
@@ -61,6 +62,7 @@ class NexusEngine {
         this.settings = new SettingsPanel(this);
         this.touchControls = new TouchControls();
         this.postProcessing = new PostProcessing(this.renderer, this.scene, this.camera);
+        this.soundscape = new SoundscapeSystem(this);
         this.portal = new PortalSystem(this);
         this.missions = new MissionSystem(this.profile);
         this.photoMode = new PhotoMode(this);
@@ -136,6 +138,7 @@ class NexusEngine {
 
         this.diagnostics.init();
         this.audioBus.installGestureUnlock();
+        this.soundscape.init();
         this.portal.init();
         this.missions.init();
         this.missions.onComplete = mission => {
@@ -319,6 +322,7 @@ class NexusEngine {
             this.profile.recordVisit(entry.id, entry.name);
             this.profile.tick(0);
             this.audioBus.crossfadeWorld(entry.id);
+            this.soundscape.setWorld(entry.id);
             this.touchControls.releaseAll();
             this.simAccumulator = 0;
             this.worldEnteredAt = performance.now() / 1000;
@@ -624,6 +628,7 @@ class NexusEngine {
             profile: engine.profile,
             diagnostics: engine.diagnostics,
             audio: engine.audioBus,
+            soundscape: engine.soundscape,
             settings: engine.settings,
             portal: engine.portal,
             missions: engine.missions,
@@ -714,6 +719,7 @@ class NexusEngine {
             this.diagnostics.sample(frameDelta);
             this.profile.tick(frameDelta);
         }
+        this.soundscape.update(frameDelta);
         if (this.fpsTimer >= 0.5) {
             this.fps = Math.round(this.frameCount / this.fpsTimer);
             this.frameCount = 0;

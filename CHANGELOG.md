@@ -1,5 +1,11 @@
 # Changelog — NEXUS-VERSE
 
+## 1.4.0 (2026-12-01)
+
+### Añadido
+- **Banda sonora procedural por universo**: 21 paisajes sonoros únicos (osciladores, ruido filtrado, LFO y melodías) enrutados al bus maestro con fade al cambiar de mundo.
+- Cada mundo tiene su propio tono de interacción `[E]`.
+
 ## 1.3.0 (2026-12-01)
 
 ### Cambiado

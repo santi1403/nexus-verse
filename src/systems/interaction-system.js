@@ -163,10 +163,8 @@ export class InteractionSystem {
         node.visible = false;
         node.userData.respawnAt = this.time + 2.5;
         this.actionCount++;
-        this.engine.audioBus.playTone({
-            frequency: 520 + Math.min(this.actionCount, 12) * 45,
-            type: 'triangle', duration: 0.22, gain: 0.1
-        });
+        if (this.engine.soundscape) this.engine.soundscape.playAction(this.actionCount);
+        else this.engine.audioBus.playTone({ frequency: 520 + Math.min(this.actionCount, 12) * 45, type: 'triangle', duration: 0.22, gain: 0.1 });
         this.onAction?.(this.worldId, 1);
         this.prompt?.classList.remove('visible');
         this.selected = null;
