@@ -83,7 +83,7 @@ El contenedor sirve los archivos estáticos con `server.py` (Python estándar) e
 - **Universo 11 · Catedral del Vacío**: arquitectura procedural, singularidad shader, 4200 partículas y órbita con ratón.
 - **Color grading por mundo**: tinte, saturación, contraste, aberración cromática, grano y vignette.
 - **Calidad Ultra**: sombras PCF suaves y exposición HDR alta.
-- **Misiones y XP**: objetivo por universo, barra de progreso y recompensa en el perfil.
+- **Misiones y XP jugables**: cada universo tiene nodos interactivos `[E]`, misión de acciones reales, barra de progreso, sonido y recompensa en el perfil.
 - **Modo foto**: `F9` descarga PNG, `F10` oculta el HUD.
 - **Replay de cámara**: `F7` graba/reproduce hasta 60 s.
 - **Tutorial guiado**: primer acceso a cada universo con sus controles.

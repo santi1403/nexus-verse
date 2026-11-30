@@ -1,29 +1,29 @@
 /**
- * NEXUS-VERSE // Misiones por universo
- * Objetivos ligeros (tiempo de exploración + acciones) con recompensa de XP.
+ * NEXUS-VERSE // Misiones por universo (basadas en ACCIONES reales)
+ * Cada mundo tiene una misión concreta: activar N nodos interactivos.
  */
 const MISSIONS = {
-    1: { title: 'PATRULLA NEÓN', objective: 'Explora el mundo cyberpunk', target: 25, reward: 60 },
-    2: { title: 'GRAN VIAJE', objective: 'Recorre el sistema solar', target: 30, reward: 70 },
-    3: { title: 'VISITA GUIADA', objective: 'Recorre la galería GLSL', target: 22, reward: 55 },
-    4: { title: 'SINCRONIZA EL RITMO', objective: 'Explora el visualizador', target: 20, reward: 50 },
-    5: { title: 'ADMINISTRADOR', objective: 'Explora NEXUS-OS', target: 20, reward: 50 },
-    6: { title: 'MAREAS DE PARTÍCULAS', objective: 'Observa la física de fluidos', target: 25, reward: 60 },
-    7: { title: 'VUELTA DE CALIENTAMIENTO', objective: 'Conduce en la pista synthwave', target: 25, reward: 65 },
-    8: { title: 'GEOMETRÍA INFINITA', objective: 'Explora los fractales', target: 22, reward: 55 },
-    9: { title: 'ENLACE ORBITAL', objective: 'Monitoriza la red satelital', target: 25, reward: 60 },
-    10: { title: 'ROOT ACCESS', objective: 'Penetra la red cuántica', target: 30, reward: 75 },
-    11: { title: 'CATEDRAL DEL VACÍO', objective: 'Contempla la singularidad', target: 25, reward: 80 },
-    12: { title: 'MAESTRO DE LA FORJA', objective: 'Inspecciona el reactor de neutrones', target: 25, reward: 85 },
-    13: { title: 'EXPLORADOR DEL ABISMO', objective: 'Baja al abismo bioluminiscente', target: 25, reward: 85 },
-    14: { title: 'TALLISTA DE CRISTAL', objective: 'Explora las cuevas de cristal', target: 25, reward: 85 },
-    15: { title: 'CAZADOR DE RAYOS', objective: 'Observa la tormenta electromagnética', target: 25, reward: 85 },
-    16: { title: 'DIORAMISTA', objective: 'Juega en el diorama de juguetes', target: 22, reward: 80 },
-    17: { title: 'CRONONAUTA', objective: 'Estudia la línea temporal', target: 25, reward: 90 },
-    18: { title: 'PILOTO ZERO-G', objective: 'Completa una carrera en gravedad cero', target: 25, reward: 90 },
-    19: { title: 'BIOLOGO NEXUS', objective: 'Analiza el laboratorio biológico', target: 25, reward: 90 },
-    20: { title: 'NÓMADA DEL DESIERTO', objective: 'Escucha el eco del desierto', target: 25, reward: 90 },
-    21: { title: 'NÚCLEO MAESTRO', objective: 'Visita el Núcleo NEXUS y usa un portal', target: 30, reward: 120 }
+    1:  { title: 'PATRULLA NEÓN', objective: 'Activa 4 huellas neón [E]', target: 4, reward: 60 },
+    2:  { title: 'GRAN VIAJE', objective: 'Captura 5 señales solares [E]', target: 5, reward: 70 },
+    3:  { title: 'VISITA GUIADA', objective: 'Analiza 4 exhibitos GLSL [E]', target: 4, reward: 55 },
+    4:  { title: 'SINCRONIZA EL RITMO', objective: 'Sincroniza 5 pulsos de audio [E]', target: 5, reward: 50 },
+    5:  { title: 'ADMINISTRADOR', objective: 'Ejecuta 4 procesos del OS [E]', target: 4, reward: 50 },
+    6:  { title: 'MAREAS DE PARTÍCULAS', objective: 'Recoge 5 muestras de fluido [E]', target: 5, reward: 60 },
+    7:  { title: 'VUELTA DE CALIENTAMIENTO', objective: 'Activa 5 turbos synthwave [E]', target: 5, reward: 65 },
+    8:  { title: 'GEOMETRÍA INFINITA', objective: 'Siembra 4 semillas fractales [E]', target: 4, reward: 55 },
+    9:  { title: 'ENLACE ORBITAL', objective: 'Establece 5 enlaces satelitales [E]', target: 5, reward: 60 },
+    10: { title: 'ROOT ACCESS', objective: 'Captura 5 paquetes cuánticos [E]', target: 5, reward: 75 },
+    11: { title: 'CATEDRAL DEL VACÍO', objective: 'Recoge 4 ecos del vacío [E]', target: 4, reward: 80 },
+    12: { title: 'MAESTRO DE LA FORJA', objective: 'Enciende 5 núcleos de forja [E]', target: 5, reward: 85 },
+    13: { title: 'EXPLORADOR DEL ABISMO', objective: 'Recoge 5 bioluces abisales [E]', target: 5, reward: 85 },
+    14: { title: 'TALLISTA DE CRISTAL', objective: 'Extrae 5 fragmentos de cristal [E]', target: 5, reward: 85 },
+    15: { title: 'CAZADOR DE RAYOS', objective: 'Capta 5 cargas eléctricas [E]', target: 5, reward: 85 },
+    16: { title: 'DIORAMISTA', objective: 'Recoge 4 piezas de juguete [E]', target: 4, reward: 80 },
+    17: { title: 'CRONONAUTA', objective: 'Ancla 5 momentos temporales [E]', target: 5, reward: 90 },
+    18: { title: 'PILOTO ZERO-G', objective: 'Atraviesa 5 anillos zero-g [E]', target: 5, reward: 90 },
+    19: { title: 'BIOLOGO NEXUS', objective: 'Analiza 5 células vivas [E]', target: 5, reward: 90 },
+    20: { title: 'NÓMADA DEL DESIERTO', objective: 'Captura 5 ecos del desierto [E]', target: 5, reward: 90 },
+    21: { title: 'NÚCLEO MAESTRO', objective: 'Recoge 6 fragmentos NEXUS [E]', target: 6, reward: 120 }
 };
 
 export class MissionSystem {
@@ -42,14 +42,14 @@ export class MissionSystem {
         style.id = 'nexus-mission-style';
         style.textContent = `
             #nexus-mission-panel {
-                position: fixed; right: 20px; bottom: 150px; z-index: 22; width: 250px;
+                position: fixed; right: 20px; bottom: 150px; z-index: 22; width: 260px;
                 background: rgba(4,8,20,.85); border: 1px solid rgba(243,230,0,.45);
                 border-left: 3px solid #f3e600; padding: 10px 12px; color: #fff8c7;
                 font-family: 'Courier New', monospace; font-size: .7rem; pointer-events: none;
             }
             #nexus-mission-panel strong { color: #f3e600; font-size: .78rem; }
-            #nexus-mission-panel .mission-bar { height: 5px; background: rgba(255,255,255,.12); margin-top: 7px; }
-            #nexus-mission-panel .mission-bar i { display:block; height:100%; background:#f3e600; width:0%; transition:width .3s; }
+            #nexus-mission-panel .mission-bar { height: 6px; background: rgba(255,255,255,.12); margin-top: 7px; }
+            #nexus-mission-panel .mission-bar i { display:block; height:100%; background:#f3e600; width:0%; transition:width .25s; }
             body.hide-hud #nexus-mission-panel { display:none; }
         `;
         document.head.appendChild(style);
@@ -57,7 +57,7 @@ export class MissionSystem {
         panel.id = 'nexus-mission-panel';
         panel.innerHTML = `
             <strong id="mission-title">MISIÓN</strong>
-            <div id="mission-objective">Explora el universo</div>
+            <div id="mission-objective">Interactúa con los nodos</div>
             <div class="mission-bar"><i id="mission-fill"></i></div>
             <div id="mission-progress" style="margin-top:4px;color:#8fa6c4"></div>
         `;
@@ -71,17 +71,29 @@ export class MissionSystem {
         this.render();
     }
 
-    update(delta) {
-        if (!this.currentId || this.completed.has(this.currentId)) return;
-        this.progress += delta;
+    /** Registra una acción real del jugador en el universo actual. */
+    registerAction(worldId, amount = 1) {
+        if (Number(worldId) !== this.currentId) return false;
+        if (this.completed.has(this.currentId)) return false;
         const mission = MISSIONS[this.currentId];
-        if (!mission) return;
+        if (!mission) return false;
+        this.progress = Math.min(mission.target, this.progress + amount);
+        this.profile.recordEvent('mission-action', { id: this.currentId, progress: this.progress });
         if (this.progress >= mission.target) {
             this.completed.add(this.currentId);
             this.profile.addXp(mission.reward);
-            this.profile.recordEvent('mission', { id: this.currentId, reward: mission.reward });
+            this.profile.recordEvent('mission-complete', { id: this.currentId, reward: mission.reward });
             this.onComplete?.(mission);
         }
+        this.render();
+        return true;
+    }
+
+    /** Compatibilidad con el antiguo bucle por tiempo (ya no usado). */
+    update(delta) {
+        if (!this.currentId || this.completed.has(this.currentId)) return;
+        const mission = MISSIONS[this.currentId];
+        if (!mission) return;
         this.render();
     }
 
@@ -93,7 +105,7 @@ export class MissionSystem {
         this.panel.querySelector('#mission-title').textContent = done ? '✔ ' + mission.title : '◆ ' + mission.title;
         this.panel.querySelector('#mission-objective').textContent = mission.objective;
         this.panel.querySelector('#mission-fill').style.width = pct + '%';
-        this.panel.querySelector('#mission-progress').textContent = `XP +${mission.reward} · ${pct}%`;
+        this.panel.querySelector('#mission-progress').textContent = `XP +${mission.reward} · ${this.progress}/${mission.target} (${pct}%)`;
     }
 
     getSummary() {

@@ -11,6 +11,7 @@ import { MissionSystem } from './systems/missions.js';
 import { PhotoMode } from './systems/photo-mode.js';
 import { ReplaySystem } from './systems/replay.js';
 import { TutorialSystem } from './systems/tutorial.js';
+import { InteractionSystem } from './systems/interaction-system.js';
 
 const BOOT_MESSAGES = [
     'INICIALIZANDO NÚCLEO WEBGL...',
@@ -65,6 +66,7 @@ class NexusEngine {
         this.photoMode = new PhotoMode(this);
         this.replay = new ReplaySystem(this);
         this.tutorial = new TutorialSystem(this);
+        this.interactions = new InteractionSystem(this);
         this.worldEnteredAt = 0;
         this.simAccumulator = 0;
         this.simTime = 0;
@@ -143,6 +145,8 @@ class NexusEngine {
         this.photoMode.init();
         this.replay.init();
         this.tutorial.init();
+        this.interactions.init();
+        this.interactions.onAction = (worldId, count) => this.missions.registerAction(worldId, count);
 
         this.settings.init({
             getAchievements: () => this.profile.state.unlocked,
@@ -328,6 +332,7 @@ class NexusEngine {
             // Look cinematográfico, misiones y tutorial
             this.postProcessing.applyGrade(entry.grade || {});
             this.missions.setWorld(entry.id);
+            this.interactions.setWorld(entry.id);
             this.tutorial.start(entry.id, entry.name, entry.hints);
             this.settings.refreshProgress(this.profile.getSummary(), this.worldsList);
         } catch (error) {
@@ -401,9 +406,11 @@ class NexusEngine {
             this.hintsEl.innerHTML = '<div class="key-hint"><span>[MOUSE]</span> Arrastrar / Zoom</div>';
             return;
         }
-        this.hintsEl.innerHTML = hints.map(([key, label]) =>
-            '<div class="key-hint"><span>[' + key + ']</span> ' + label + '</div>'
-        ).join('');
+        this.hintsEl.innerHTML =
+            '<div class="key-hint"><span>[E]</span> Interactuar con nodos</div>' +
+            hints.map(([key, label]) =>
+                '<div class="key-hint"><span>[' + key + ']</span> ' + label + '</div>'
+            ).join('');
     }
 
     setBadge(text) {
@@ -622,6 +629,7 @@ class NexusEngine {
             missions: engine.missions,
             replay: engine.replay,
             tutorial: engine.tutorial,
+            interactions: engine.interactions,
             photo: engine.photoMode,
             usePortal: () => engine.portal.activate(),
             pause: value => engine.settings.togglePause(value),
@@ -677,6 +685,7 @@ class NexusEngine {
                 try {
                     this.activeWorld.update(this.fixedStep, this.simTime);
                     this.portal.update(this.fixedStep, this.simTime);
+                    this.interactions.update(this.fixedStep, this.simTime);
                     this.missions.update(this.fixedStep);
                 } catch (error) {
                     console.error('[NEXUS] Error en update(); el universo se detuvo:', error);

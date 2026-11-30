@@ -66,10 +66,13 @@ try {
         mission: window.NEXUS.missions.currentId,
         replayFrames: window.NEXUS.replay.getInfo().frames,
         tutorialPanel: !!document.getElementById('nexus-tutorial'),
-        grade: !!window.NEXUS.engine.postProcessing.currentGrade
+        grade: !!window.NEXUS.engine.postProcessing.currentGrade,
+        interactableNodes: window.NEXUS.interactions.getInfo().nodes,
+        missionTotal: window.NEXUS.missions.getSummary().total
     }));
     if (!systems.portalActive || systems.portalTarget !== 1 || systems.mission !== WORLD_IDS[WORLD_IDS.length - 1] ||
-        systems.replayFrames < 100 || !systems.tutorialPanel || !systems.grade) {
+        systems.replayFrames < 100 || !systems.tutorialPanel || !systems.grade ||
+        systems.interactableNodes < 5 || systems.missionTotal !== WORLD_IDS.length) {
         throw new Error('Sistemas adicionales no activos: ' + JSON.stringify(systems));
     }
 

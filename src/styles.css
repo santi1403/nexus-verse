@@ -518,6 +518,29 @@ body.is-loading {
 }
 body.hide-hud #portal-prompt { display: none; }
 
+/* Nodos interactivos */
+#interaction-prompt {
+    position: fixed;
+    left: 50%;
+    bottom: 108px;
+    transform: translateX(-50%);
+    z-index: 31;
+    display: none;
+    background: rgba(6, 4, 2, 0.9);
+    border: 1px solid #f3e600;
+    color: #fff6c8;
+    padding: 7px 13px;
+    font-family: 'Courier New', monospace;
+    font-size: 0.72rem;
+    cursor: pointer;
+    box-shadow: 0 0 16px rgba(243, 230, 0, 0.22);
+    white-space: nowrap;
+}
+#interaction-prompt.visible { display: block; }
+#interaction-prompt:hover { background: rgba(243, 230, 0, 0.18); }
+.interact-key { color: #f3e600; font-weight: bold; }
+body.hide-hud #interaction-prompt { display: none; }
+
 /* Avisos de foto y replay */
 .photo-toast, #replay-banner {
     position: fixed;

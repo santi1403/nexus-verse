@@ -1,5 +1,14 @@
 # Changelog — NEXUS-VERSE
 
+## 1.3.0 (2026-12-01)
+
+### Cambiado
+- Las 21 misiones ahora son **basadas en acciones reales** (activar nodos con `E`), no solo en tiempo de exploración.
+- Cada universo tiene nodos interactivos propio con color, etiqueta y regeneración automática.
+
+### Añadido
+- `InteractionSystem` con prompt `[E]`, sonido de recolección, XP y registro de eventos en el perfil.
+
 ## 1.2.0 (2026-11-30)
 
 ### Añadido
