@@ -4,7 +4,7 @@
  * en un módulo no tumbe el resto de la aplicación.
  */
 // String de versión: se añade a los imports dinámicos para evitar caché de módulos borrados/actualizados.
-export const NEXUS_VERSION = 'nx-2026-12-02-boss';
+export const NEXUS_VERSION = 'nx-2026-12-02-bossfix';
 
 export const WORLDS = [
     {

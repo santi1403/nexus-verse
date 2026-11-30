@@ -461,25 +461,44 @@ export class PlanetDiveWorld {
 
     bindInputs() {
         const canvas = this.renderer.domElement;
-        this.onDown = e => { this.dragging = true; this.lastX = e.clientX; this.lastY = e.clientY; this.downX = e.clientX; this.downY = e.clientY; };
+        this.dragPointerId = null;
+
+        this.onDown = e => {
+            if (e.button !== 0) return;
+            this.dragging = true;
+            this.dragPointerId = e.pointerId;
+            this.lastX = e.clientX;
+            this.lastY = e.clientY;
+            this.downX = e.clientX;
+            this.downY = e.clientY;
+            canvas.setPointerCapture?.(e.pointerId);
+        };
         this.onUp = e => {
+            if (this.dragPointerId !== null && e.pointerId !== this.dragPointerId) return;
+            const wasDragging = this.dragging;
             this.dragging = false;
-            if (Math.hypot(e.clientX - this.downX, e.clientY - this.downY) < 6) this.onClick(e);
+            this.dragPointerId = null;
+            if (wasDragging && Math.hypot(e.clientX - this.downX, e.clientY - this.downY) < 6) this.onClick(e);
         };
         this.onMove = e => {
             if (!this.dragging) return;
-            const dx = e.clientX - this.lastX;
-            const dy = e.clientY - this.lastY;
+            if (this.dragPointerId !== null && e.pointerId !== this.dragPointerId) return;
+            const rawDx = e.clientX - this.lastX;
+            const rawDy = e.clientY - this.lastY;
+            const dx = Math.max(-35, Math.min(35, rawDx));
+            const dy = Math.max(-35, Math.min(35, rawDy));
             if (this.state === 'surface') {
-                this.camYaw -= dx * 0.005;
-                this.camPitch = Math.max(0.08, Math.min(1.2, this.camPitch - dy * 0.004));
+                this.camYaw -= dx * 0.0024;
+                this.camPitch = Math.max(0.08, Math.min(1.2, this.camPitch - dy * 0.0022));
             } else {
-                this.theta -= dx * 0.005;
-                this.pitch = Math.max(-0.9, Math.min(0.9, this.pitch + dy * 0.003));
+                this.theta -= dx * 0.0024;
+                this.pitch = Math.max(-0.9, Math.min(0.9, this.pitch + dy * 0.0022));
             }
             this.lastX = e.clientX;
             this.lastY = e.clientY;
         };
+        this.onPointerCancel = () => { this.dragging = false; this.dragPointerId = null; };
+        this.onBlur = () => { this.dragging = false; this.dragPointerId = null; this.keys = {}; };
         this.onWheel = e => {
             if (this.state === 'outside') {
                 this.distance = Math.max(this.config.radius * 1.35,
@@ -505,6 +524,8 @@ export class PlanetDiveWorld {
         canvas.addEventListener('pointerdown', this.onDown);
         window.addEventListener('pointerup', this.onUp);
         window.addEventListener('pointermove', this.onMove);
+        window.addEventListener('pointercancel', this.onPointerCancel);
+        window.addEventListener('blur', this.onBlur);
         canvas.addEventListener('wheel', this.onWheel, { passive: false });
         window.addEventListener('keydown', this.onKeyDown);
         window.addEventListener('keyup', this.onKeyUp);
@@ -939,7 +960,7 @@ export class PlanetDiveWorld {
         }
 
         if (this.state === 'outside' || this.state === 'diving-in') {
-            this.theta += delta * 0.035;
+            if (!this.dragging) this.theta += delta * 0.035;
             this.distance = Math.max(this.config.radius * 1.35,
                 Math.min(this.config.radius * 6, this.distance));
             this.camera.position.set(
@@ -1075,6 +1096,8 @@ export class PlanetDiveWorld {
         canvas.removeEventListener('pointerdown', this.onDown);
         window.removeEventListener('pointerup', this.onUp);
         window.removeEventListener('pointermove', this.onMove);
+        window.removeEventListener('pointercancel', this.onPointerCancel);
+        window.removeEventListener('blur', this.onBlur);
         canvas.removeEventListener('wheel', this.onWheel);
         window.removeEventListener('keydown', this.onKeyDown);
         window.removeEventListener('keyup', this.onKeyUp);
