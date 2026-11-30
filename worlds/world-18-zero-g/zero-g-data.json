@@ -1,0 +1,35 @@
+{
+  "name": "18. Carrera en Gravedad Cero",
+  "palette": {
+    "primary": "#00e5ff",
+    "secondary": "#ff2d95",
+    "accent": "#ffe14d",
+    "background": "#03040f"
+  },
+  "tunnel": {
+    "ringCount": 26,
+    "radius": 12,
+    "tube": 0.42,
+    "segments": 64,
+    "spacing": 14,
+    "gateEvery": 6
+  },
+  "ship": {
+    "speed": 26,
+    "turboSpeed": 68,
+    "limit": 7,
+    "banking": 0.42
+  },
+  "particles": {
+    "count": 1800,
+    "size": 0.55,
+    "depth": 320
+  },
+  "camera": {
+    "fov": 72,
+    "turboFov": 94,
+    "height": 2.6,
+    "distance": 11,
+    "follow": 0.6
+  }
+}

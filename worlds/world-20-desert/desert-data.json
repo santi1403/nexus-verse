@@ -1,0 +1,38 @@
+{
+  "name": "20. Desierto de Ecos",
+  "palette": {
+    "primary": "#ffb347",
+    "secondary": "#ff6b35",
+    "accent": "#ffe9a8",
+    "background": "#1a0b12"
+  },
+  "dunes": {
+    "size": 420,
+    "segments": 120,
+    "amplitude": 5.5,
+    "frequency": 0.035
+  },
+  "monoliths": {
+    "count": 13,
+    "radius": 58,
+    "height": 26
+  },
+  "sand": {
+    "count": 2400,
+    "area": 180,
+    "size": 0.5,
+    "windSpeed": 7
+  },
+  "sun": {
+    "radius": 16,
+    "height": 13,
+    "distance": 230
+  },
+  "camera": {
+    "distance": 78,
+    "height": 14,
+    "minDistance": 30,
+    "maxDistance": 150,
+    "orbitSpeed": 0.035
+  }
+}

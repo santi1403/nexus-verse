@@ -1,0 +1,33 @@
+{
+  "name": "19. Laboratorio Biológico",
+  "palette": {
+    "primary": "#39ff88",
+    "secondary": "#00d9c0",
+    "accent": "#d4ff5c",
+    "background": "#020d0a"
+  },
+  "helix": {
+    "turns": 3.2,
+    "radius": 5.2,
+    "height": 30,
+    "rungs": 22,
+    "tubeRadius": 0.32
+  },
+  "cells": {
+    "count": 9,
+    "radius": 2.1,
+    "orbit": 15,
+    "divisionSpeed": 0.16
+  },
+  "particles": {
+    "count": 2600,
+    "radius": 42,
+    "size": 0.42
+  },
+  "camera": {
+    "distance": 52,
+    "minDistance": 18,
+    "maxDistance": 110,
+    "orbitSpeed": 0.06
+  }
+}

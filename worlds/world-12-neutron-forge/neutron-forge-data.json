@@ -1,0 +1,37 @@
+{
+  "name": "12. Fábrica de Neutrones",
+  "palette": {
+    "primary": "#00e5ff",
+    "secondary": "#ffb300",
+    "accent": "#ff3d00",
+    "background": "#05070f",
+    "ambient": "#20304a"
+  },
+  "atmosphere": {
+    "fogDensity": 0.006
+  },
+  "reactor": {
+    "coreRadius": 7,
+    "coreSpin": 0.28,
+    "ringCount": 5,
+    "ringTube": 0.55
+  },
+  "arms": {
+    "count": 6,
+    "radius": 17,
+    "length": 9
+  },
+  "sparks": {
+    "count": 1800,
+    "radius": 30,
+    "height": 26,
+    "size": 0.55,
+    "speed": 3.2
+  },
+  "camera": {
+    "distance": 62,
+    "minDistance": 26,
+    "maxDistance": 130,
+    "orbitSpeed": 0.14
+  }
+}

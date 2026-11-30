@@ -1,13 +1,13 @@
-# NEXUS-VERSE · 11 universos 3D
+# NEXUS-VERSE · 21 universos 3D
 
-Sitio web estático (HTML + CSS + JavaScript ES modules + Three.js r128 local). Once universos 3D cargados de forma perezosa con `window.NEXUS` como API de depuración.
+Sitio web estático (HTML + CSS + JavaScript ES modules + Three.js r128 local). Veintiún universos 3D cargados de forma perezosa con `window.NEXUS` como API de depuración.
 
 ## Estructura
 
 - `index.html`, `manifest.json`, `server.py` (raíz)
 - `vendor/three.min.js` (Three.js r128, sin CDN)
 - `src/` — motor, sistemas y UI (`core/`, `systems/`, `ui/`)
-- `worlds/world-01-cyberpunk/` … `worlds/world-11-void/` (un módulo por universo)
+- `worlds/world-01-cyberpunk/` … `worlds/world-21-nexus-core/` (un módulo por universo)
 
 ## Arrancar en local
 
@@ -25,7 +25,7 @@ Abre http://127.0.0.1:8123/index.html
 
 Cada universo tiene su propio HUD con sus controles; en la esquina inferior izquierda aparecen las teclas del mundo activo. El desplegable de arriba cambia entre universos.
 
-## Probar los 11 universos en el navegador
+## Probar los 21 universos en el navegador
 
 ```js
 await window.NEXUS.loadWorld(2);

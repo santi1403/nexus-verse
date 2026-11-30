@@ -1,0 +1,38 @@
+{
+  "name": "15. Frente de Tormenta Electromagnética",
+  "palette": {
+    "primary": "#1b2a4a",
+    "secondary": "#7b8fff",
+    "accent": "#c9e6ff",
+    "flash": "#eaf6ff",
+    "background": "#050912"
+  },
+  "clouds": {
+    "puffCount": 46,
+    "radius": 62,
+    "height": 26,
+    "noiseScale": 1.35,
+    "layers": 3
+  },
+  "lightning": {
+    "segments": 16,
+    "branches": 3,
+    "minInterval": 1.4,
+    "maxInterval": 4.2,
+    "flashDuration": 0.28,
+    "reach": 46
+  },
+  "rain": {
+    "count": 5200,
+    "area": 100,
+    "height": 60,
+    "speed": 34,
+    "size": 0.42
+  },
+  "camera": {
+    "distance": 96,
+    "minDistance": 40,
+    "maxDistance": 170,
+    "orbitSpeed": 0.08
+  }
+}

@@ -4,7 +4,7 @@
  * en un módulo no tumbe el resto de la aplicación.
  */
 // String de versión: se añade a los imports dinámicos para evitar caché de módulos borrados/actualizados.
-export const NEXUS_VERSION = 'nx-2026-11-27-pro2';
+export const NEXUS_VERSION = 'nx-2026-11-30-21w';
 
 export const WORLDS = [
     {
@@ -160,6 +160,106 @@ export const WORLDS = [
             ['F9 / F10', 'Foto / Ocultar HUD']
         ],
         load: () => import('../worlds/world-11-void/void-world.js?v=' + NEXUS_VERSION).then(m => m.VoidWorld)
+    },
+    {
+        id: 12,
+        folder: 'worlds/world-12-neutron-forge',
+        name: '12. Forja de Neutrones',
+        badge: 'WORLD 12: NEUTRON FORGE',
+        accent: '#ffaa00',
+        grade: { tint: '#ffb347', saturation: 1.12, contrast: 1.1 },
+        hints: [['ARRASTRAR', 'Orbitar el reactor'], ['RUEDA', 'Zoom'], ['F', 'Portal'], ['F9 / F10', 'Foto / HUD']],
+        load: () => import('../worlds/world-12-neutron-forge/neutron-forge-world.js?v=' + NEXUS_VERSION).then(m => m.NeutronForgeWorld)
+    },
+    {
+        id: 13,
+        folder: 'worlds/world-13-abyss',
+        name: '13. Abismo Bioluminiscente',
+        badge: 'WORLD 13: THE ABYSS',
+        accent: '#22e0ff',
+        grade: { tint: '#39c9ff', saturation: 1.2, contrast: 1.08 },
+        hints: [['ARRASTRAR', 'Orbitar el abismo'], ['RUEDA', 'Zoom'], ['F', 'Portal'], ['F9 / F10', 'Foto / HUD']],
+        load: () => import('../worlds/world-13-abyss/abyss-world.js?v=' + NEXUS_VERSION).then(m => m.AbyssWorld)
+    },
+    {
+        id: 14,
+        folder: 'worlds/world-14-crystal-caves',
+        name: '14. Cuevas de Cristal',
+        badge: 'WORLD 14: CRYSTAL CAVES',
+        accent: '#bd7dff',
+        grade: { tint: '#b38cff', saturation: 1.18, contrast: 1.12 },
+        hints: [['ARRASTRAR', 'Orbitar las cuevas'], ['RUEDA', 'Zoom'], ['F', 'Portal'], ['F9 / F10', 'Foto / HUD']],
+        load: () => import('../worlds/world-14-crystal-caves/crystal-world.js?v=' + NEXUS_VERSION).then(m => m.CrystalWorld)
+    },
+    {
+        id: 15,
+        folder: 'worlds/world-15-storm',
+        name: '15. Frente de Tormenta',
+        badge: 'WORLD 15: STORM FRONT',
+        accent: '#f3e600',
+        grade: { tint: '#d8d0ff', saturation: 1.05, contrast: 1.18 },
+        hints: [['ARRASTRAR', 'Orbitar la tormenta'], ['RUEDA', 'Zoom'], ['F', 'Portal'], ['F9 / F10', 'Foto / HUD']],
+        load: () => import('../worlds/world-15-storm/storm-world.js?v=' + NEXUS_VERSION).then(m => m.StormWorld)
+    },
+    {
+        id: 16,
+        folder: 'worlds/world-16-toybox',
+        name: '16. Diorama de Juguetes',
+        badge: 'WORLD 16: TOYBOX',
+        accent: '#ff8ab3',
+        grade: { tint: '#ffd0e0', saturation: 1.25, contrast: 1.02 },
+        hints: [['ARRASTRAR', 'Orbitar el diorama'], ['RUEDA', 'Zoom'], ['F', 'Portal'], ['F9 / F10', 'Foto / HUD']],
+        load: () => import('../worlds/world-16-toybox/toybox-world.js?v=' + NEXUS_VERSION).then(m => m.ToyboxWorld)
+    },
+    {
+        id: 17,
+        folder: 'worlds/world-17-time-lab',
+        name: '17. Laboratorio Temporal',
+        badge: 'WORLD 17: TIME LAB',
+        accent: '#00ffc8',
+        grade: { tint: '#7affe4', saturation: 1.15, contrast: 1.1 },
+        hints: [['ARRASTRAR', 'Orbitar la línea temporal'], ['RUEDA', 'Zoom'], ['F', 'Portal'], ['F9 / F10', 'Foto / HUD']],
+        load: () => import('../worlds/world-17-time-lab/time-lab-world.js?v=' + NEXUS_VERSION).then(m => m.TimeLabWorld)
+    },
+    {
+        id: 18,
+        folder: 'worlds/world-18-zero-g',
+        name: '18. Carrera Gravedad Cero',
+        badge: 'WORLD 18: ZERO-G',
+        accent: '#ff2d95',
+        grade: { tint: '#ff79c6', saturation: 1.2, contrast: 1.14 },
+        hints: [['W / S', 'Acelerar / Frenar'], ['A / D', 'Cambiar de carril'], ['F', 'Portal'], ['F9 / F10', 'Foto / HUD']],
+        load: () => import('../worlds/world-18-zero-g/zero-g-world.js?v=' + NEXUS_VERSION).then(m => m.ZeroGWorld)
+    },
+    {
+        id: 19,
+        folder: 'worlds/world-19-bio-lab',
+        name: '19. Laboratorio Biológico',
+        badge: 'WORLD 19: BIO LAB',
+        accent: '#00ff66',
+        grade: { tint: '#70ff9e', saturation: 1.18, contrast: 1.08 },
+        hints: [['ARRASTRAR', 'Orbitar el especimen'], ['RUEDA', 'Zoom'], ['F', 'Portal'], ['F9 / F10', 'Foto / HUD']],
+        load: () => import('../worlds/world-19-bio-lab/bio-lab-world.js?v=' + NEXUS_VERSION).then(m => m.BioLabWorld)
+    },
+    {
+        id: 20,
+        folder: 'worlds/world-20-desert',
+        name: '20. Eco del Desierto',
+        badge: 'WORLD 20: DESERT ECHO',
+        accent: '#ffaa55',
+        grade: { tint: '#ffcf8c', saturation: 1.1, contrast: 1.12 },
+        hints: [['ARRASTRAR', 'Orbitar el desierto'], ['RUEDA', 'Zoom'], ['F', 'Portal'], ['F9 / F10', 'Foto / HUD']],
+        load: () => import('../worlds/world-20-desert/desert-world.js?v=' + NEXUS_VERSION).then(m => m.DesertWorld)
+    },
+    {
+        id: 21,
+        folder: 'worlds/world-21-nexus-core',
+        name: '21. Núcleo NEXUS',
+        badge: 'WORLD 21: NEXUS CORE',
+        accent: '#00f3ff',
+        grade: { tint: '#79dfff', saturation: 1.16, contrast: 1.1 },
+        hints: [['ARRASTRAR', 'Orbitar el núcleo'], ['RUEDA', 'Zoom'], ['ENTER', 'Entrar al portal más cercano'], ['F', 'Portal siguiente']],
+        load: () => import('../worlds/world-21-nexus-core/nexus-core-world.js?v=' + NEXUS_VERSION).then(m => m.NexusCoreWorld)
     }
 ];
 

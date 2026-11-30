@@ -13,7 +13,17 @@ const MISSIONS = {
     8: { title: 'GEOMETRÍA INFINITA', objective: 'Explora los fractales', target: 22, reward: 55 },
     9: { title: 'ENLACE ORBITAL', objective: 'Monitoriza la red satelital', target: 25, reward: 60 },
     10: { title: 'ROOT ACCESS', objective: 'Penetra la red cuántica', target: 30, reward: 75 },
-    11: { title: 'CATEDRAL DEL VACÍO', objective: 'Contempla la singularidad', target: 25, reward: 80 }
+    11: { title: 'CATEDRAL DEL VACÍO', objective: 'Contempla la singularidad', target: 25, reward: 80 },
+    12: { title: 'MAESTRO DE LA FORJA', objective: 'Inspecciona el reactor de neutrones', target: 25, reward: 85 },
+    13: { title: 'EXPLORADOR DEL ABISMO', objective: 'Baja al abismo bioluminiscente', target: 25, reward: 85 },
+    14: { title: 'TALLISTA DE CRISTAL', objective: 'Explora las cuevas de cristal', target: 25, reward: 85 },
+    15: { title: 'CAZADOR DE RAYOS', objective: 'Observa la tormenta electromagnética', target: 25, reward: 85 },
+    16: { title: 'DIORAMISTA', objective: 'Juega en el diorama de juguetes', target: 22, reward: 80 },
+    17: { title: 'CRONONAUTA', objective: 'Estudia la línea temporal', target: 25, reward: 90 },
+    18: { title: 'PILOTO ZERO-G', objective: 'Completa una carrera en gravedad cero', target: 25, reward: 90 },
+    19: { title: 'BIOLOGO NEXUS', objective: 'Analiza el laboratorio biológico', target: 25, reward: 90 },
+    20: { title: 'NÓMADA DEL DESIERTO', objective: 'Escucha el eco del desierto', target: 25, reward: 90 },
+    21: { title: 'NÚCLEO MAESTRO', objective: 'Visita el Núcleo NEXUS y usa un portal', target: 30, reward: 120 }
 };
 
 export class MissionSystem {

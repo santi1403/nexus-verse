@@ -1,7 +1,7 @@
 {
   "system": "NEXUS-VERSE ENGINE",
-  "version": "11.0.0-PRO-RELEASE",
-  "targetFiles": 120,
+  "version": "21.0.0-NEXUS-RELEASE",
+  "targetFiles": 220,
   "worlds": [
     { "id": 1, "name": "01. Mundo Abierto Cyberpunk 3D", "folder": "worlds/world-01-cyberpunk", "active": true },
     { "id": 2, "name": "02. Sistema Solar Gravitacional", "folder": "worlds/world-02-solar", "active": true },
@@ -13,6 +13,16 @@
     { "id": 8, "name": "08. Explorador Fractales 3D", "folder": "worlds/world-08-fractals", "active": true },
     { "id": 9, "name": "09. Tráfico Satelital Global", "folder": "worlds/world-09-satellites", "active": true },
     { "id": 10, "name": "10. Hackeo Cuántico Redes", "folder": "worlds/world-10-hacking", "active": true },
-    { "id": 11, "name": "11. Catedral del Vacío", "folder": "worlds/world-11-void", "active": true }
+    { "id": 11, "name": "11. Catedral del Vacío", "folder": "worlds/world-11-void", "active": true },
+    { "id": 12, "name": "12. Forja de Neutrones", "folder": "worlds/world-12-neutron-forge", "active": true },
+    { "id": 13, "name": "13. Abismo Bioluminiscente", "folder": "worlds/world-13-abyss", "active": true },
+    { "id": 14, "name": "14. Cuevas de Cristal", "folder": "worlds/world-14-crystal-caves", "active": true },
+    { "id": 15, "name": "15. Frente de Tormenta", "folder": "worlds/world-15-storm", "active": true },
+    { "id": 16, "name": "16. Diorama de Juguetes", "folder": "worlds/world-16-toybox", "active": true },
+    { "id": 17, "name": "17. Laboratorio Temporal", "folder": "worlds/world-17-time-lab", "active": true },
+    { "id": 18, "name": "18. Carrera Gravedad Cero", "folder": "worlds/world-18-zero-g", "active": true },
+    { "id": 19, "name": "19. Laboratorio Biológico", "folder": "worlds/world-19-bio-lab", "active": true },
+    { "id": 20, "name": "20. Eco del Desierto", "folder": "worlds/world-20-desert", "active": true },
+    { "id": 21, "name": "21. Núcleo NEXUS", "folder": "worlds/world-21-nexus-core", "active": true }
   ]
 }

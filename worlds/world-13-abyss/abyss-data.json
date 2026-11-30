@@ -1,0 +1,45 @@
+{
+  "name": "13. Abismo Bioluminiscente",
+  "palette": {
+    "primary": "#00ffd5",
+    "secondary": "#3a7bd5",
+    "accent": "#ff6fd8",
+    "background": "#01060f",
+    "ambient": "#0a2a3a",
+    "floor": "#0d2230"
+  },
+  "atmosphere": {
+    "fogDensity": 0.013
+  },
+  "coral": {
+    "size": 130,
+    "colonies": 26,
+    "branches": 5
+  },
+  "creatures": {
+    "count": 18,
+    "minRadius": 14,
+    "maxRadius": 55,
+    "speed": 0.22
+  },
+  "bubbles": {
+    "count": 1400,
+    "radius": 62,
+    "height": 40,
+    "size": 0.5,
+    "speed": 2.6
+  },
+  "fog": {
+    "layers": 18,
+    "radius": 110,
+    "height": 34,
+    "size": 38,
+    "opacity": 0.1
+  },
+  "camera": {
+    "distance": 72,
+    "minDistance": 28,
+    "maxDistance": 150,
+    "orbitSpeed": 0.08
+  }
+}

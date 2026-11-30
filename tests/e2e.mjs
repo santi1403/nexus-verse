@@ -68,7 +68,7 @@ try {
         tutorialPanel: !!document.getElementById('nexus-tutorial'),
         grade: !!window.NEXUS.engine.postProcessing.currentGrade
     }));
-    if (!systems.portalActive || systems.portalTarget !== 1 || systems.mission !== 11 ||
+    if (!systems.portalActive || systems.portalTarget !== 1 || systems.mission !== WORLD_IDS[WORLD_IDS.length - 1] ||
         systems.replayFrames < 100 || !systems.tutorialPanel || !systems.grade) {
         throw new Error('Sistemas adicionales no activos: ' + JSON.stringify(systems));
     }

@@ -1,0 +1,38 @@
+{
+  "name": "16. Caja de Juguetes",
+  "palette": {
+    "primary": "#ffb3c6",
+    "secondary": "#a8e6cf",
+    "accent": "#ffd97d",
+    "blue": "#9bb8ff",
+    "ground": "#f3d9c9",
+    "background": "#fff4ec"
+  },
+  "blocks": {
+    "stackCount": 30,
+    "dollCount": 5,
+    "boxSize": 3.2,
+    "area": 34,
+    "bobSpeed": 1.4
+  },
+  "carousel": {
+    "radius": 11,
+    "horseCount": 6,
+    "canopyHeight": 9,
+    "rotationSpeed": 0.55,
+    "poleHeight": 7
+  },
+  "confetti": {
+    "count": 800,
+    "area": 60,
+    "height": 38,
+    "speed": 4.5,
+    "size": 0.75
+  },
+  "camera": {
+    "distance": 66,
+    "minDistance": 26,
+    "maxDistance": 130,
+    "orbitSpeed": 0.06
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "name": "21. Núcleo NEXUS",
+  "palette": {
+    "primary": "#00f3ff",
+    "secondary": "#ff2d95",
+    "accent": "#f3e600",
+    "background": "#02030a"
+  },
+  "hub": {
+    "portalCount": 21,
+    "ringRadius": 46,
+    "coreRadius": 12,
+    "orbitSpeed": 0.09
+  },
+  "particles": {
+    "count": 5200,
+    "radius": 180,
+    "size": 0.55
+  },
+  "camera": {
+    "distance": 92,
+    "minDistance": 30,
+    "maxDistance": 200
+  }
+}

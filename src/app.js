@@ -526,7 +526,17 @@ class NexusEngine {
             'fractal-hud-overlay',
             'satellite-hud-overlay',
             'hacking-hud-overlay',
-            'void-hud-overlay'
+            'void-hud-overlay',
+            'forge-hud-overlay',
+            'abyss-hud-overlay',
+            'crystal-hud-overlay',
+            'storm-hud-overlay',
+            'toybox-hud-overlay',
+            'time-hud-overlay',
+            'zerog-hud-overlay',
+            'bio-hud-overlay',
+            'desert-hud-overlay',
+            'core21-hud-overlay'
         ].forEach(id => document.getElementById(id)?.remove());
 
         [
@@ -539,7 +549,17 @@ class NexusEngine {
             'fractal-hud-style',
             'satellite-hud-style',
             'hacking-hud-style',
-            'void-hud-style'
+            'void-hud-style',
+            'forge-hud-style',
+            'abyss-hud-style',
+            'crystal-hud-style',
+            'storm-hud-style',
+            'toybox-hud-style',
+            'time-hud-style',
+            'zerog-hud-style',
+            'bio-hud-style',
+            'desert-hud-style',
+            'core21-hud-style'
         ].forEach(id => document.getElementById(id)?.remove());
     }
 

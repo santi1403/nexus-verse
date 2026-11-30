@@ -1,5 +1,12 @@
 # Changelog — NEXUS-VERSE
 
+## 1.2.0 (2026-11-30)
+
+### Añadido
+- Diez universos nuevos con la misma arquitectura modular: 12 Forja de Neutrones, 13 Abismo Bioluminiscente, 14 Cuevas de Cristal, 15 Frente de Tormenta, 16 Diorama de Juguetes, 17 Laboratorio Temporal, 18 Carrera Gravedad Cero, 19 Laboratorio Biológico, 20 Eco del Desierto y 21 Núcleo NEXUS.
+- El universo 21 funciona como hub: 21 portales circulares, uno por universo, activables con `ENTER`.
+- Misiones, logros, colores de grading y portales extendidos a los 21 universos.
+
 ## 1.1.0 (2026-11-27)
 
 ### Añadido

@@ -1,0 +1,45 @@
+{
+  "name": "14. Cuevas de Cristal",
+  "palette": {
+    "primary": "#7df9ff",
+    "secondary": "#b388ff",
+    "accent": "#ff77e9",
+    "background": "#060312",
+    "ambient": "#241a3d",
+    "rock": "#241c38",
+    "stalactite": "#3b2b57"
+  },
+  "atmosphere": {
+    "fogDensity": 0.009
+  },
+  "cave": {
+    "size": 130,
+    "height": 34
+  },
+  "crystals": {
+    "count": 90,
+    "radius": 60,
+    "minHeight": 3,
+    "heightRange": 12,
+    "width": 1.3,
+    "refraction": 1.58
+  },
+  "stalactites": {
+    "count": 34,
+    "minHeight": 2.5,
+    "heightRange": 9
+  },
+  "dust": {
+    "count": 2200,
+    "radius": 62,
+    "height": 32,
+    "size": 0.42,
+    "speed": 1.1
+  },
+  "camera": {
+    "distance": 58,
+    "minDistance": 22,
+    "maxDistance": 120,
+    "orbitSpeed": 0.1
+  }
+}

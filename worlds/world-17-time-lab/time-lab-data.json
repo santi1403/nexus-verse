@@ -1,0 +1,44 @@
+{
+  "name": "17. Laboratorio Temporal",
+  "palette": {
+    "primary": "#00e5ff",
+    "secondary": "#ff4fd8",
+    "accent": "#ffe45c",
+    "grid": "#1b3d66",
+    "background": "#05070f"
+  },
+  "ribbon": {
+    "nodes": 14,
+    "radius": 34,
+    "thickness": 0.45,
+    "nodeSize": 1.6,
+    "pulseSpeed": 0.8
+  },
+  "clocks": {
+    "count": 7,
+    "radius": 22,
+    "size": 3.2,
+    "speeds": [0.35, -0.6, 0.8, -0.25, 1.2, -0.9, 0.5]
+  },
+  "particles": {
+    "forwardCount": 1800,
+    "backwardCount": 1800,
+    "radius": 44,
+    "size": 0.55
+  },
+  "warp": {
+    "size": 150,
+    "segments": 60,
+    "distortion": 1.0
+  },
+  "core": {
+    "radius": 7,
+    "rotationSpeed": 0.22
+  },
+  "camera": {
+    "distance": 92,
+    "minDistance": 38,
+    "maxDistance": 180,
+    "orbitSpeed": 0.05
+  }
+}

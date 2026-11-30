@@ -18,12 +18,27 @@ const ACHIEVEMENTS = [
     { id: 'fractal-hunter', name: 'CAZADOR DE FRACTALES', description: 'Explorar el laboratorio fractal', icon: '❃' },
     { id: 'satellite-watcher', name: 'VIGÍA ORBITAL', description: 'Explorar la red satelital', icon: '🛰️' },
     { id: 'hacker', name: 'ROOT ACCESS', description: 'Explorar el hackeo cuántico', icon: '🕶️' },
-    { id: 'marathon', name: 'MARATÓN NEXUS', description: 'Pasar 10 minutos explorando', icon: '⏱️' }
+    { id: 'marathon', name: 'MARATÓN NEXUS', description: 'Pasar 10 minutos explorando', icon: '⏱️' },
+    { id: 'void-explorer', name: 'EXPLORADOR DEL VACÍO', description: 'Explorar la Catedral del Vacío', icon: '🕳️' },
+    { id: 'forge-master', name: 'MAESTRO DE LA FORJA', description: 'Explorar la Forja de Neutrones', icon: '⚙️' },
+    { id: 'abyss-diver', name: 'BUZO DEL ABISMO', description: 'Explorar el Abismo Bioluminiscente', icon: '🌊' },
+    { id: 'crystal-carver', name: 'TALLISTA', description: 'Explorar las Cuevas de Cristal', icon: '💎' },
+    { id: 'storm-chaser', name: 'CAZADOR DE TORMENTAS', description: 'Explorar el Frente de Tormenta', icon: '⛈️' },
+    { id: 'toybox', name: 'DIORAMISTA', description: 'Explorar el Diorama de Juguetes', icon: '🧸' },
+    { id: 'chrononaut', name: 'CRONONAUTA', description: 'Explorar el Laboratorio Temporal', icon: '⏳' },
+    { id: 'zero-g', name: 'PILOTO ZERO-G', description: 'Explorar la Carrera Gravedad Cero', icon: '🚀' },
+    { id: 'biologist', name: 'BIOLOGO', description: 'Explorar el Laboratorio Biológico', icon: '🧬' },
+    { id: 'nomad', name: 'NÓMADA', description: 'Explorar el Eco del Desierto', icon: '🏜️' },
+    { id: 'nexus-core', name: 'NÚCLEO MAESTRO', description: 'Llegar al Núcleo NEXUS', icon: '🌟' },
+    { id: 'all-21', name: 'NEXUS ABSOLUTO', description: 'Visitar los 21 universos', icon: '👑' }
 ];
 
 const WORLD_ACHIEVEMENTS = {
     1: 'cyber-explorer', 2: 'solar-tour', 3: 'gallery-goer', 4: 'dj-nexus', 5: 'sysadmin',
-    6: 'fluid-physicist', 7: 'racer', 8: 'fractal-hunter', 9: 'satellite-watcher', 10: 'hacker'
+    6: 'fluid-physicist', 7: 'racer', 8: 'fractal-hunter', 9: 'satellite-watcher', 10: 'hacker',
+    11: 'void-explorer', 12: 'forge-master', 13: 'abyss-diver', 14: 'crystal-carver',
+    15: 'storm-chaser', 16: 'toybox', 17: 'chrononaut', 18: 'zero-g',
+    19: 'biologist', 20: 'nomad', 21: 'nexus-core'
 };
 
 export class NEXUSProfile {
@@ -105,6 +120,7 @@ export class NEXUSProfile {
         if (WORLD_ACHIEVEMENTS[id]) this.unlock(WORLD_ACHIEVEMENTS[id]);
         if (this.state.visited.length >= 5) this.unlock('half-way');
         if (this.state.visited.length >= 10) this.unlock('all-worlds');
+        if (this.state.visited.length >= 21) this.unlock('all-21');
         this.save();
     }
 
