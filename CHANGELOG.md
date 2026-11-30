@@ -4,8 +4,9 @@
 
 ### Añadido
 - Ocho universos de **viaje planetario** (22–29): Mercurio, Venus, Tierra, Marte, Júpiter, Saturno, Urano y Neptuno.
-- Cada mundo muestra el planeta desde el espacio; clic o `E` inicia una inmersión con transición y revela el interior procedural del planeta.
-- Nodos de información con datos reales de NASA dentro de cada planeta; `E` lee el dato y `X` vuelve a órbita.
+- Cada mundo muestra el planeta desde el espacio; clic o `E` aterriza en la superficie.
+- En superficie aparece un **astronauta jugable**: `WASD` para caminar por todo el planeta, `Mouse` para mirar, `Space` saltar, `E` leer datos, `X` volver a órbita.
+- Balizas de información con datos reales de NASA en la superficie; leerlas completa la misión del mundo.
 - Misiones, logros, banda sonora y portales extendidos a los 29 universos.
 
 ## 1.4.0 (2026-12-01)

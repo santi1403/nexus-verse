@@ -2,7 +2,7 @@
   "name": "28. Urano // Gigante de Hielo Inclinado",
   "radius": 20,
   "source": "NASA Uranus Fact Sheet",
-  "outsideText": "URANO · gira de lado. <b>[E]</b> para entrar en su atmósfera de metano.",
+  "outsideText": "URANO · gira de lado. <b>[E]</b> para aterrizar en el gigante de hielo.",
   "insideText": "DENTRO DE URANO · hielo de agua, amoníaco y metano a muy baja temperatura",
   "interiorStyle": "ice",
   "structureCount": 26,
@@ -14,9 +14,30 @@
     "interior": "#0a2e3a"
   },
   "facts": [
-    { "title": "EJE INCLINADO 98°", "text": "Urano gira casi tumbado sobre su lado, probablemente tras un impacto gigante.", "detail": "Cada polo disfruta 42 años de luz seguidos de 42 años de oscuridad.", "value": "97,77°" },
-    { "title": "GIGANTE DE HIELO", "text": "Está formado principalmente por agua, amoníaco y metano en estado de alta presión.", "detail": "A diferencia de Júpiter y Saturno, tiene poco hidrógeno y helio.", "value": "H₂O · NH₃ · CH₄" },
-    { "title": "FRÍO EXTREMO", "text": "Es el planeta más frío del sistema solar.", "detail": "Su temperatura mínima registrada es −224 °C.", "value": "−224 °C" },
-    { "title": "ANILLOS OSCUROS", "text": "Tiene 13 anillos estrechos y oscuros, descubiertos en 1977.", "detail": "Voyager 2 es la única nave que lo ha visitado, en 1986.", "value": "13 anillos" }
-  ]
+    {
+      "title": "EJE INCLINADO 98°",
+      "text": "Urano gira casi tumbado sobre su lado, probablemente tras un impacto gigante.",
+      "detail": "Cada polo disfruta 42 años de luz seguidos de 42 años de oscuridad.",
+      "value": "97,77°"
+    },
+    {
+      "title": "GIGANTE DE HIELO",
+      "text": "Está formado principalmente por agua, amoníaco y metano en estado de alta presión.",
+      "detail": "A diferencia de Júpiter y Saturno, tiene poco hidrógeno y helio.",
+      "value": "H₂O · NH₃ · CH₄"
+    },
+    {
+      "title": "FRÍO EXTREMO",
+      "text": "Es el planeta más frío del sistema solar.",
+      "detail": "Su temperatura mínima registrada es −224 °C.",
+      "value": "−224 °C"
+    },
+    {
+      "title": "ANILLOS OSCUROS",
+      "text": "Tiene 13 anillos estrechos y oscuros, descubiertos en 1977.",
+      "detail": "Voyager 2 es la única nave que lo ha visitado, en 1986.",
+      "value": "13 anillos"
+    }
+  ],
+  "surfaceText": "SUPERFICIE DE URANO · camina sobre hielo de metano y recoge datos"
 }

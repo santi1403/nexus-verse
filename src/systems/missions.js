@@ -24,14 +24,14 @@ const MISSIONS = {
     19: { title: 'BIOLOGO NEXUS', objective: 'Analiza 5 células vivas [E]', target: 5, reward: 90 },
     20: { title: 'NÓMADA DEL DESIERTO', objective: 'Captura 5 ecos del desierto [E]', target: 5, reward: 90 },
     21: { title: 'NÚCLEO MAESTRO', objective: 'Recoge 6 fragmentos NEXUS [E]', target: 6, reward: 120 },
-    22: { title: 'GEÓLOGO DE MERCURIO', objective: 'Sumérgete y lee 4 datos del núcleo [E]', target: 4, reward: 90 },
-    23: { title: 'METEORÓLOGO DE VENUS', objective: 'Sumérgete y lee 4 datos de la atmósfera [E]', target: 4, reward: 90 },
-    24: { title: 'BIOLOGO DE LA TIERRA', objective: 'Sumérgete y lee 4 datos de la biosfera [E]', target: 4, reward: 90 },
-    25: { title: 'COLONO DE MARTE', objective: 'Sumérgete y lee 4 datos del planeta rojo [E]', target: 4, reward: 90 },
-    26: { title: 'EXPLORADOR DE JÚPITER', objective: 'Sumérgete y lee 4 datos del gigante [E]', target: 4, reward: 100 },
-    27: { title: 'ANILLOS DE SATURNO', objective: 'Sumérgete y lee 4 datos de los anillos [E]', target: 4, reward: 100 },
-    28: { title: 'CRONÓLOGO DE URANO', objective: 'Sumérgete y lee 4 datos del gigante de hielo [E]', target: 4, reward: 100 },
-    29: { title: 'ULTIMA FRONTERA', objective: 'Sumérgete y lee 4 datos de Neptuno [E]', target: 4, reward: 120 }
+    22: { title: 'GEÓLOGO DE MERCURIO', objective: 'Camina por la superficie y lee 4 datos [E]', target: 4, reward: 90 },
+    23: { title: 'METEORÓLOGO DE VENUS', objective: 'Camina por la superficie y lee 4 datos [E]', target: 4, reward: 90 },
+    24: { title: 'BIOLOGO DE LA TIERRA', objective: 'Camina por la superficie y lee 4 datos [E]', target: 4, reward: 90 },
+    25: { title: 'COLONO DE MARTE', objective: 'Camina por la superficie y lee 4 datos [E]', target: 4, reward: 90 },
+    26: { title: 'EXPLORADOR DE JÚPITER', objective: 'Camina por la superficie y lee 4 datos [E]', target: 4, reward: 100 },
+    27: { title: 'ANILLOS DE SATURNO', objective: 'Camina por la superficie y lee 4 datos [E]', target: 4, reward: 100 },
+    28: { title: 'CRONÓLOGO DE URANO', objective: 'Camina por la superficie y lee 4 datos [E]', target: 4, reward: 100 },
+    29: { title: 'ULTIMA FRONTERA', objective: 'Camina por la superficie y lee 4 datos [E]', target: 4, reward: 120 }
 };
 
 export class MissionSystem {

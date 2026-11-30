@@ -4,7 +4,7 @@
  * en un módulo no tumbe el resto de la aplicación.
  */
 // String de versión: se añade a los imports dinámicos para evitar caché de módulos borrados/actualizados.
-export const NEXUS_VERSION = 'nx-2026-12-02-planets2';
+export const NEXUS_VERSION = 'nx-2026-12-02-planets4';
 
 export const WORLDS = [
     {
@@ -268,7 +268,7 @@ export const WORLDS = [
         badge: 'WORLD 22: MERCURY DIVE',
         accent: '#ff8844',
         grade: { tint: '#ffc09a', saturation: 1.1, contrast: 1.12 },
-        hints: [['CLICK / E', 'Sumergirse en el planeta'], ['E', 'Leer datos internos'], ['X', 'Volver al espacio']],
+        hints: [['CLICK / E', 'Aterrizar en el planeta'], ['WASD', 'Caminar por la superficie'], ['E', 'Leer dato'], ['X', 'Volver a órbita']],
         load: () => import('../worlds/world-22-mercury/mercury-world.js?v=' + NEXUS_VERSION).then(m => m.MercuryWorld)
     },
     {
@@ -278,7 +278,7 @@ export const WORLDS = [
         badge: 'WORLD 23: VENUS DIVE',
         accent: '#ffdd66',
         grade: { tint: '#ffe1a0', saturation: 1.15, contrast: 1.1 },
-        hints: [['CLICK / E', 'Atravesar las nubes'], ['E', 'Leer datos internos'], ['X', 'Volver al espacio']],
+        hints: [['CLICK / E', 'Aterrizar en Venus'], ['WASD', 'Caminar por la superficie'], ['E', 'Leer dato'], ['X', 'Volver a órbita']],
         load: () => import('../worlds/world-23-venus/venus-world.js?v=' + NEXUS_VERSION).then(m => m.VenusWorld)
     },
     {
@@ -288,7 +288,7 @@ export const WORLDS = [
         badge: 'WORLD 24: EARTH DIVE',
         accent: '#00ffc8',
         grade: { tint: '#9cf8ff', saturation: 1.18, contrast: 1.08 },
-        hints: [['CLICK / E', 'Sumergirse en el océano'], ['E', 'Leer datos internos'], ['X', 'Volver al espacio']],
+        hints: [['CLICK / E', 'Aterrizar en la Tierra'], ['WASD', 'Caminar por la superficie'], ['E', 'Leer dato'], ['X', 'Volver a órbita']],
         load: () => import('../worlds/world-24-earth/earth-world.js?v=' + NEXUS_VERSION).then(m => m.EarthWorld)
     },
     {
@@ -298,7 +298,7 @@ export const WORLDS = [
         badge: 'WORLD 25: MARS DIVE',
         accent: '#ffaa55',
         grade: { tint: '#ffb27a', saturation: 1.12, contrast: 1.12 },
-        hints: [['CLICK / E', 'Descender al planeta rojo'], ['E', 'Leer datos internos'], ['X', 'Volver al espacio']],
+        hints: [['CLICK / E', 'Aterrizar en Marte'], ['WASD', 'Caminar por la superficie'], ['E', 'Leer dato'], ['X', 'Volver a órbita']],
         load: () => import('../worlds/world-25-mars/mars-world.js?v=' + NEXUS_VERSION).then(m => m.MarsWorld)
     },
     {
@@ -308,7 +308,7 @@ export const WORLDS = [
         badge: 'WORLD 26: JUPITER DIVE',
         accent: '#ff8844',
         grade: { tint: '#ffd6a0', saturation: 1.15, contrast: 1.14 },
-        hints: [['CLICK / E', 'Descender entre las nubes'], ['E', 'Leer datos internos'], ['X', 'Volver al espacio']],
+        hints: [['CLICK / E', 'Aterrizar en Júpiter'], ['WASD', 'Caminar por la superficie'], ['E', 'Leer dato'], ['X', 'Volver a órbita']],
         load: () => import('../worlds/world-26-jupiter/jupiter-world.js?v=' + NEXUS_VERSION).then(m => m.JupiterWorld)
     },
     {
@@ -318,7 +318,7 @@ export const WORLDS = [
         badge: 'WORLD 27: SATURN DIVE',
         accent: '#ffeebb',
         grade: { tint: '#fff0c8', saturation: 1.1, contrast: 1.1 },
-        hints: [['CLICK / E', 'Viajar a través de los anillos'], ['E', 'Leer datos internos'], ['X', 'Volver al espacio']],
+        hints: [['CLICK / E', 'Aterrizar en Saturno'], ['WASD', 'Caminar por la superficie'], ['E', 'Leer dato'], ['X', 'Volver a órbita']],
         load: () => import('../worlds/world-27-saturn/saturn-world.js?v=' + NEXUS_VERSION).then(m => m.SaturnWorld)
     },
     {
@@ -328,7 +328,7 @@ export const WORLDS = [
         badge: 'WORLD 28: URANUS DIVE',
         accent: '#88ffff',
         grade: { tint: '#b8ffff', saturation: 1.16, contrast: 1.1 },
-        hints: [['CLICK / E', 'Entrar en la atmósfera de metano'], ['E', 'Leer datos internos'], ['X', 'Volver al espacio']],
+        hints: [['CLICK / E', 'Aterrizar en Urano'], ['WASD', 'Caminar por la superficie'], ['E', 'Leer dato'], ['X', 'Volver a órbita']],
         load: () => import('../worlds/world-28-uranus/uranus-world.js?v=' + NEXUS_VERSION).then(m => m.UranusWorld)
     },
     {
@@ -338,7 +338,7 @@ export const WORLDS = [
         badge: 'WORLD 29: NEPTUNE DIVE',
         accent: '#66ddff',
         grade: { tint: '#8fd9ff', saturation: 1.2, contrast: 1.14 },
-        hints: [['CLICK / E', 'Adentrarse en la tormenta'], ['E', 'Leer datos internos'], ['X', 'Volver al espacio']],
+        hints: [['CLICK / E', 'Aterrizar en Neptuno'], ['WASD', 'Caminar por la superficie'], ['E', 'Leer dato'], ['X', 'Volver a órbita']],
         load: () => import('../worlds/world-29-neptune/neptune-world.js?v=' + NEXUS_VERSION).then(m => m.NeptuneWorld)
     }
 ];

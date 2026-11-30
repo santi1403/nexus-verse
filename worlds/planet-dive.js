@@ -1,8 +1,8 @@
 /**
- * NEXUS-VERSE // Base de mundos "Viaje al planeta"
+ * NEXUS-VERSE // Mundos planetarios caminables
  * 1) Muestras el planeta desde el espacio.
- * 2) Clic / E sumerge la cámara en su interior.
- * 3) Dentro exploras nodos de información real y puedes volver con X.
+ * 2) Clic / E aterriza en la superficie con un astronauta jugable.
+ * 3) WASD camina por todo el planeta, E lee datos reales, X vuelve a órbita.
  */
 export class PlanetDiveWorld {
     constructor(scene, camera, renderer, folder, dataFile) {
@@ -12,24 +12,40 @@ export class PlanetDiveWorld {
         this.folder = folder;
         this.dataFile = dataFile;
         this.config = null;
-        this.state = 'outside'; // outside | diving-in | inside | diving-out
+        this.state = 'outside'; // outside | diving-in | surface | diving-out
         this.transition = 0;
         this.outside = null;
-        this.inside = null;
+        this.surfaceGroup = null;
         this.planetMesh = null;
         this.infoNodes = [];
-        this.activeFact = 0;
+        this.activeFact = -1;
         this.theta = 0;
         this.pitch = 0.12;
         this.distance = 70;
         this.dragging = false;
         this.lastX = 0;
         this.lastY = 0;
+        this.downX = 0;
+        this.downY = 0;
         this.disposables = [];
         this.hud = null;
         this.fade = null;
         this.infoPanel = null;
         this.readFacts = new Set();
+        this.keys = {};
+
+        // Superficie / personaje
+        this.player = null;
+        this.playerParts = null;
+        this.playerPos = new THREE.Vector3();
+        this.playerQuat = new THREE.Quaternion();
+        this.camYaw = 0;
+        this.camPitch = 0.35;
+        this.camDist = 7;
+        this.walkTime = 0;
+        this.jumpVel = 0;
+        this.jumpOffset = 0;
+        this.surfaceR = 12;
     }
 
     async init() {
@@ -56,11 +72,14 @@ export class PlanetDiveWorld {
         this.scene.fog = null;
 
         this.buildOutside(vert, frag, p);
-        this.buildInside(p);
+        this.buildSurface(p);
         this.buildUI();
         this.bindInputs();
 
-        this.camera.position.set(0, this.config.radius * 0.4, this.distance);
+        this.surfaceR = this.config.radius;
+        this.distance = this.surfaceR * 3.2;
+        this.camera.up.set(0, 1, 0);
+        this.camera.position.set(0, this.surfaceR * 0.4, this.distance);
         this.camera.lookAt(0, 0, 0);
     }
 
@@ -84,7 +103,7 @@ export class PlanetDiveWorld {
         this.disposables.push(geo, mat);
 
         if (this.config.hasRings) {
-            const ringGeo = new THREE.RingGeometry(this.config.radius * 1.4, this.config.radius * 2.3, 96);
+            const ringGeo = new THREE.RingGeometry(this.config.radius * 1.4, this.config.radius * 2.3, 128);
             const ringMat = new THREE.MeshBasicMaterial({
                 color: new THREE.Color(palette.secondary), side: THREE.DoubleSide,
                 transparent: true, opacity: 0.65
@@ -96,10 +115,10 @@ export class PlanetDiveWorld {
         }
 
         const starGeo = new THREE.BufferGeometry();
-        const count = 2200;
+        const count = 2600;
         const positions = new Float32Array(count * 3);
         for (let i = 0; i < count; i++) {
-            const r = 500 + Math.random() * 600;
+            const r = 600 + Math.random() * 900;
             const t = Math.random() * Math.PI * 2;
             const ph = Math.acos(Math.random() * 2 - 1);
             positions[i * 3] = r * Math.sin(ph) * Math.cos(t);
@@ -107,115 +126,217 @@ export class PlanetDiveWorld {
             positions[i * 3 + 2] = r * Math.sin(ph) * Math.sin(t);
         }
         starGeo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
-        const starMat = new THREE.PointsMaterial({ color: 0xffffff, size: 1.4, transparent: true, opacity: 0.8 });
+        const starMat = new THREE.PointsMaterial({ color: 0xffffff, size: 1.5, transparent: true, opacity: 0.85 });
         const stars = new THREE.Points(starGeo, starMat);
         this.outside.add(stars);
         this.disposables.push(starGeo, starMat);
 
-        this.outside.add(new THREE.AmbientLight(0x334466, 0.9));
-        const sun = new THREE.DirectionalLight(0xffe6c0, 2.2);
-        sun.position.set(80, 50, 60);
+        this.outside.add(new THREE.AmbientLight(0x445577, 0.95));
+        const sun = new THREE.DirectionalLight(0xfff0d0, 2.4);
+        sun.position.set(120, 80, 100);
         this.outside.add(sun);
     }
 
-    buildInside(palette) {
-        this.inside = new THREE.Group();
-        this.inside.visible = false;
-        this.scene.add(this.inside);
+    buildSurface(palette) {
+        this.surfaceGroup = new THREE.Group();
+        this.surfaceGroup.visible = false;
+        this.scene.add(this.surfaceGroup);
 
-        const r = this.config.radius * 0.92;
-        const shellGeo = new THREE.SphereGeometry(r, 48, 32);
-        const innerColor = new THREE.Color(palette.interior || palette.surface);
-        const shellMat = new THREE.MeshBasicMaterial({
-            color: innerColor, side: THREE.BackSide, transparent: true, opacity: 0.55
-        });
-        this.inside.add(new THREE.Mesh(shellGeo, shellMat));
-        this.disposables.push(shellGeo, shellMat);
-
-        this.inside.add(new THREE.AmbientLight(new THREE.Color(palette.secondary), 1.2));
-
-        // Estructura interior según el estilo del planeta
-        this.buildInteriorStructure(palette);
-
-        // Partículas flotantes
-        const pGeo = new THREE.BufferGeometry();
-        const count = this.config.particles || 1600;
-        const pos = new Float32Array(count * 3);
-        for (let i = 0; i < count; i++) {
-            const rr = Math.random() * r * 0.85;
-            const t = Math.random() * Math.PI * 2;
-            const ph = Math.acos(Math.random() * 2 - 1);
-            pos[i * 3] = rr * Math.sin(ph) * Math.cos(t);
-            pos[i * 3 + 1] = rr * Math.cos(ph);
-            pos[i * 3 + 2] = rr * Math.sin(ph) * Math.sin(t);
-        }
-        pGeo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
-        const pMat = new THREE.PointsMaterial({
-            color: new THREE.Color(palette.secondary), size: 0.42, transparent: true,
-            opacity: 0.85, blending: THREE.AdditiveBlending
-        });
-        this.insideParticles = new THREE.Points(pGeo, pMat);
-        this.inside.add(this.insideParticles);
-        this.disposables.push(pGeo, pMat);
-
-        // Nodos de información: uno por dato del planeta
-        const facts = this.config.facts || [];
-        const nodeGeo = new THREE.OctahedronGeometry(1.15, 0);
-        facts.forEach((fact, i) => {
-            const nodeMat = new THREE.MeshStandardMaterial({
-                color: new THREE.Color(palette.secondary), emissive: new THREE.Color(palette.secondary),
-                emissiveIntensity: 1.3, metalness: 0.6, roughness: 0.25
-            });
-            const node = new THREE.Mesh(nodeGeo, nodeMat);
-            const a = (i / Math.max(1, facts.length)) * Math.PI * 2;
-            const rr = Math.min(r * 0.5, 16);
-            node.position.set(Math.cos(a) * rr, Math.sin(a * 1.7) * 5, Math.sin(a) * rr);
-            node.userData = { fact, index: i };
-            this.inside.add(node);
-            this.infoNodes.push(node);
-            this.disposables.push(nodeMat);
-        });
-        this.disposables.push(nodeGeo);
+        this.buildPlayer(palette);
+        this.buildSurfaceProps(palette);
+        this.buildInfoBeacons(palette);
     }
 
-    buildInteriorStructure(palette) {
+    buildPlayer(palette) {
+        this.player = new THREE.Group();
+        this.player.name = 'astronaut';
+
+        const suit = new THREE.MeshStandardMaterial({ color: 0xf0f4ff, metalness: 0.25, roughness: 0.45 });
+        const dark = new THREE.MeshStandardMaterial({ color: 0x1d2433, metalness: 0.4, roughness: 0.35 });
+        const accent = new THREE.MeshStandardMaterial({
+            color: new THREE.Color(palette.secondary), emissive: new THREE.Color(palette.secondary),
+            emissiveIntensity: 0.45, metalness: 0.5, roughness: 0.25
+        });
+        const visorMat = new THREE.MeshStandardMaterial({
+            color: 0x88ddff, emissive: new THREE.Color(palette.secondary),
+            emissiveIntensity: 0.35, metalness: 0.8, roughness: 0.1, transparent: true, opacity: 0.85
+        });
+
+        const body = new THREE.Mesh(new THREE.CylinderGeometry(0.36, 0.34, 0.95, 8), suit);
+        body.position.y = 1.05;
+        this.player.add(body);
+
+        const head = new THREE.Mesh(new THREE.SphereGeometry(0.34, 16, 16), suit);
+        head.position.y = 1.72;
+        this.player.add(head);
+
+        const visor = new THREE.Mesh(new THREE.SphereGeometry(0.24, 16, 12, 0, Math.PI * 2, 0, Math.PI / 1.8), visorMat);
+        visor.position.set(0, 1.74, 0.16);
+        visor.rotation.x = Math.PI / 2;
+        this.player.add(visor);
+
+        const backpack = new THREE.Mesh(new THREE.BoxGeometry(0.52, 0.58, 0.28), dark);
+        backpack.position.set(0, 1.08, -0.32);
+        this.player.add(backpack);
+
+        const chest = new THREE.Mesh(new THREE.BoxGeometry(0.35, 0.18, 0.08), accent);
+        chest.position.set(0, 1.15, 0.33);
+        this.player.add(chest);
+
+        const limbGeo = new THREE.CylinderGeometry(0.1, 0.1, 0.62, 6);
+        const legGeo = new THREE.CylinderGeometry(0.12, 0.12, 0.68, 6);
+        const makeLimb = (geo, x, y, z) => {
+            const m = new THREE.Mesh(geo, suit);
+            m.position.set(x, y, z);
+            this.player.add(m);
+            return m;
+        };
+        const armL = makeLimb(limbGeo, -0.5, 1.08, 0);
+        const armR = makeLimb(limbGeo, 0.5, 1.08, 0);
+        const legL = makeLimb(legGeo, -0.18, 0.42, 0);
+        const legR = makeLimb(legGeo, 0.18, 0.42, 0);
+        armL.rotation.z = 0.35;
+        armR.rotation.z = -0.35;
+
+        const bootGeo = new THREE.BoxGeometry(0.2, 0.12, 0.32);
+        const bootL = new THREE.Mesh(bootGeo, dark);
+        bootL.position.set(-0.18, 0.06, 0.04);
+        this.player.add(bootL);
+        const bootR = new THREE.Mesh(bootGeo, dark);
+        bootR.position.set(0.18, 0.06, 0.04);
+        this.player.add(bootR);
+
+        const packLight = new THREE.PointLight(new THREE.Color(palette.secondary), 1.2, 8);
+        packLight.position.set(0, 1.3, -0.6);
+        this.player.add(packLight);
+
+        this.playerParts = { armL, armR, legL, legR };
+        this.player.scale.setScalar(Math.max(0.7, this.config.radius * 0.055));
+        this.surfaceGroup.add(this.player);
+
+        this.disposables.push(
+            body.geometry, head.geometry, visor.geometry, backpack.geometry, chest.geometry,
+            limbGeo, legGeo, bootGeo,
+            suit, dark, accent, visorMat
+        );
+    }
+
+    buildSurfaceProps(palette) {
         const style = this.config.interiorStyle || 'core';
-        const r = this.config.radius * 0.92;
-        const color = new THREE.Color(palette.secondary);
-        const count = this.config.structureCount || 18;
+        const count = Math.max(28, this.config.structureCount || 24);
+        const surfaceColor = new THREE.Color(palette.surface);
+        const accent = new THREE.Color(palette.secondary);
 
         for (let i = 0; i < count; i++) {
             let geo;
-            if (style === 'caves') geo = new THREE.ConeGeometry(1.4 + Math.random() * 1.8, 6 + Math.random() * 9, 5);
-            else if (style === 'rings') geo = new THREE.TorusGeometry(3 + Math.random() * 5, 0.2, 6, 32);
-            else if (style === 'waves') geo = new THREE.SphereGeometry(1.2 + Math.random() * 2.4, 10, 8);
-            else geo = new THREE.IcosahedronGeometry(1.4 + Math.random() * 2.2, 0);
+            if (style === 'caves') geo = new THREE.DodecahedronGeometry(0.5 + Math.random() * 1.2, 0);
+            else if (style === 'rings') geo = new THREE.TorusGeometry(0.7 + Math.random() * 1.4, 0.12, 8, 24);
+            else if (style === 'waves') geo = new THREE.ConeGeometry(0.4 + Math.random() * 0.9, 0.6 + Math.random() * 1.8, 6);
+            else if (style === 'bands') geo = new THREE.SphereGeometry(0.45 + Math.random() * 1.1, 10, 8);
+            else if (style === 'ice') geo = new THREE.OctahedronGeometry(0.5 + Math.random() * 1.3, 0);
+            else if (style === 'storm') geo = new THREE.ConeGeometry(0.3 + Math.random() * 0.8, 1.4 + Math.random() * 2.2, 5);
+            else geo = new THREE.IcosahedronGeometry(0.45 + Math.random() * 1.2, 0);
 
             const mat = new THREE.MeshStandardMaterial({
-                color: new THREE.Color(palette.surface), emissive: color,
-                emissiveIntensity: 0.35 + Math.random() * 0.4, metalness: 0.3, roughness: 0.6,
-                transparent: true, opacity: 0.8
+                color: surfaceColor.clone().lerp(accent, Math.random() * 0.35),
+                emissive: accent,
+                emissiveIntensity: 0.08 + Math.random() * 0.18,
+                metalness: style === 'ice' ? 0.5 : 0.2,
+                roughness: style === 'ice' ? 0.2 : 0.75
             });
             const mesh = new THREE.Mesh(geo, mat);
-            const a = Math.random() * Math.PI * 2;
-            const rr = r * (0.3 + Math.random() * 0.5);
-            mesh.position.set(Math.cos(a) * rr, (Math.random() - 0.5) * r * 0.7, Math.sin(a) * rr);
-            mesh.rotation.set(Math.random() * 3, Math.random() * 3, Math.random() * 3);
-            mesh.userData.spin = (Math.random() - 0.5) * 0.4;
-            this.inside.add(mesh);
+            const n = this.randomSurfaceNormal();
+            const h = 0.1 + Math.random() * 0.7;
+            mesh.position.copy(n).multiplyScalar(this.config.radius + h);
+            mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), n);
+            mesh.rotateY(Math.random() * Math.PI * 2);
+            if (style === 'rings') mesh.rotateX(Math.PI / 2);
+            mesh.scale.y *= 0.7 + Math.random() * 1.4;
+            this.surfaceGroup.add(mesh);
             this.disposables.push(geo, mat);
         }
     }
 
+    buildInfoBeacons(palette) {
+        const facts = this.config.facts || [];
+        const accent = new THREE.Color(palette.secondary);
+        facts.forEach((fact, i) => {
+            const group = new THREE.Group();
+            const n = this.fibonacciSurfaceNormal(i, facts.length);
+            const baseR = this.config.radius;
+            group.position.copy(n).multiplyScalar(baseR);
+            group.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), n);
+
+            const pole = new THREE.Mesh(
+                new THREE.CylinderGeometry(0.07, 0.09, 2.4, 8),
+                new THREE.MeshStandardMaterial({ color: 0xdde6f5, metalness: 0.7, roughness: 0.25 })
+            );
+            pole.position.y = 1.2;
+            group.add(pole);
+
+            const beacon = new THREE.Mesh(
+                new THREE.OctahedronGeometry(0.42, 0),
+                new THREE.MeshStandardMaterial({ color: accent, emissive: accent, emissiveIntensity: 1.4, metalness: 0.5, roughness: 0.2 })
+            );
+            beacon.position.y = 2.7;
+            group.add(beacon);
+
+            const ring = new THREE.Mesh(
+                new THREE.RingGeometry(0.55, 0.75, 32),
+                new THREE.MeshBasicMaterial({ color: accent, side: THREE.DoubleSide, transparent: true, opacity: 0.7 })
+            );
+            ring.position.y = 0.05;
+            ring.rotation.x = -Math.PI / 2;
+            group.add(ring);
+
+            const light = new THREE.PointLight(accent, 1.5, 10);
+            light.position.y = 2.8;
+            group.add(light);
+
+            group.userData = { fact, index: i, beacon, ring, baseY: 2.7 };
+            this.surfaceGroup.add(group);
+            this.infoNodes.push(group);
+
+            this.disposables.push(pole.geometry, pole.material, beacon.geometry, beacon.material, ring.geometry, ring.material);
+        });
+    }
+
+    randomSurfaceNormal() {
+        const u = Math.random();
+        const v = Math.random();
+        const theta = 2 * Math.PI * u;
+        const phi = Math.acos(2 * v - 1);
+        return new THREE.Vector3(
+            Math.sin(phi) * Math.cos(theta),
+            Math.cos(phi),
+            Math.sin(phi) * Math.sin(theta)
+        );
+    }
+
+    fibonacciSurfaceNormal(i, total) {
+        const t = total <= 1 ? 0.5 : i / (total - 1);
+        const phi = Math.acos(1 - 2 * (i + 0.5) / Math.max(total, 1));
+        const theta = Math.PI * (1 + Math.sqrt(5)) * i;
+        const n = new THREE.Vector3(
+            Math.sin(phi) * Math.cos(theta),
+            Math.cos(phi),
+            Math.sin(phi) * Math.sin(theta)
+        );
+        // keep beacons away from exact poles for better orientation
+        if (Math.abs(n.y) > 0.95) n.set(Math.cos(theta * 0.7), 0.6 * Math.sign(n.y || 1), Math.sin(theta * 0.7)).normalize();
+        return n;
+    }
+
     buildUI() {
+        const accent = new THREE.Color(this.config.palette.secondary).getStyle();
         const style = document.createElement('style');
         style.id = this.folder + '-hud-style';
         style.textContent = `
-            #${this.folder}-hud { position:fixed; top:78px; left:25px; z-index:21; width:330px;
+            #${this.folder}-hud { position:fixed; top:78px; left:25px; z-index:21; width:350px;
                 font-family:'Courier New',monospace; color:#e7f4ff; pointer-events:none; }
-            .planet-hud-box { background:rgba(3,8,22,.87); border:1px solid ${new THREE.Color(this.config.palette.secondary).getStyle()};
-                border-left:3px solid ${new THREE.Color(this.config.palette.secondary).getStyle()}; padding:13px 16px; border-radius:5px; }
-            .planet-hud-box h3 { color:${new THREE.Color(this.config.palette.secondary).getStyle()}; font-size:.95rem; margin-bottom:5px; }
+            .planet-hud-box { background:rgba(3,8,22,.88); border:1px solid ${accent};
+                border-left:3px solid ${accent}; padding:13px 16px; border-radius:5px; }
+            .planet-hud-box h3 { color:${accent}; font-size:.95rem; margin-bottom:5px; }
             .planet-hud-box p { font-size:.72rem; line-height:1.5; color:#b9cde6; }
             .planet-hud-box b { color:#f3e600; }
             .planet-action { position:fixed; left:50%; bottom:24px; transform:translateX(-50%); z-index:31;
@@ -241,7 +362,7 @@ export class PlanetDiveWorld {
         hud.innerHTML = `
             <div class="planet-hud-box">
                 <h3>${this.config.name}</h3>
-                <p id="planet-hud-text">${this.config.outsideText || 'CLIC EN EL PLANETA O [E] PARA SUMERGIRTE'}</p>
+                <p id="planet-hud-text"></p>
             </div>`;
         document.body.appendChild(hud);
         this.hud = hud;
@@ -249,7 +370,7 @@ export class PlanetDiveWorld {
         const action = document.createElement('button');
         action.className = 'planet-action';
         action.id = this.folder + '-action';
-        action.textContent = '[E] SUMERGIRSE EN EL PLANETA';
+        action.textContent = '[E] ATERRIZAR EN EL PLANETA';
         document.body.appendChild(action);
         this.actionButton = action;
         action.addEventListener('click', () => this.startDive());
@@ -273,7 +394,7 @@ export class PlanetDiveWorld {
             if (event.target === panel || event.target.id === 'planet-info-close') this.closeInfo();
         });
 
-        this.setHudText(this.config.outsideText || 'CLIC EN EL PLANETA O [E] PARA SUMERGIRTE');
+        this.setHudText(this.config.outsideText || 'CLIC EN EL PLANETA O [E] PARA ATERRIZAR');
     }
 
     setHudText(text) {
@@ -290,29 +411,46 @@ export class PlanetDiveWorld {
         };
         this.onMove = e => {
             if (!this.dragging) return;
-            this.theta -= (e.clientX - this.lastX) * 0.005;
-            this.pitch = Math.max(-0.9, Math.min(0.9, this.pitch + (e.clientY - this.lastY) * 0.003));
+            const dx = e.clientX - this.lastX;
+            const dy = e.clientY - this.lastY;
+            if (this.state === 'surface') {
+                this.camYaw -= dx * 0.005;
+                this.camPitch = Math.max(0.08, Math.min(1.2, this.camPitch - dy * 0.004));
+            } else {
+                this.theta -= dx * 0.005;
+                this.pitch = Math.max(-0.9, Math.min(0.9, this.pitch + dy * 0.003));
+            }
             this.lastX = e.clientX;
             this.lastY = e.clientY;
         };
         this.onWheel = e => {
-            if (this.state !== 'outside') return;
-            this.distance = Math.max(this.config.radius * 1.35,
-                Math.min(this.config.radius * 6, this.distance + e.deltaY * 0.06));
+            if (this.state === 'outside') {
+                this.distance = Math.max(this.config.radius * 1.35,
+                    Math.min(this.config.radius * 6, this.distance + e.deltaY * 0.06));
+            } else if (this.state === 'surface') {
+                this.camDist = Math.max(4, Math.min(14, this.camDist + e.deltaY * 0.01));
+            }
             e.preventDefault();
         };
-        this.onKey = e => {
+        this.onKeyDown = e => {
+            this.keys[e.code] = true;
             if (e.code === 'KeyE' || e.code === 'Enter') {
                 if (this.state === 'outside') this.startDive();
-                else if (this.state === 'inside') this.showNextFact();
+                else if (this.state === 'surface') this.interactNearestBeacon();
             }
-            if (e.code === 'KeyX' && this.state === 'inside') this.startSurface();
+            if (e.code === 'KeyX' && this.state === 'surface') this.startOrbit();
+            if (e.code === 'Space' && this.state === 'surface' && this.jumpOffset <= 0.01) {
+                this.jumpVel = 5.5;
+            }
         };
+        this.onKeyUp = e => { this.keys[e.code] = false; };
+
         canvas.addEventListener('pointerdown', this.onDown);
         window.addEventListener('pointerup', this.onUp);
         window.addEventListener('pointermove', this.onMove);
         canvas.addEventListener('wheel', this.onWheel, { passive: false });
-        window.addEventListener('keydown', this.onKey);
+        window.addEventListener('keydown', this.onKeyDown);
+        window.addEventListener('keyup', this.onKeyUp);
     }
 
     onClick(event) {
@@ -333,13 +471,13 @@ export class PlanetDiveWorld {
         this.transition = 0;
         this.setGlobalNodes(false);
         this.actionButton?.classList.remove('visible');
-        this.setHudText('INICIANDO DESCARGA ATMOSFÉRICA...');
+        this.setHudText('ATERRIZANDO EN LA SUPERFICIE...');
         const N = window.NEXUS;
         N?.audio?.playTone({ frequency: 110, type: 'sine', duration: 0.9, gain: 0.14 });
     }
 
-    startSurface() {
-        if (this.state !== 'inside') return;
+    startOrbit() {
+        if (this.state !== 'surface') return;
         this.closeInfo();
         this.state = 'diving-out';
         this.transition = 0;
@@ -349,6 +487,9 @@ export class PlanetDiveWorld {
         N?.audio?.playTone({ frequency: 330, type: 'sine', duration: 0.5, gain: 0.12 });
     }
 
+    // Alias compatibilidad
+    startSurface() { this.startOrbit(); }
+
     setGlobalNodes(active) {
         const N = window.NEXUS;
         if (N?.portal) N.portal.setActive(active);
@@ -356,25 +497,70 @@ export class PlanetDiveWorld {
         if (N?.interactions?.prompt && !active) N.interactions.prompt.classList.remove('visible');
     }
 
-    swapToInside() {
-        this.outside.visible = false;
-        this.inside.visible = true;
-        this.scene.background = new THREE.Color(this.config.palette.interior || this.config.palette.surface);
-        this.camera.position.set(0, 2, Math.min(this.config.radius * 0.6, 22));
-        this.camera.lookAt(0, 0, 0);
-        this.state = 'inside';
-        this.setHudText(`${this.config.insideText || 'EXPLORA EL INTERIOR'} · [E] LEER DATO · [X] VOLVER`);
-        if (this.infoNodes.length) this.showFact(0);
+    swapToSurface() {
+        this.surfaceGroup.visible = true;
+        this.outside.visible = true; // mantener planeta y estrellas como entorno
+        this.scene.background = new THREE.Color(this.config.palette.background || '#02030a');
+
+        const spawnNormal = this.infoNodes.length
+            ? this.infoNodes[0].position.clone().normalize()
+            : new THREE.Vector3(0, 1, 0);
+        this.placePlayerOnSurface(spawnNormal);
+
+        this.state = 'surface';
+        this.closeInfo();
+        this.setHudText(`${this.config.surfaceText || 'CAMINA POR LA SUPERFICIE'} · <b>WASD</b> caminar · <b>Mouse</b> mirar · <b>E</b> leer dato · <b>X</b> volver`);
+    }
+
+    // Alias compatibilidad
+    swapToInside() { this.swapToSurface(); }
+
+    placePlayerOnSurface(normal) {
+        this.surfaceR = this.config.radius;
+        this.playerPos.copy(normal).multiplyScalar(this.surfaceR);
+        this.jumpVel = 0;
+        this.jumpOffset = 0;
+
+        const up = normal.clone().normalize();
+        let forward = new THREE.Vector3(0, 0, 1).sub(up.clone().multiplyScalar(up.z));
+        if (forward.lengthSq() < 0.001) forward.set(1, 0, 0).sub(up.clone().multiplyScalar(up.x));
+        forward.normalize();
+        const right = new THREE.Vector3().crossVectors(forward, up).normalize();
+        const m = new THREE.Matrix4().makeBasis(right, up, forward.clone().negate());
+        this.playerQuat.setFromRotationMatrix(m);
+        this.player.quaternion.copy(this.playerQuat);
+        this.player.position.copy(this.playerPos.clone().normalize().multiplyScalar(this.surfaceR + 0.05));
+        this.camYaw = 0;
+        this.camPitch = 0.35;
+        this.camDist = Math.max(5, this.config.radius * 0.35);
     }
 
     swapToOutside() {
-        this.inside.visible = false;
+        this.surfaceGroup.visible = false;
         this.outside.visible = true;
         this.scene.background = new THREE.Color(this.config.palette.background || '#02030a');
+        this.distance = Math.max(this.config.radius * 2.8, this.distance);
+        this.camera.up.set(0, 1, 0);
         this.camera.position.set(0, this.config.radius * 0.4, this.distance);
         this.camera.lookAt(0, 0, 0);
         this.state = 'outside';
-        this.setHudText(this.config.outsideText || 'CLIC EN EL PLANETA O [E] PARA SUMERGIRTE');
+        this.setHudText(this.config.outsideText || 'CLIC EN EL PLANETA O [E] PARA ATERRIZAR');
+    }
+
+    interactNearestBeacon() {
+        const near = this.getNearestBeacon(3.5);
+        if (near) this.showFact(near.userData.index);
+    }
+
+    getNearestBeacon(maxDist) {
+        let best = null;
+        let bestDist = maxDist;
+        const p = this.player.position;
+        this.infoNodes.forEach(node => {
+            const d = p.distanceTo(node.position);
+            if (d < bestDist) { bestDist = d; best = node; }
+        });
+        return best;
     }
 
     showNextFact() {
@@ -386,6 +572,7 @@ export class PlanetDiveWorld {
     showFact(index) {
         const node = this.infoNodes[index];
         if (!node) return;
+        this.activeFact = index;
         const fact = node.userData.fact;
         const el = document.getElementById('planet-info-title');
         const body = document.getElementById('planet-info-body');
@@ -417,17 +604,18 @@ export class PlanetDiveWorld {
             const t = Math.min(1, this.transition);
             if (this.fade) this.fade.style.opacity = String(Math.sin(t * Math.PI));
             if (t >= 1) {
-                if (this.state === 'diving-in') this.swapToInside();
+                if (this.state === 'diving-in') this.swapToSurface();
                 else this.swapToOutside();
                 if (this.fade) this.fade.style.opacity = '0';
             }
         }
 
+        if (this.planetMesh) {
+            if (this.state !== 'surface') this.planetMesh.rotation.y += delta * 0.018;
+            this.planetMesh.material.uniforms.uTime.value = elapsed;
+        }
+
         if (this.state === 'outside' || this.state === 'diving-in') {
-            if (this.planetMesh) {
-                this.planetMesh.rotation.y += delta * 0.05;
-                this.planetMesh.material.uniforms.uTime.value = elapsed;
-            }
             this.theta += delta * 0.035;
             this.distance = Math.max(this.config.radius * 1.35,
                 Math.min(this.config.radius * 6, this.distance));
@@ -438,20 +626,112 @@ export class PlanetDiveWorld {
             );
             this.camera.lookAt(0, 0, 0);
             if (this.actionButton) this.actionButton.classList.add('visible');
-        } else if (this.state === 'inside') {
-            if (this.insideParticles) this.insideParticles.rotation.y += delta * 0.06;
-            this.infoNodes.forEach((node, i) => {
-                node.rotation.y += delta * (node.userData.spin || 0.5);
-                node.material.emissiveIntensity = 1.0 + Math.sin(elapsed * 2 + i) * 0.4;
-            });
-            this.inside.children.forEach(child => {
-                if (child.userData.spin) child.rotation.y += child.userData.spin * delta;
-            });
-            this.theta += delta * 0.08;
-            const rr = Math.min(this.config.radius * 0.45, 13);
-            this.camera.position.set(Math.sin(this.theta) * rr, Math.sin(this.theta * 0.6) * 4, Math.cos(this.theta) * rr);
+        } else if (this.state === 'surface') {
+            this.updatePlayer(delta, elapsed);
+            this.updateBeacons(delta, elapsed);
+            this.updateSurfaceCamera();
+        } else if (this.state === 'diving-out') {
+            // mantener cámara suave mirando al planeta durante salida
             this.camera.lookAt(0, 0, 0);
         }
+    }
+
+    updatePlayer(delta) {
+        if (!this.player) return;
+        const up = this.playerPos.clone().normalize();
+
+        // base forward en plano tangente desde orientación actual
+        let forward = new THREE.Vector3(0, 0, -1).applyQuaternion(this.playerQuat);
+        forward.sub(up.clone().multiplyScalar(forward.dot(up)));
+        if (forward.lengthSq() < 0.0001) forward.set(0, 0, 1).sub(up.clone().multiplyScalar(up.z));
+        forward.normalize();
+        let right = new THREE.Vector3().crossVectors(forward, up).normalize();
+        forward = new THREE.Vector3().crossVectors(up, right).normalize();
+
+        // aplicar yaw de cámara al movimiento (en torno al up)
+        const yawQ = new THREE.Quaternion().setFromAxisAngle(up, this.camYaw);
+        forward.applyQuaternion(yawQ);
+        right.applyQuaternion(yawQ);
+
+        const moveZ = (this.keys['KeyW'] || this.keys['ArrowUp'] ? 1 : 0) - (this.keys['KeyS'] || this.keys['ArrowDown'] ? 1 : 0);
+        const moveX = (this.keys['KeyD'] || this.keys['ArrowRight'] ? 1 : 0) - (this.keys['KeyA'] || this.keys['ArrowLeft'] ? 1 : 0);
+        const moving = moveX !== 0 || moveZ !== 0;
+
+        const moveDir = new THREE.Vector3();
+        if (moving) {
+            moveDir.addScaledVector(forward, moveZ).addScaledVector(right, moveX);
+            if (moveDir.lengthSq() > 0) moveDir.normalize();
+            const speed = 4.8 * Math.max(0.7, this.config.radius / 15);
+            this.playerPos.addScaledVector(moveDir, speed * delta);
+            this.playerPos.normalize().multiplyScalar(this.surfaceR);
+        }
+
+        // salto simple en la normal
+        this.jumpVel -= 14 * delta;
+        this.jumpOffset = Math.max(0, this.jumpOffset + this.jumpVel * delta);
+        if (this.jumpOffset === 0) this.jumpVel = 0;
+
+        // orientar personaje
+        const newUp = this.playerPos.clone().normalize();
+        let faceDir = moving ? moveDir.clone() : forward.clone();
+        faceDir.sub(newUp.clone().multiplyScalar(faceDir.dot(newUp)));
+        if (faceDir.lengthSq() < 0.0001) faceDir.set(0, 0, 1).sub(newUp.clone().multiplyScalar(newUp.z));
+        faceDir.normalize();
+        const faceRight = new THREE.Vector3().crossVectors(faceDir, newUp).normalize();
+        const basis = new THREE.Matrix4().makeBasis(faceRight, newUp, faceDir.clone().negate());
+        this.playerQuat.setFromRotationMatrix(basis);
+        this.player.quaternion.copy(this.playerQuat);
+        this.player.position.copy(newUp).multiplyScalar(this.surfaceR + this.jumpOffset + 0.05);
+
+        // animación simple de caminar
+        if (moving) this.walkTime += delta * 8;
+        const swing = moving ? Math.sin(this.walkTime) * 0.55 : 0;
+        if (this.playerParts) {
+            this.playerParts.legL.rotation.x = swing;
+            this.playerParts.legR.rotation.x = -swing;
+            this.playerParts.armL.rotation.x = -swing * 0.8;
+            this.playerParts.armR.rotation.x = swing * 0.8;
+        }
+    }
+
+    updateBeacons(delta, elapsed) {
+        const near = this.getNearestBeacon(3.5);
+        this.infoNodes.forEach((node, i) => {
+            const beacon = node.userData.beacon;
+            const ring = node.userData.ring;
+            beacon.position.y = node.userData.baseY + Math.sin(elapsed * 2.2 + i) * 0.12;
+            beacon.rotation.y += delta * 1.2;
+            ring.rotation.z += delta * 0.8;
+            const isNear = near === node;
+            beacon.material.emissiveIntensity = isNear ? 2.4 : 1.2;
+            ring.material.opacity = isNear ? 1 : 0.55;
+            ring.scale.setScalar(isNear ? 1.25 : 1);
+        });
+
+        if (near) {
+            this.setHudText(`${near.userData.fact.title} · <b>[E]</b> leer dato · <b>WASD</b> caminar · <b>X</b> órbita`);
+        } else {
+            this.setHudText(`${this.config.surfaceText || 'CAMINA POR LA SUPERFICIE'} · <b>WASD</b> caminar · <b>Mouse</b> mirar · <b>E</b> leer dato · <b>X</b> volver`);
+        }
+    }
+
+    updateSurfaceCamera() {
+        const up = this.playerPos.clone().normalize();
+        let forward = new THREE.Vector3(0, 0, -1).applyQuaternion(this.playerQuat);
+        forward.sub(up.clone().multiplyScalar(forward.dot(up)));
+        if (forward.lengthSq() < 0.0001) forward.set(0, 0, 1).sub(up.clone().multiplyScalar(up.z));
+        forward.normalize();
+
+        const yawQ = new THREE.Quaternion().setFromAxisAngle(up, this.camYaw);
+        forward.applyQuaternion(yawQ);
+        const right = new THREE.Vector3().crossVectors(forward, up).normalize();
+        const camForward = forward.clone().multiplyScalar(Math.cos(this.camPitch)).add(up.clone().multiplyScalar(Math.sin(this.camPitch))).normalize();
+
+        const target = this.player.position.clone().add(up.clone().multiplyScalar(1.2));
+        const camPos = target.clone().add(up.clone().multiplyScalar(this.camDist * 0.45)).add(camForward.clone().multiplyScalar(-this.camDist));
+        this.camera.position.lerp(camPos, 0.12);
+        this.camera.up.copy(up);
+        this.camera.lookAt(target);
     }
 
     resize() {}
@@ -462,8 +742,10 @@ export class PlanetDiveWorld {
         window.removeEventListener('pointerup', this.onUp);
         window.removeEventListener('pointermove', this.onMove);
         canvas.removeEventListener('wheel', this.onWheel);
-        window.removeEventListener('keydown', this.onKey);
+        window.removeEventListener('keydown', this.onKeyDown);
+        window.removeEventListener('keyup', this.onKeyUp);
         this.setGlobalNodes(true);
+        this.camera.up.set(0, 1, 0);
         this.hud?.remove();
         this.actionButton?.remove();
         this.fade?.remove();
@@ -474,5 +756,6 @@ export class PlanetDiveWorld {
         this.disposables.forEach(d => { try { d.dispose(); } catch (e) { /* noop */ } });
         this.disposables = [];
         this.infoNodes = [];
+        this.keys = {};
     }
 }

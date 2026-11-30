@@ -3,7 +3,7 @@
   "radius": 27,
   "hasRings": true,
   "source": "NASA Saturn Fact Sheet / Cassini Mission",
-  "outsideText": "SATURNO · el planeta de los anillos. <b>[E]</b> para viajar a través de ellos.",
+  "outsideText": "SATURNO · el planeta de los anillos. <b>[E]</b> para aterrizar en su superficie.",
   "insideText": "DENTRO DE SATURNO · anillos de hielo y un océano bajo la corteza",
   "interiorStyle": "rings",
   "structureCount": 32,
@@ -15,9 +15,30 @@
     "interior": "#3a2c10"
   },
   "facts": [
-    { "title": "ANILLOS DE HIELO", "text": "Sus anillos están formados por miles de millones de fragmentos de hielo y roca.", "detail": "Aunque miden cientos de miles de km de ancho, tienen apenas unos metros de grosor.", "value": "~282.000 km" },
-    { "title": "DENSIDAD MENOR QUE EL AGUA", "text": "Saturno es el único planeta menos denso que el agua.", "detail": "Si existiera una bañera lo suficientemente grande, flotaría.", "value": "0,687 g/cm³" },
-    { "title": "TITÁN", "text": "Su luna más grande tiene una atmósfera densa y lagos de metano líquido.", "detail": "La sonda Huygens aterrizó en Titán en 2005.", "value": "1 luna principal + 145" },
-    { "title": "OCÉANO INTERNO", "text": "Cassini detectó indicios de un océano de agua bajo la corteza helada.", "detail": "La nave se sumergió en el planeta en 2017 en su gran final.", "value": "Cassini Grand Finale" }
-  ]
+    {
+      "title": "ANILLOS DE HIELO",
+      "text": "Sus anillos están formados por miles de millones de fragmentos de hielo y roca.",
+      "detail": "Aunque miden cientos de miles de km de ancho, tienen apenas unos metros de grosor.",
+      "value": "~282.000 km"
+    },
+    {
+      "title": "DENSIDAD MENOR QUE EL AGUA",
+      "text": "Saturno es el único planeta menos denso que el agua.",
+      "detail": "Si existiera una bañera lo suficientemente grande, flotaría.",
+      "value": "0,687 g/cm³"
+    },
+    {
+      "title": "TITÁN",
+      "text": "Su luna más grande tiene una atmósfera densa y lagos de metano líquido.",
+      "detail": "La sonda Huygens aterrizó en Titán en 2005.",
+      "value": "1 luna principal + 145"
+    },
+    {
+      "title": "OCÉANO INTERNO",
+      "text": "Cassini detectó indicios de un océano de agua bajo la corteza helada.",
+      "detail": "La nave se sumergió en el planeta en 2017 en su gran final.",
+      "value": "Cassini Grand Finale"
+    }
+  ],
+  "surfaceText": "SUPERFICIE DE SATURNO · camina bajo los anillos y lee los datos"
 }
