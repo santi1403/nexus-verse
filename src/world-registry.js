@@ -4,7 +4,7 @@
  * en un módulo no tumbe el resto de la aplicación.
  */
 // String de versión: se añade a los imports dinámicos para evitar caché de módulos borrados/actualizados.
-export const NEXUS_VERSION = 'nx-2026-12-01-sound';
+export const NEXUS_VERSION = 'nx-2026-12-02-planets2';
 
 export const WORLDS = [
     {
@@ -260,6 +260,86 @@ export const WORLDS = [
         grade: { tint: '#79dfff', saturation: 1.16, contrast: 1.1 },
         hints: [['ARRASTRAR', 'Orbitar el núcleo'], ['RUEDA', 'Zoom'], ['ENTER', 'Entrar al portal más cercano'], ['F', 'Portal siguiente']],
         load: () => import('../worlds/world-21-nexus-core/nexus-core-world.js?v=' + NEXUS_VERSION).then(m => m.NexusCoreWorld)
+    },
+    {
+        id: 22,
+        folder: 'worlds/world-22-mercury',
+        name: '22. Mercurio // Viaje al núcleo',
+        badge: 'WORLD 22: MERCURY DIVE',
+        accent: '#ff8844',
+        grade: { tint: '#ffc09a', saturation: 1.1, contrast: 1.12 },
+        hints: [['CLICK / E', 'Sumergirse en el planeta'], ['E', 'Leer datos internos'], ['X', 'Volver al espacio']],
+        load: () => import('../worlds/world-22-mercury/mercury-world.js?v=' + NEXUS_VERSION).then(m => m.MercuryWorld)
+    },
+    {
+        id: 23,
+        folder: 'worlds/world-23-venus',
+        name: '23. Venus // Invernadero',
+        badge: 'WORLD 23: VENUS DIVE',
+        accent: '#ffdd66',
+        grade: { tint: '#ffe1a0', saturation: 1.15, contrast: 1.1 },
+        hints: [['CLICK / E', 'Atravesar las nubes'], ['E', 'Leer datos internos'], ['X', 'Volver al espacio']],
+        load: () => import('../worlds/world-23-venus/venus-world.js?v=' + NEXUS_VERSION).then(m => m.VenusWorld)
+    },
+    {
+        id: 24,
+        folder: 'worlds/world-24-earth',
+        name: '24. La Tierra // Biosfera',
+        badge: 'WORLD 24: EARTH DIVE',
+        accent: '#00ffc8',
+        grade: { tint: '#9cf8ff', saturation: 1.18, contrast: 1.08 },
+        hints: [['CLICK / E', 'Sumergirse en el océano'], ['E', 'Leer datos internos'], ['X', 'Volver al espacio']],
+        load: () => import('../worlds/world-24-earth/earth-world.js?v=' + NEXUS_VERSION).then(m => m.EarthWorld)
+    },
+    {
+        id: 25,
+        folder: 'worlds/world-25-mars',
+        name: '25. Marte // Colonia Ares',
+        badge: 'WORLD 25: MARS DIVE',
+        accent: '#ffaa55',
+        grade: { tint: '#ffb27a', saturation: 1.12, contrast: 1.12 },
+        hints: [['CLICK / E', 'Descender al planeta rojo'], ['E', 'Leer datos internos'], ['X', 'Volver al espacio']],
+        load: () => import('../worlds/world-25-mars/mars-world.js?v=' + NEXUS_VERSION).then(m => m.MarsWorld)
+    },
+    {
+        id: 26,
+        folder: 'worlds/world-26-jupiter',
+        name: '26. Júpiter // Gigante Gaseoso',
+        badge: 'WORLD 26: JUPITER DIVE',
+        accent: '#ff8844',
+        grade: { tint: '#ffd6a0', saturation: 1.15, contrast: 1.14 },
+        hints: [['CLICK / E', 'Descender entre las nubes'], ['E', 'Leer datos internos'], ['X', 'Volver al espacio']],
+        load: () => import('../worlds/world-26-jupiter/jupiter-world.js?v=' + NEXUS_VERSION).then(m => m.JupiterWorld)
+    },
+    {
+        id: 27,
+        folder: 'worlds/world-27-saturn',
+        name: '27. Saturno // Anillos de hielo',
+        badge: 'WORLD 27: SATURN DIVE',
+        accent: '#ffeebb',
+        grade: { tint: '#fff0c8', saturation: 1.1, contrast: 1.1 },
+        hints: [['CLICK / E', 'Viajar a través de los anillos'], ['E', 'Leer datos internos'], ['X', 'Volver al espacio']],
+        load: () => import('../worlds/world-27-saturn/saturn-world.js?v=' + NEXUS_VERSION).then(m => m.SaturnWorld)
+    },
+    {
+        id: 28,
+        folder: 'worlds/world-28-uranus',
+        name: '28. Urano // Gigante de hielo',
+        badge: 'WORLD 28: URANUS DIVE',
+        accent: '#88ffff',
+        grade: { tint: '#b8ffff', saturation: 1.16, contrast: 1.1 },
+        hints: [['CLICK / E', 'Entrar en la atmósfera de metano'], ['E', 'Leer datos internos'], ['X', 'Volver al espacio']],
+        load: () => import('../worlds/world-28-uranus/uranus-world.js?v=' + NEXUS_VERSION).then(m => m.UranusWorld)
+    },
+    {
+        id: 29,
+        folder: 'worlds/world-29-neptune',
+        name: '29. Neptuno // Vientos supersónicos',
+        badge: 'WORLD 29: NEPTUNE DIVE',
+        accent: '#66ddff',
+        grade: { tint: '#8fd9ff', saturation: 1.2, contrast: 1.14 },
+        hints: [['CLICK / E', 'Adentrarse en la tormenta'], ['E', 'Leer datos internos'], ['X', 'Volver al espacio']],
+        load: () => import('../worlds/world-29-neptune/neptune-world.js?v=' + NEXUS_VERSION).then(m => m.NeptuneWorld)
     }
 ];
 

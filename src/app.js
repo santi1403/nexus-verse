@@ -547,7 +547,17 @@ class NexusEngine {
             'zerog-hud-overlay',
             'bio-hud-overlay',
             'desert-hud-overlay',
-            'core21-hud-overlay'
+            'core21-hud-overlay',
+            'planet-info-overlay',
+            'planet-dive-fade',
+            'world-22-mercury-hud',
+            'world-23-venus-hud',
+            'world-24-earth-hud',
+            'world-25-mars-hud',
+            'world-26-jupiter-hud',
+            'world-27-saturn-hud',
+            'world-28-uranus-hud',
+            'world-29-neptune-hud'
         ].forEach(id => document.getElementById(id)?.remove());
 
         [
@@ -570,7 +580,15 @@ class NexusEngine {
             'zerog-hud-style',
             'bio-hud-style',
             'desert-hud-style',
-            'core21-hud-style'
+            'core21-hud-style',
+            'world-22-mercury-hud-style',
+            'world-23-venus-hud-style',
+            'world-24-earth-hud-style',
+            'world-25-mars-hud-style',
+            'world-26-jupiter-hud-style',
+            'world-27-saturn-hud-style',
+            'world-28-uranus-hud-style',
+            'world-29-neptune-hud-style'
         ].forEach(id => document.getElementById(id)?.remove());
     }
 

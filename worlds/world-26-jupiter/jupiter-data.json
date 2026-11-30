@@ -1,0 +1,22 @@
+{
+  "name": "26. Júpiter // Gigante Gaseoso",
+  "radius": 30,
+  "source": "NASA Jupiter Fact Sheet / Juno Mission",
+  "outsideText": "JÚPITER · el gigante del sistema solar. <b>[E]</b> para descender entre sus bandas de nubes.",
+  "insideText": "DENTRO DE JÚPITER · hidrógeno metálico y una tormenta de 400 años",
+  "interiorStyle": "bands",
+  "structureCount": 30,
+  "particles": 3000,
+  "palette": {
+    "background": "#08050a",
+    "surface": "#d8ca9d",
+    "secondary": "#ff8844",
+    "interior": "#3b1c0c"
+  },
+  "facts": [
+    { "title": "GRAN MANCHA ROJA", "text": "Una tormenta anticiclónica más grande que la Tierra lleva activa al menos 350 años.", "detail": "Los vientos en su interior alcanzan los 400 km/h.", "value": "~16.000 km" },
+    { "title": "HIDRÓGENO METÁLICO", "text": "Bajo las nubes, la presión convierte el hidrógeno en un líquido metálico conductor.", "detail": "Esta capa genera el campo magnético más potente de los planetas.", "value": "> 4 Mbar" },
+    { "title": "MASA GIGANTE", "text": "Júpiter tiene más masa que todos los demás planetas juntos.", "detail": "Su masa equivale a 318 Tierras, aunque su densidad es baja.", "value": "318 M⊕" },
+    { "title": "95 LUNAS CONOCIDAS", "text": "Destacan Ío, Europa, Ganímedes y Calisto, descubiertas por Galileo.", "detail": "Europa y Encélado (de Saturno) tienen océanos bajo el hielo.", "value": "95 satélites" }
+  ]
+}

@@ -1,0 +1,22 @@
+{
+  "name": "24. La Tierra // Sector Azul",
+  "radius": 15,
+  "source": "NASA Earth Observatory / USGS",
+  "outsideText": "LA TIERRA · el único mundo conocido con vida. <b>[E]</b> para sumergirte en la biosfera.",
+  "insideText": "DENTRO DE LA TIERRA · océanos, corteza, manto y un núcleo magnético",
+  "interiorStyle": "waves",
+  "structureCount": 28,
+  "particles": 2600,
+  "palette": {
+    "background": "#02040d",
+    "surface": "#2266ff",
+    "secondary": "#00ffc8",
+    "interior": "#062244"
+  },
+  "facts": [
+    { "title": "AGUA LÍQUIDA", "text": "La Tierra es el único planeta conocido con océanos de agua líquida en superficie.", "detail": "El agua cubre aproximadamente el 71 % de la superficie y regula el clima global.", "value": "71 % de la superficie" },
+    { "title": "ATMÓSFERA RESPIRABLE", "text": "Su atmósfera está compuesta principalmente por nitrógeno y oxígeno.", "detail": "La capa de ozono filtra la radiación ultravioleta dañina.", "value": "78 % N₂ · 21 % O₂" },
+    { "title": "CAMPO MAGNÉTICO", "text": "El núcleo de hierro líquido genera un campo magnético que nos protege del viento solar.", "detail": "Este campo desvía partículas cargadas y ayuda a Retener la atmósfera.", "value": "~25–65 μT" },
+    { "title": "ÚNICA LUNA GRANDE", "text": "La Luna estabiliza la inclinación axial de la Tierra y genera las mareas.", "detail": "Se formó probablemente por el impacto de un cuerpo del tamaño de Marte.", "value": "1 luna" }
+  ]
+}

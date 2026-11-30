@@ -1,0 +1,22 @@
+{
+  "name": "25. Marte // Colonia Ares",
+  "radius": 13,
+  "source": "NASA Mars Exploration / Mars Fact Sheet",
+  "outsideText": "MARTE · el planeta rojo. <b>[E]</b> para descender a sus cuevas y volcanes.",
+  "insideText": "DENTRO DE MARTE · tubos de lava, hielo y posibles colonias humanas",
+  "interiorStyle": "caves",
+  "structureCount": 24,
+  "particles": 2000,
+  "palette": {
+    "background": "#0a0403",
+    "surface": "#dd4422",
+    "secondary": "#ffaa55",
+    "interior": "#3a1208"
+  },
+  "facts": [
+    { "title": "OLYMPUS MONS", "text": "Alberga el volcán más grande del sistema solar, con 22 km de altura.", "detail": "Su tamaño se debe a la baja gravedad marteana y a una corteza poco móvil.", "value": "22 km" },
+    { "title": "AGUA EN EL SUELO", "text": "Existen grandes cantidades de hielo en los polos y bajo la superficie.", "detail": "Los rovers han encontrado minerales que se formaron en presencia de agua líquida.", "value": "Hielo + hidratos" },
+    { "title": "DOS LUNAS", "text": "Marte tiene dos pequeñas lunas: Fobos y Deimos.", "detail": "Fobos se acerca lentamente al planeta y podría desintegrarse en unos 50 millones de años.", "value": "Fobos · Deimos" },
+    { "title": "DÍA TERRESTRE", "text": "Un día marteano (sol) dura casi lo mismo que un día terrestre.", "detail": "24 h 37 min; el año dura 687 días terrestres.", "value": "24 h 37 min" }
+  ]
+}

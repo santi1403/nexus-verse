@@ -30,7 +30,16 @@ const ACHIEVEMENTS = [
     { id: 'biologist', name: 'BIOLOGO', description: 'Explorar el Laboratorio Biológico', icon: '🧬' },
     { id: 'nomad', name: 'NÓMADA', description: 'Explorar el Eco del Desierto', icon: '🏜️' },
     { id: 'nexus-core', name: 'NÚCLEO MAESTRO', description: 'Llegar al Núcleo NEXUS', icon: '🌟' },
-    { id: 'all-21', name: 'NEXUS ABSOLUTO', description: 'Visitar los 21 universos', icon: '👑' }
+    { id: 'all-21', name: 'NEXUS ABSOLUTO', description: 'Visitar los 21 universos', icon: '👑' },
+    { id: 'mercury-core', name: 'NÚCLEO DE MERCURIO', description: 'Descender al núcleo de Mercurio', icon: '☿' },
+    { id: 'venus-clouds', name: 'ENTRE NUBES DE VENUS', description: 'Descender en Venus', icon: '♀' },
+    { id: 'earth-biosphere', name: 'GUARDIÁN DE LA TIERRA', description: 'Descender en la Tierra', icon: '🌍' },
+    { id: 'mars-colony', name: 'COLONO DE MARTE', description: 'Descender en Marte', icon: '♂' },
+    { id: 'jupiter-storm', name: 'TORMENTA DE JÚPITER', description: 'Descender en Júpiter', icon: '♃' },
+    { id: 'saturn-rings', name: 'VIAJERO DE ANILLOS', description: 'Descender en Saturno', icon: '♄' },
+    { id: 'uranus-ice', name: 'GIGANTE INCLINADO', description: 'Descender en Urano', icon: '♅' },
+    { id: 'neptune-winds', name: 'ULTIMA FRONTERA', description: 'Descender en Neptuno', icon: '♆' },
+    { id: 'all-29', name: 'SISTEMA SOLAR COMPLETO', description: 'Visitar los 29 universos', icon: '🏅' }
 ];
 
 const WORLD_ACHIEVEMENTS = {
@@ -38,7 +47,9 @@ const WORLD_ACHIEVEMENTS = {
     6: 'fluid-physicist', 7: 'racer', 8: 'fractal-hunter', 9: 'satellite-watcher', 10: 'hacker',
     11: 'void-explorer', 12: 'forge-master', 13: 'abyss-diver', 14: 'crystal-carver',
     15: 'storm-chaser', 16: 'toybox', 17: 'chrononaut', 18: 'zero-g',
-    19: 'biologist', 20: 'nomad', 21: 'nexus-core'
+    19: 'biologist', 20: 'nomad', 21: 'nexus-core',
+    22: 'mercury-core', 23: 'venus-clouds', 24: 'earth-biosphere', 25: 'mars-colony',
+    26: 'jupiter-storm', 27: 'saturn-rings', 28: 'uranus-ice', 29: 'neptune-winds'
 };
 
 export class NEXUSProfile {
@@ -121,6 +132,7 @@ export class NEXUSProfile {
         if (this.state.visited.length >= 5) this.unlock('half-way');
         if (this.state.visited.length >= 10) this.unlock('all-worlds');
         if (this.state.visited.length >= 21) this.unlock('all-21');
+        if (this.state.visited.length >= 29) this.unlock('all-29');
         this.save();
     }
 

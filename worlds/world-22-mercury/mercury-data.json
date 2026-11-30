@@ -1,0 +1,22 @@
+{
+  "name": "22. Mercurio // Mundo de Hierro",
+  "radius": 12,
+  "source": "NASA Solar System Exploration / NSSDC Planetary Fact Sheet",
+  "outsideText": "MERCURIO · planeta más cercano al Sol. <b>[E]</b> para descender a su núcleo.",
+  "insideText": "DENTRO DE MERCURIO · un núcleo metálico que ocupa el 85% del radio",
+  "interiorStyle": "core",
+  "structureCount": 22,
+  "particles": 1800,
+  "palette": {
+    "background": "#050407",
+    "surface": "#9a8f88",
+    "secondary": "#ff8844",
+    "interior": "#2a1108"
+  },
+  "facts": [
+    { "title": "NÚCLEO DE HIERRO", "text": "Mercurio tiene un núcleo metálico extraordinariamente grande: ocupa aproximadamente el 85 % del radio del planeta.", "detail": "Se cree que una colisión primitiva arrancó gran parte de su corteza y manto, dejando el núcleo expuesto.", "value": "~2.020 km de radio" },
+    { "title": "TEMPERATURA EXTREMA", "text": "Es el planeta con mayor oscilación térmica del sistema solar: abrasador de día y helado de noche.", "detail": "Sin una atmósfera que retenga el calor, la superficie pasa de 430 °C a −180 °C entre el día y la noche.", "value": "430 °C / −180 °C" },
+    { "title": "ATMÓSFERA TENUE", "text": "Su atmósfera es apenas una exosfera de átomos arrancados por el viento solar.", "detail": "Contiene oxígeno, sodio, hidrógeno, helio y potasio en cantidades mínimas.", "value": "< 10⁻¹² bares" },
+    { "title": "ÓRBITA RÁPIDA", "text": "Un año mercuriano dura solo 88 días terrestres, pero un día solar dura 176 días.", "detail": "Gira tres veces por cada dos órbitas alrededor del Sol (resonancia 3:2).", "value": "88 días" }
+  ]
+}

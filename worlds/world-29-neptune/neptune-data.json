@@ -1,0 +1,22 @@
+{
+  "name": "29. Neptuno // Frontera Supersónica",
+  "radius": 20,
+  "source": "NASA Neptune Fact Sheet / Voyager 2",
+  "outsideText": "NEPTUNO · el planeta más lejano. <b>[E]</b> para adentrarte en sus vientos supersónicos.",
+  "insideText": "DENTRO DE NEPTUNO · vientos de 2.100 km/h y un núcleo de hielo",
+  "interiorStyle": "storm",
+  "structureCount": 30,
+  "particles": 2600,
+  "palette": {
+    "background": "#02030f",
+    "surface": "#2b55ff",
+    "secondary": "#66ddff",
+    "interior": "#081452"
+  },
+  "facts": [
+    { "title": "VIENTOS SUPERSÓNICOS", "text": "Alberga los vientos más rápidos del sistema solar.", "detail": "Superan los 2.100 km/h, más rápido que el sonido en la Tierra.", "value": "2.100 km/h" },
+    { "title": "DESCUBIERTO POR CÁLCULO", "text": "Fue el primer planeta predicho matemáticamente antes de ser observado.", "detail": "Le Verrier y Adams calcularon su posición a partir de perturbaciones de Urano.", "value": "1846" },
+    { "title": "TRITÓN", "text": "Su luna más grande orbita en dirección retrógrada y tiene geyser de nitrógeno.", "detail": "Probablemente fue capturada del cinturón de Kuiper.", "value": "−235 °C" },
+    { "title": "UN AÑO DE 165 TIERRAS", "text": "Tarda 164,8 años terrestres en dar una vuelta al Sol.", "detail": "Desde su descubrimiento en 1846 solo ha completado una órbita, en 2011.", "value": "164,8 años" }
+  ]
+}

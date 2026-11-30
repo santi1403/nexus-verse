@@ -1,7 +1,7 @@
 {
   "system": "NEXUS-VERSE ENGINE",
-  "version": "21.0.0-NEXUS-RELEASE",
-  "targetFiles": 220,
+  "version": "29.0.0-PLANETARY-RELEASE",
+  "targetFiles": 280,
   "worlds": [
     { "id": 1, "name": "01. Mundo Abierto Cyberpunk 3D", "folder": "worlds/world-01-cyberpunk", "active": true },
     { "id": 2, "name": "02. Sistema Solar Gravitacional", "folder": "worlds/world-02-solar", "active": true },
@@ -23,6 +23,14 @@
     { "id": 18, "name": "18. Carrera Gravedad Cero", "folder": "worlds/world-18-zero-g", "active": true },
     { "id": 19, "name": "19. Laboratorio Biológico", "folder": "worlds/world-19-bio-lab", "active": true },
     { "id": 20, "name": "20. Eco del Desierto", "folder": "worlds/world-20-desert", "active": true },
-    { "id": 21, "name": "21. Núcleo NEXUS", "folder": "worlds/world-21-nexus-core", "active": true }
+    { "id": 21, "name": "21. Núcleo NEXUS", "folder": "worlds/world-21-nexus-core", "active": true },
+    { "id": 22, "name": "22. Mercurio // Viaje al núcleo", "folder": "worlds/world-22-mercury", "active": true },
+    { "id": 23, "name": "23. Venus // Invernadero", "folder": "worlds/world-23-venus", "active": true },
+    { "id": 24, "name": "24. La Tierra // Biosfera", "folder": "worlds/world-24-earth", "active": true },
+    { "id": 25, "name": "25. Marte // Colonia Ares", "folder": "worlds/world-25-mars", "active": true },
+    { "id": 26, "name": "26. Júpiter // Gigante Gaseoso", "folder": "worlds/world-26-jupiter", "active": true },
+    { "id": 27, "name": "27. Saturno // Anillos de hielo", "folder": "worlds/world-27-saturn", "active": true },
+    { "id": 28, "name": "28. Urano // Gigante de hielo", "folder": "worlds/world-28-uranus", "active": true },
+    { "id": 29, "name": "29. Neptuno // Vientos supersónicos", "folder": "worlds/world-29-neptune", "active": true }
   ]
 }

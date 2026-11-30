@@ -1,5 +1,13 @@
 # Changelog — NEXUS-VERSE
 
+## 1.5.0 (2026-12-02)
+
+### Añadido
+- Ocho universos de **viaje planetario** (22–29): Mercurio, Venus, Tierra, Marte, Júpiter, Saturno, Urano y Neptuno.
+- Cada mundo muestra el planeta desde el espacio; clic o `E` inicia una inmersión con transición y revela el interior procedural del planeta.
+- Nodos de información con datos reales de NASA dentro de cada planeta; `E` lee el dato y `X` vuelve a órbita.
+- Misiones, logros, banda sonora y portales extendidos a los 29 universos.
+
 ## 1.4.0 (2026-12-01)
 
 ### Añadido

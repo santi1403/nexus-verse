@@ -1,0 +1,22 @@
+{
+  "name": "23. Venus // Invernadero Runaway",
+  "radius": 14,
+  "source": "NASA Venus Fact Sheet / NSSDC",
+  "outsideText": "VENUS · el planeta más caliente. <b>[E]</b> para atravesar sus nubes de ácido sulfúrico.",
+  "insideText": "DENTRO DE VENUS · atmósfera de CO₂ a 92 veces la presión terrestre",
+  "interiorStyle": "clouds",
+  "structureCount": 26,
+  "particles": 2400,
+  "palette": {
+    "background": "#0d0803",
+    "surface": "#e3bb76",
+    "secondary": "#ffdd66",
+    "interior": "#5a3410"
+  },
+  "facts": [
+    { "title": "EFECTO INVERNADERO", "text": "Venus es el planeta más caliente del sistema solar, incluso más que Mercurio.", "detail": "Su atmósfera de dióxido de carbono atrapa el calor de forma extrema.", "value": "464 °C" },
+    { "title": "PRESIÓN APLASTANTE", "text": "La presión en la superficie equivale a estar 900 metros bajo el mar en la Tierra.", "detail": "Las naves soviéticas Venera solo sobrevivieron unas horas en la superficie.", "value": "92 atm" },
+    { "title": "NUBES DE ÁCIDO", "text": "Su cubierta está formada por nubes de ácido sulfúrico que reflejan el 75 % de la luz solar.", "detail": "Aunque es más brillante que la Tierra, es el segundo planeta más caliente por su atmósfera.", "value": "H₂SO₄" },
+    { "title": "ROTACIÓN INVERSA", "text": "Venus gira al revés y muy lentamente: un día dura más que un año.", "detail": "Su rotación retrógrada tarda 243 días terrestres, mientras que el año dura 225 días.", "value": "243 días" }
+  ]
+}
