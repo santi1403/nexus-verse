@@ -9,7 +9,7 @@ export class PostProcessing {
         this.scene = scene;
         this.camera = camera;
         this.enabled = false;
-        this.bloomStrength = 0.65;
+        this.bloomStrength = 0.82;
         this.width = 1;
         this.height = 1;
         this.depth = false;
@@ -64,7 +64,8 @@ export class PostProcessing {
                 }
             `,
             depthTest: false,
-            depthWrite: false
+            depthWrite: false,
+            toneMapped: false
         });
 
         this.blurMaterial = new THREE.ShaderMaterial({
@@ -90,7 +91,8 @@ export class PostProcessing {
                 }
             `,
             depthTest: false,
-            depthWrite: false
+            depthWrite: false,
+            toneMapped: false
         });
 
         this.compositeMaterial = new THREE.ShaderMaterial({
@@ -121,10 +123,16 @@ export class PostProcessing {
                 uniform float uGrain;
                 uniform float uVignette;
                 varying vec2 vUv;
+
+                vec3 aces(vec3 x) {
+                    float a=2.51; float b=0.03; float c=2.43; float d=0.59; float e=0.14;
+                    return clamp((x*(a*x+b))/(x*(c*x+d)+e), 0.0, 1.0);
+                }
+
                 void main() {
-                    // Aberración cromática sutil hacia los bordes
                     vec2 fromCenter = vUv - 0.5;
-                    vec2 offset = fromCenter * 0.0016 * uChromatic;
+                    float dist = length(fromCenter);
+                    vec2 offset = fromCenter * (0.0012 + dist * 0.0018) * uChromatic;
                     vec3 base;
                     base.r = texture2D(tScene, vUv + offset).r;
                     base.g = texture2D(tScene, vUv).g;
@@ -132,31 +140,30 @@ export class PostProcessing {
                     vec3 bloom = texture2D(tBloom, vUv).rgb;
                     vec3 color = base + bloom * uBloom;
 
-                    // Color grading: tinta, saturación y contraste por universo
                     color *= uTint;
                     float lum = dot(color, vec3(0.2126, 0.7152, 0.0722));
                     color = mix(vec3(lum), color, uSaturation);
                     color = (color - 0.5) * uContrast + 0.5;
+                    color = mix(color, aces(color * 1.04), 0.35);
 
-                    // FXAA-like: suaviza diferencias de luminancia con los vecinos
                     vec2 px = 1.0 / uResolution;
                     vec3 n = texture2D(tScene, vUv + vec2(0.0, px.y)).rgb;
                     vec3 s = texture2D(tScene, vUv - vec2(0.0, px.y)).rgb;
                     vec3 e = texture2D(tScene, vUv + vec2(px.x, 0.0)).rgb;
                     vec3 w = texture2D(tScene, vUv - vec2(px.x, 0.0)).rgb;
                     vec3 avg = (n + s + e + w) * 0.25;
-                    color = mix(color, avg, 0.12);
+                    float edge = clamp(length(base - avg) * 2.2, 0.0, 1.0);
+                    color = mix(color, avg, 0.08 + edge * 0.08);
 
-                    // Vignette cinematográfico
-                    vec2 uv = vUv - 0.5;
-                    float vig = 1.0 - smoothstep(0.25, 0.95, length(uv));
+                    float vig = 1.0 - smoothstep(0.18, 0.98, dist);
                     color *= mix(uVignette, 1.0, vig);
 
-                    // Grano de película animado + dither anti-banding
                     float d = fract(sin(dot(vUv * uResolution + uTime, vec2(12.9898, 78.233))) * 43758.5453);
-                    color += (d - 0.5) * uGrain;
+                    float d2 = fract(sin(dot(vUv.yx * uResolution - uTime * 0.7, vec2(41.13, 289.97))) * 93758.5453);
+                    color += ((d + d2) * 0.5 - 0.5) * uGrain;
+                    color = pow(max(color, 0.0), vec3(0.985));
 
-                    gl_FragColor = vec4(color, 1.0);
+                    gl_FragColor = vec4(clamp(color, 0.0, 1.0), 1.0);
                 }
             `,
             depthTest: false,

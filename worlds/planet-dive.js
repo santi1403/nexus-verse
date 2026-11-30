@@ -46,6 +46,7 @@ export class PlanetDiveWorld {
         this.jumpVel = 0;
         this.jumpOffset = 0;
         this.surfaceR = 12;
+        this.playerShadow = null;
     }
 
     async init() {
@@ -95,12 +96,28 @@ export class PlanetDiveWorld {
                 uColorB: { value: new THREE.Color(palette.secondary) }
             },
             vertexShader: vert,
-            fragmentShader: frag
+            fragmentShader: frag,
+            toneMapped: false
         });
         this.planetMesh = new THREE.Mesh(geo, mat);
         this.planetMesh.name = 'planet-surface';
         this.outside.add(this.planetMesh);
         this.disposables.push(geo, mat);
+
+        const atmoGeo = new THREE.SphereGeometry(this.config.radius * 1.03, 64, 64);
+        const atmoMat = new THREE.ShaderMaterial({
+            side: THREE.BackSide,
+            transparent: true,
+            blending: THREE.AdditiveBlending,
+            depthWrite: false,
+            toneMapped: false,
+            uniforms: { uColor: { value: new THREE.Color(palette.secondary) } },
+            vertexShader: 'varying vec3 vN; varying vec3 vW; void main(){ vN=normalize(normalMatrix*normal); vec4 wp=modelMatrix*vec4(position,1.0); vW=wp.xyz; gl_Position=projectionMatrix*viewMatrix*wp; }',
+            fragmentShader: 'uniform vec3 uColor; varying vec3 vN; varying vec3 vW; void main(){ vec3 V=normalize(cameraPosition-vW); float f=pow(1.0-abs(dot(normalize(vN),V)),4.0); gl_FragColor=vec4(uColor, f*0.55); }'
+        });
+        const atmosphere = new THREE.Mesh(atmoGeo, atmoMat);
+        this.outside.add(atmosphere);
+        this.disposables.push(atmoGeo, atmoMat);
 
         if (this.config.hasRings) {
             const ringGeo = new THREE.RingGeometry(this.config.radius * 1.4, this.config.radius * 2.3, 128);
@@ -114,22 +131,25 @@ export class PlanetDiveWorld {
             this.disposables.push(ringGeo, ringMat);
         }
 
-        const starGeo = new THREE.BufferGeometry();
-        const count = 2600;
-        const positions = new Float32Array(count * 3);
-        for (let i = 0; i < count; i++) {
-            const r = 600 + Math.random() * 900;
-            const t = Math.random() * Math.PI * 2;
-            const ph = Math.acos(Math.random() * 2 - 1);
-            positions[i * 3] = r * Math.sin(ph) * Math.cos(t);
-            positions[i * 3 + 1] = r * Math.cos(ph);
-            positions[i * 3 + 2] = r * Math.sin(ph) * Math.sin(t);
-        }
-        starGeo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
-        const starMat = new THREE.PointsMaterial({ color: 0xffffff, size: 1.5, transparent: true, opacity: 0.85 });
-        const stars = new THREE.Points(starGeo, starMat);
-        this.outside.add(stars);
-        this.disposables.push(starGeo, starMat);
+        const makeStars = (count, size, opacity, color) => {
+            const g = new THREE.BufferGeometry();
+            const pos = new Float32Array(count * 3);
+            for (let i = 0; i < count; i++) {
+                const r = 700 + Math.random() * 1400;
+                const t = Math.random() * Math.PI * 2;
+                const ph = Math.acos(Math.random() * 2 - 1);
+                pos[i * 3] = r * Math.sin(ph) * Math.cos(t);
+                pos[i * 3 + 1] = r * Math.cos(ph);
+                pos[i * 3 + 2] = r * Math.sin(ph) * Math.sin(t);
+            }
+            g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+            const m = new THREE.PointsMaterial({ color, size, transparent: true, opacity, sizeAttenuation: true });
+            const pts = new THREE.Points(g, m);
+            this.outside.add(pts);
+            this.disposables.push(g, m);
+        };
+        makeStars(3200, 1.4, 0.85, 0xffffff);
+        makeStars(900, 2.2, 0.95, new THREE.Color(palette.secondary).lerp(new THREE.Color(0xffffff), 0.5));
 
         this.outside.add(new THREE.AmbientLight(0x445577, 0.95));
         const sun = new THREE.DirectionalLight(0xfff0d0, 2.4);
@@ -214,10 +234,16 @@ export class PlanetDiveWorld {
         this.player.scale.setScalar(Math.max(0.7, this.config.radius * 0.055));
         this.surfaceGroup.add(this.player);
 
+        const shadowGeo = new THREE.CircleGeometry(0.7, 24);
+        const shadowMat = new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.28, depthWrite: false });
+        this.playerShadow = new THREE.Mesh(shadowGeo, shadowMat);
+        this.playerShadow.visible = false;
+        this.surfaceGroup.add(this.playerShadow);
+
         this.disposables.push(
             body.geometry, head.geometry, visor.geometry, backpack.geometry, chest.geometry,
-            limbGeo, legGeo, bootGeo,
-            suit, dark, accent, visorMat
+            limbGeo, legGeo, bootGeo, shadowGeo,
+            suit, dark, accent, visorMat, shadowMat
         );
     }
 
@@ -506,6 +532,7 @@ export class PlanetDiveWorld {
             ? this.infoNodes[0].position.clone().normalize()
             : new THREE.Vector3(0, 1, 0);
         this.placePlayerOnSurface(spawnNormal);
+        if (this.playerShadow) this.playerShadow.visible = true;
 
         this.state = 'surface';
         this.closeInfo();
@@ -538,6 +565,7 @@ export class PlanetDiveWorld {
     swapToOutside() {
         this.surfaceGroup.visible = false;
         this.outside.visible = true;
+        if (this.playerShadow) this.playerShadow.visible = false;
         this.scene.background = new THREE.Color(this.config.palette.background || '#02030a');
         this.distance = Math.max(this.config.radius * 2.8, this.distance);
         this.camera.up.set(0, 1, 0);
@@ -682,6 +710,15 @@ export class PlanetDiveWorld {
         this.playerQuat.setFromRotationMatrix(basis);
         this.player.quaternion.copy(this.playerQuat);
         this.player.position.copy(newUp).multiplyScalar(this.surfaceR + this.jumpOffset + 0.05);
+
+        if (this.playerShadow) {
+            this.playerShadow.visible = this.state === 'surface';
+            this.playerShadow.position.copy(newUp).multiplyScalar(this.surfaceR + 0.06);
+            this.playerShadow.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), newUp);
+            const s = 0.8 + Math.max(0, 0.25 - this.jumpOffset * 0.08);
+            this.playerShadow.scale.setScalar(s);
+            this.playerShadow.material.opacity = 0.22 + Math.max(0, 0.12 - this.jumpOffset * 0.04);
+        }
 
         // animación simple de caminar
         if (moving) this.walkTime += delta * 8;
