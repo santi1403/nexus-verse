@@ -497,11 +497,14 @@ export class PlanetDiveWorld {
             if (wasDragging && Math.hypot(e.clientX - this.downX, e.clientY - this.downY) < 6) this.onClick(e);
         };
         this.onMove = e => {
-            if (this.locked && this.state === 'surface') {
+            if (this.state === 'surface') {
+                if (this.infoPanel?.classList.contains('visible')) return;
                 const dx = Math.max(-40, Math.min(40, e.movementX || 0));
                 const dy = Math.max(-40, Math.min(40, e.movementY || 0));
-                this.camYaw -= dx * 0.0022;
-                this.camPitch = Math.max(0.08, Math.min(1.2, this.camPitch - dy * 0.0020));
+                if (dx || dy) {
+                    this.camYaw -= dx * 0.0022;
+                    this.camPitch = Math.max(0.08, Math.min(1.2, this.camPitch - dy * 0.0020));
+                }
                 return;
             }
             if (!this.dragging) return;
@@ -510,13 +513,8 @@ export class PlanetDiveWorld {
             const rawDy = e.clientY - this.lastY;
             const dx = Math.max(-35, Math.min(35, rawDx));
             const dy = Math.max(-35, Math.min(35, rawDy));
-            if (this.state === 'surface') {
-                this.camYaw -= dx * 0.0024;
-                this.camPitch = Math.max(0.08, Math.min(1.2, this.camPitch - dy * 0.0022));
-            } else {
-                this.theta -= dx * 0.0024;
-                this.pitch = Math.max(-0.9, Math.min(0.9, this.pitch + dy * 0.0022));
-            }
+            this.theta -= dx * 0.0024;
+            this.pitch = Math.max(-0.9, Math.min(0.9, this.pitch + dy * 0.0022));
             this.lastX = e.clientX;
             this.lastY = e.clientY;
         };
@@ -743,72 +741,104 @@ export class PlanetDiveWorld {
         };
 
         const type = cfg.creature;
+        const matDark = new THREE.MeshStandardMaterial({ color: dark.clone().multiplyScalar(0.9), emissive: accent, emissiveIntensity: 0.18, metalness: 0.7, roughness: 0.28 });
+        const matEye = new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: accent, emissiveIntensity: 2.8, metalness: 0.1, roughness: 0.1 });
+        const matTooth = new THREE.MeshStandardMaterial({ color: 0xf2efe8, emissive: accent, emissiveIntensity: 0.08, metalness: 0.1, roughness: 0.4 });
+        const addEye = (x,y,z,s=0.28) => { add(new THREE.SphereGeometry(s,12,12), matEye, x,y,z); add(new THREE.SphereGeometry(s*0.45,10,10), new THREE.MeshBasicMaterial({color:0x111111}), x,y,z+s*0.7); };
+        const addSpikes = (count, radius, y, len=1.2, tilt=0.4) => { for(let i=0;i<count;i++){ const a=(i/count)*Math.PI*2; add(new THREE.ConeGeometry(0.22,len,6), matGlow, Math.cos(a)*radius,y,Math.sin(a)*radius,1,1,1,tilt,0,a); } };
+
         if (type === 'talos') {
-            add(new THREE.CylinderGeometry(2.2,2.8,7,8), matBody, 0,5.5,0);
-            add(new THREE.SphereGeometry(1.8,16,16), matBody, 0,10.5,0);
-            add(new THREE.BoxGeometry(1.4,4.5,1.4), matBody, -3.2,6.5,0,1,1,1,0,0,0.2);
-            add(new THREE.BoxGeometry(1.4,4.5,1.4), matBody, 3.2,6.5,0,1,1,1,0,0,-0.2);
-            add(new THREE.CylinderGeometry(1.1,1.3,4.5,8), matBody, -1.2,1.8,0);
-            add(new THREE.CylinderGeometry(1.1,1.3,4.5,8), matBody, 1.2,1.8,0);
-            add(new THREE.BoxGeometry(2.2,0.8,1.6), matGlow, 0,10.8,1.5);
+            add(new THREE.CylinderGeometry(2.6,3.2,7.5,14), matBody, 0,5.8,0);
+            add(new THREE.SphereGeometry(2.0,20,20), matDark, 0,10.8,0);
+            add(new THREE.BoxGeometry(4.8,1.6,3.2), matDark, 0,8.8,0);
+            add(new THREE.CylinderGeometry(0.9,1.2,5.2,12), matBody, -3.5,6.8,0,1,1,1,0,0,0.25);
+            add(new THREE.CylinderGeometry(0.9,1.2,5.2,12), matBody, 3.5,6.8,0,1,1,1,0,0,-0.25);
+            add(new THREE.SphereGeometry(1.1,14,14), matDark, -3.8,3.8,0.5); add(new THREE.SphereGeometry(1.1,14,14), matDark, 3.8,3.8,0.5);
+            add(new THREE.CylinderGeometry(1.2,1.5,5.2,12), matBody, -1.3,2.1,0); add(new THREE.CylinderGeometry(1.2,1.5,5.2,12), matBody, 1.3,2.1,0);
+            add(new THREE.BoxGeometry(2.4,0.5,2.4), matDark, -1.3,-0.4,0.4); add(new THREE.BoxGeometry(2.4,0.5,2.4), matDark, 1.3,-0.4,0.4);
+            add(new THREE.BoxGeometry(2.6,0.5,1.2), matGlow, 0,10.9,1.7);
+            addEye(-0.7,11.2,1.8,0.22); addEye(0.7,11.2,1.8,0.22);
+            addSpikes(10,2.8,8.8,1.0,0.2);
         } else if (type === 'kraken') {
-            add(new THREE.SphereGeometry(3.2,20,16), matBody, 0,7,0,1,0.8,1);
+            add(new THREE.SphereGeometry(3.6,24,20), matBody, 0,7.2,0,1,0.85,1);
+            add(new THREE.SphereGeometry(2.8,20,16), matDark, 0,7.8,0.4,1,0.7,1);
             for (let i=0;i<8;i++){
-                const a=(i/8)*Math.PI*2;
-                const t = add(new THREE.CylinderGeometry(0.45,0.15,8,8), matBody, Math.cos(a)*2.2,3.5,Math.sin(a)*2.2);
-                t.rotation.z = Math.cos(a)*0.7; t.rotation.x = Math.sin(a)*0.7;
+                const a=(i/8)*Math.PI*2; const r=2.4;
+                for(let s=0;s<4;s++){ const seg=add(new THREE.SphereGeometry(0.55-s*0.08,10,10), matBody, Math.cos(a)*(r+s*0.7), 5.2-s*1.5, Math.sin(a)*(r+s*0.7)); seg.scale.y=1.4; }
+                const tip=add(new THREE.ConeGeometry(0.28,1.6,8), matGlow, Math.cos(a)*(r+3.2), -1.2, Math.sin(a)*(r+3.2),1,1,1,Math.PI,0,0);
             }
-            add(new THREE.SphereGeometry(0.9,12,12), matGlow, -1.2,8.2,2.2);
-            add(new THREE.SphereGeometry(0.9,12,12), matGlow, 1.2,8.2,2.2);
+            addEye(-1.2,8.6,2.6,0.45); addEye(1.2,8.6,2.6,0.45);
+            for(let i=0;i<6;i++) add(new THREE.ConeGeometry(0.12,0.8,5), matTooth, -0.8+i*0.32,6.2,3.1,1,1,1,Math.PI,0,0);
         } else if (type === 'megalodon') {
-            add(new THREE.SphereGeometry(2.6,20,16), matBody, 0,6,0,1.8,0.9,1);
-            add(new THREE.ConeGeometry(2.2,5,8), matBody, 0,6,5.5,1,1,1,Math.PI/2,0,0);
-            add(new THREE.ConeGeometry(1.8,4,8), matBody, 0,6,-5.2,1,1,1,-Math.PI/2,0,0);
-            add(new THREE.BoxGeometry(5,0.3,2.5), matGlow, 0,8.8,0);
-            add(new THREE.BoxGeometry(3,0.3,1.8), matBody, -3.2,6,-0.5,1,1,1,0,0,0.4);
-            add(new THREE.BoxGeometry(3,0.3,1.8), matBody, 3.2,6,-0.5,1,1,1,0,0,-0.4);
+            add(new THREE.SphereGeometry(3.0,28,20), matBody, 0,6.2,0,1.9,0.85,1.1);
+            add(new THREE.SphereGeometry(2.6,24,16), matDark, 0,5.7,0.2,1.7,0.65,1.0);
+            add(new THREE.ConeGeometry(2.4,5.8,12), matBody, 0,6.1,5.8,1,1,1,Math.PI/2,0,0);
+            add(new THREE.ConeGeometry(1.8,4.5,12), matBody, 0,6.1,-5.8,1,1,1,-Math.PI/2,0,0);
+            add(new THREE.BoxGeometry(0.35,3.2,2.4), matGlow, 0,8.8, -0.5,1,1,1,-0.15,0,0);
+            add(new THREE.BoxGeometry(4.2,0.35,2.2), matBody, -3.6,6,-0.4,1,1,1,0,0,0.35);
+            add(new THREE.BoxGeometry(4.2,0.35,2.2), matBody, 3.6,6,-0.4,1,1,1,0,0,-0.35);
+            add(new THREE.BoxGeometry(3.2,0.3,1.8), matBody, 0,5.2,-7.8,1,1,1,0.3,0,0);
+            addEye(-1.4,7.1,3.2,0.3); addEye(1.4,7.1,3.2,0.3);
+            for(let i=0;i<8;i++) add(new THREE.ConeGeometry(0.12,0.7,5), matTooth, -1.1+i*0.32,5.4,4.9,1,1,1,Math.PI,0,0);
+            add(new THREE.TorusGeometry(1.6,0.12,8,24), matGlow, 0,5.5,4.2,Math.PI/2,0,0);
         } else if (type === 'cerberus') {
-            add(new THREE.SphereGeometry(2.8,16,16), matBody, 0,4.5,0,1.4,0.9,1.2);
+            add(new THREE.SphereGeometry(3.1,24,20), matBody, 0,4.8,0,1.5,0.9,1.3);
+            add(new THREE.SphereGeometry(2.4,20,16), matDark, 0,3.8,0.4,1.4,0.7,1.2);
             for (let i=-1;i<=1;i++) {
-                add(new THREE.CylinderGeometry(0.7,0.9,2.8,8), matBody, i*1.8,6.8,1.8,1,1,1,0.35,0,0);
-                add(new THREE.SphereGeometry(1.1,12,12), matBody, i*2.2,8.8,2.8);
-                add(new THREE.ConeGeometry(0.35,1,6), matGlow, i*2.2,8.2,3.8,1,1,1,Math.PI/2,0,0);
+                const nx=i*1.9;
+                add(new THREE.CylinderGeometry(0.7,1.0,3.0,12), matBody, nx,6.8,1.8,1,1,1,0.35,0,0);
+                add(new THREE.SphereGeometry(1.25,16,16), matBody, nx*1.15,8.9,3.0);
+                add(new THREE.ConeGeometry(0.45,1.2,8), matBody, nx*1.15,8.5,4.0,1,1,1,Math.PI/2,0,0);
+                addEye(nx*1.15-0.35,9.2,3.9,0.18); addEye(nx*1.15+0.35,9.2,3.9,0.18);
+                for(let t=0;t<4;t++) add(new THREE.ConeGeometry(0.08,0.45,4), matTooth, nx*1.15-0.3+t*0.2,8.35,4.5,1,1,1,Math.PI,0,0);
+                add(new THREE.ConeGeometry(0.25,0.9,6), matGlow, nx*1.15,10.1,2.8,1,1,1,-0.3,0,0);
             }
-            add(new THREE.CylinderGeometry(0.5,0.8,3.5,8), matBody, -1.8,2, -1.2);
-            add(new THREE.CylinderGeometry(0.5,0.8,3.5,8), matBody, 1.8,2,-1.2);
-            add(new THREE.CylinderGeometry(0.5,0.8,3.5,8), matBody, -1.8,2,1.2);
-            add(new THREE.CylinderGeometry(0.5,0.8,3.5,8), matBody, 1.8,2,1.2);
+            add(new THREE.CylinderGeometry(0.55,0.85,3.8,12), matBody, -1.9,2.0,-1.3); add(new THREE.CylinderGeometry(0.55,0.85,3.8,12), matBody, 1.9,2.0,-1.3);
+            add(new THREE.CylinderGeometry(0.55,0.85,3.8,12), matBody, -1.9,2.0,1.3); add(new THREE.CylinderGeometry(0.55,0.85,3.8,12), matBody, 1.9,2.0,1.3);
+            add(new THREE.CylinderGeometry(0.25,0.15,4.5,8), matBody, 0,4.2,-3.2,1,1,1,0.8,0,0);
         } else if (type === 'typhon') {
-            add(new THREE.CylinderGeometry(2.5,3.2,8,10), matBody, 0,6,0);
-            for (let i=0;i<3;i++){ const a=(i/3)*Math.PI*2; add(new THREE.SphereGeometry(1.3,12,12), matBody, Math.cos(a)*1.5,11,Math.sin(a)*1.5); }
-            for (let i=0;i<6;i++){ const a=(i/6)*Math.PI*2; const arm=add(new THREE.CylinderGeometry(0.35,0.2,6,6), matBody, Math.cos(a)*2.8,6,Math.sin(a)*2.8); arm.rotation.z=Math.cos(a)*0.8; arm.rotation.x=Math.sin(a)*0.8; }
-            add(new THREE.TorusGeometry(4.5,0.25,8,32), matGlow, 0,8,0,1,1,1,Math.PI/2,0,0);
+            add(new THREE.CylinderGeometry(2.8,3.6,8.5,14), matBody, 0,6.2,0);
+            add(new THREE.TorusGeometry(3.2,0.5,10,24), matDark, 0,4.8,0,Math.PI/2,0,0);
+            for (let i=0;i<5;i++){ const a=(i/5)*Math.PI*2; const r=1.6; add(new THREE.CylinderGeometry(0.45,0.35,3.2,10), matBody, Math.cos(a)*r,11.0,Math.sin(a)*r,1,1,1,0.25*Math.sin(a),0,0.25*Math.cos(a)); add(new THREE.SphereGeometry(1.0,14,14), matBody, Math.cos(a)*r*1.1,12.8,Math.sin(a)*r*1.1); addEye(Math.cos(a)*r*1.1-0.2,13.1,Math.sin(a)*r*1.1+0.8,0.16); addEye(Math.cos(a)*r*1.1+0.2,13.1,Math.sin(a)*r*1.1+0.8,0.16); }
+            for (let i=0;i<6;i++){ const a=(i/6)*Math.PI*2; const arm=add(new THREE.CylinderGeometry(0.35,0.18,6.5,8), matBody, Math.cos(a)*2.8,6.2,Math.sin(a)*2.8); arm.rotation.z=Math.cos(a)*0.85; arm.rotation.x=Math.sin(a)*0.85; add(new THREE.SphereGeometry(0.45,10,10), matGlow, Math.cos(a)*5.2,4.2,Math.sin(a)*5.2); }
+            add(new THREE.TorusGeometry(5.2,0.22,10,40), matGlow, 0,8.5,0,Math.PI/2,0,0);
         } else if (type === 'cronos') {
-            add(new THREE.CylinderGeometry(2.4,3,8.5,8), matBody, 0,6,0);
-            add(new THREE.SphereGeometry(1.9,16,16), matBody, 0,11.5,0);
-            add(new THREE.BoxGeometry(2,5,1.5), matBody, -3.4,7,0,1,1,1,0,0,0.25);
-            add(new THREE.BoxGeometry(2,5,1.5), matBody, 3.4,7,0,1,1,1,0,0,-0.25);
-            add(new THREE.TorusGeometry(5.5,0.35,8,48), matGlow, 0,5,0,1,1,1,Math.PI/2,0,0);
-            add(new THREE.TorusGeometry(7,0.25,8,48), matGlow, 0,3.5,0,1,1,1,Math.PI/2.2,0,0);
-            add(new THREE.ConeGeometry(0.8,2.5,6), matGlow, 0,13.8,0);
+            add(new THREE.CylinderGeometry(2.8,3.4,9,14), matBody, 0,6.2,0);
+            add(new THREE.BoxGeometry(6.5,2.2,4.2), matDark, 0,9.2,0);
+            add(new THREE.SphereGeometry(2.1,20,20), matBody, 0,11.8,0);
+            add(new THREE.CylinderGeometry(1.0,1.3,5.5,12), matBody, -3.8,7.2,0,1,1,1,0,0,0.22); add(new THREE.CylinderGeometry(1.0,1.3,5.5,12), matBody, 3.8,7.2,0,1,1,1,0,0,-0.22);
+            add(new THREE.BoxGeometry(1.8,1.8,1.8), matDark, -4.2,4.1,0.5); add(new THREE.BoxGeometry(1.8,1.8,1.8), matDark, 4.2,4.1,0.5);
+            add(new THREE.CylinderGeometry(1.3,1.6,5.5,12), matBody, -1.4,2.2,0); add(new THREE.CylinderGeometry(1.3,1.6,5.5,12), matBody, 1.4,2.2,0);
+            addEye(-0.65,12.1,1.8,0.22); addEye(0.65,12.1,1.8,0.22);
+            add(new THREE.BoxGeometry(3.2,0.35,0.6), matGlow, 0,11.6,1.9);
+            add(new THREE.TorusGeometry(6.2,0.32,12,48), matGlow, 0,5.2,0,Math.PI/2,0,0);
+            add(new THREE.TorusGeometry(7.8,0.24,12,48), matGlow, 0,3.8,0,Math.PI/2.15,0,0);
+            add(new THREE.ConeGeometry(0.9,3.0,8), matGlow, 0,14.5,0);
         } else if (type === 'ymir') {
-            add(new THREE.CylinderGeometry(3,3.5,9,8), matBody, 0,6.5,0);
-            add(new THREE.SphereGeometry(2.2,16,16), matBody, 0,12.5,0);
-            add(new THREE.BoxGeometry(2.2,5,2.2), matBody, -3.8,7.5,0,1,1,1,0,0,0.15);
-            add(new THREE.BoxGeometry(2.2,5,2.2), matBody, 3.8,7.5,0,1,1,1,0,0,-0.15);
-            add(new THREE.CylinderGeometry(1.4,1.8,5,8), matBody, -1.5,2.2,0);
-            add(new THREE.CylinderGeometry(1.4,1.8,5,8), matBody, 1.5,2.2,0);
-            add(new THREE.ConeGeometry(0.7,2.2,5), matGlow, -1.2,14.2,0.8,1,1,1,0.2,0,0.2);
-            add(new THREE.ConeGeometry(0.7,2.2,5), matGlow, 1.2,14.2,0.8,1,1,1,0.2,0,-0.2);
+            add(new THREE.CylinderGeometry(3.4,4.0,9.5,14), matBody, 0,6.8,0);
+            add(new THREE.SphereGeometry(2.5,20,20), matDark, 0,13.0,0);
+            add(new THREE.BoxGeometry(5.5,2.0,3.8), matDark, 0,10.5,0);
+            add(new THREE.CylinderGeometry(1.2,1.6,5.8,12), matBody, -4.2,7.8,0,1,1,1,0,0,0.15);
+            add(new THREE.CylinderGeometry(1.2,1.6,5.8,12), matBody, 4.2,7.8,0,1,1,1,0,0,-0.15);
+            add(new THREE.CylinderGeometry(1.5,2.0,5.5,12), matBody, -1.6,2.4,0); add(new THREE.CylinderGeometry(1.5,2.0,5.5,12), matBody, 1.6,2.4,0);
+            add(new THREE.BoxGeometry(2.8,0.9,2.8), matDark, -1.6,-0.3,0.3); add(new THREE.BoxGeometry(2.8,0.9,2.8), matDark, 1.6,-0.3,0.3);
+            addEye(-0.8,13.3,2.1,0.28); addEye(0.8,13.3,2.1,0.28);
+            add(new THREE.ConeGeometry(0.8,2.8,6), matGlow, -1.3,15.0,0.8,1,1,1,0.25,0,0.25);
+            add(new THREE.ConeGeometry(0.8,2.8,6), matGlow, 1.3,15.0,0.8,1,1,1,0.25,0,-0.25);
+            add(new THREE.BoxGeometry(2.8,0.8,1.4), matGlow, 0,12.4,2.2);
+            addSpikes(8,3.2,9.5,1.4,0.15);
         } else { // leviathan
-            for (let i=0;i<7;i++) {
-                const s = 2.6 - i*0.25;
-                add(new THREE.SphereGeometry(s,14,12), matBody, 0, 4 + i*1.4, -i*2.2, 1.4,0.8,1.2);
+            for (let i=0;i<9;i++) {
+                const s = 2.8 - i*0.22;
+                const seg = add(new THREE.SphereGeometry(s,18,14), matBody, 0, 4.2 + i*1.25, -i*2.0, 1.45,0.82,1.25);
+                if (i % 2 === 0) add(new THREE.ConeGeometry(0.35,1.2,6), matGlow, 0, 4.2+i*1.25+s*0.9, -i*2.0,1,1,1,-0.2,0,0);
             }
-            add(new THREE.SphereGeometry(2.8,16,14), matBody, 0,5.5,3.5,1.5,0.8,1.3);
-            add(new THREE.ConeGeometry(0.8,2.2,6), matGlow, -1.3,7.5,4.8,1,1,1,Math.PI/2.5,0,0);
-            add(new THREE.ConeGeometry(0.8,2.2,6), matGlow, 1.3,7.5,4.8,1,1,1,Math.PI/2.5,0,0);
-            add(new THREE.BoxGeometry(6,0.2,2.2), matGlow, 0,6.5,-2,1,1,1,0.2,0,0);
+            add(new THREE.SphereGeometry(3.0,22,18), matBody, 0,5.8,3.8,1.55,0.82,1.35);
+            add(new THREE.SphereGeometry(2.4,18,14), matDark, 0,5.2,4.2,1.4,0.7,1.2);
+            addEye(-1.2,7.1,5.4,0.32); addEye(1.2,7.1,5.4,0.32);
+            for(let i=0;i<8;i++) add(new THREE.ConeGeometry(0.12,0.75,5), matTooth, -1.0+i*0.28,5.2,5.6,1,1,1,Math.PI,0,0);
+            add(new THREE.BoxGeometry(7.5,0.25,2.6), matGlow, 0,6.8,-2.2,1,1,1,0.2,0,0);
+            add(new THREE.BoxGeometry(5.2,0.25,2.0), matGlow, 0,7.8,-6.5,1,1,1,0.15,0,0);
         }
 
         // weak points
@@ -1064,13 +1094,15 @@ export class PlanetDiveWorld {
 
         // orientar personaje
         const newUp = this.playerPos.clone().normalize();
-        let faceDir = moving ? moveDir.clone() : forward.clone();
+        let faceDir = moving ? moveDir.clone() : new THREE.Vector3(0, 0, -1).applyQuaternion(this.playerQuat);
+        faceDir.sub(newUp.clone().multiplyScalar(faceDir.dot(newUp)));
+        if (faceDir.lengthSq() < 0.0001) faceDir = forward.clone();
         faceDir.sub(newUp.clone().multiplyScalar(faceDir.dot(newUp)));
         if (faceDir.lengthSq() < 0.0001) faceDir.set(0, 0, 1).sub(newUp.clone().multiplyScalar(newUp.z));
         faceDir.normalize();
         const faceRight = new THREE.Vector3().crossVectors(faceDir, newUp).normalize();
         const basis = new THREE.Matrix4().makeBasis(faceRight, newUp, faceDir.clone().negate());
-        this.playerQuat.setFromRotationMatrix(basis);
+        this.playerQuat.slerp(new THREE.Quaternion().setFromRotationMatrix(basis), moving ? 0.22 : 0.12);
         this.player.quaternion.copy(this.playerQuat);
         this.player.position.copy(newUp).multiplyScalar(this.surfaceR + this.jumpOffset + 0.05);
 
