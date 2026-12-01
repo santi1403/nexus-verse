@@ -1,0 +1,49 @@
+{
+  "name": "48. Jerusalén Antigua // Ciudad de Luz",
+  "radius": 14,
+  "hudTitle": "MUNDO 48: JERUSALEM",
+  "actionLabel": "[E] ENTRAR A LA CIUDAD",
+  "returnText": "VOLVIENDO A LAS MURALLAS...",
+  "outsideText": "JERUSALÉN ANTIGUA · ciudad sagrada de historia milenaria. <b>[E]</b> para entrar.",
+  "surfaceText": "JERUSALÉN · camina entre murallas de piedra dorada · <b>CLIC</b> dispara al boss",
+  "palette": {
+    "background": "#0c0a06",
+    "surface": "#c0a870",
+    "secondary": "#ffe088",
+    "interior": "#1a1608"
+  },
+  "facts": [
+    {
+      "title": "CIUDAD MILENARIA",
+      "text": "Jerusalén ha sido habitada por más de 5.000 años y es sagrada para tres religiones.",
+      "detail": "Judaísmo, cristianismo e islam tienen lugares santos en la ciudad.",
+      "value": ">5.000 años"
+    },
+    {
+      "title": "MURO DE LAS LAMENTACIONES",
+      "text": "El Muro Occidental es un remanente del Segundo Templo de Jerusalén.",
+      "detail": "Es uno de los sitios más importantes de oración en la tradición judía.",
+      "value": "Siglo I a.C."
+    },
+    {
+      "title": "CÚPULA DE LA ROCA",
+      "text": "Construida a finales del siglo VII, es uno de los monumentos islámicos más antiguos.",
+      "detail": "Su cúpula dorada domina el horizonte de la Ciudad Vieja.",
+      "value": "691 d.C."
+    },
+    {
+      "title": "CRUCES DE HISTORIA",
+      "text": "Jerusalén ha sido centro de comercio, peregrinación, imperios y conflictos.",
+      "detail": "Su historia refleja capas de culturas, fe y civilización.",
+      "value": "Patrimonio UNESCO"
+    }
+  ],
+  "boss": {
+    "name": "GOLEM DE PIEDRA",
+    "creature": "talos",
+    "color": "#d4b060",
+    "lore": "Guardián de arcilla y piedra, despertado para proteger la ciudad sagrada.",
+    "weakPoints": 3,
+    "hpPerPoint": 1
+  }
+}

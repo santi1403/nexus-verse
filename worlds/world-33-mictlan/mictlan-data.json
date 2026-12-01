@@ -1,0 +1,49 @@
+{
+  "name": "33. Mictlán // Inframundo Azteca",
+  "radius": 14,
+  "hudTitle": "MUNDO 33: MICTLÁN",
+  "actionLabel": "[E] DESCENDER AL MICTLÁN",
+  "returnText": "ASCENDIENDO DE LAS PROFUNDIDADES...",
+  "outsideText": "MICTLÁN · inframundo azteca de nueve niveles. <b>[E]</b> para descender.",
+  "surfaceText": "MICTLÁN · camina entre obsidiana y fuego ritual · <b>CLIC</b> dispara al boss",
+  "palette": {
+    "background": "#0d0404",
+    "surface": "#3a2020",
+    "secondary": "#ff5533",
+    "interior": "#1a0808"
+  },
+  "facts": [
+    {
+      "title": "NUEVE NIVELES",
+      "text": "El Mictlán era el inframundo azteca al que llegaban la mayoría de los muertos.",
+      "detail": "El alma debía atravesar nueve regiones peligrosas durante cuatro años.",
+      "value": "9 niveles"
+    },
+    {
+      "title": "MICTLANTECUHTLI",
+      "text": "El señor del Mictlán gobernaba junto a Mictecacíhuatl, la dama de la muerte.",
+      "detail": "Eran representados con cráneos y asociados al norte y la oscuridad.",
+      "value": "Dioses de la muerte"
+    },
+    {
+      "title": "XOLOITZCUINTLE",
+      "text": "El perro xoloitzcuintle ayudaba a las almas a cruzar el río Apanohuacalhuia.",
+      "detail": "Por eso los perros eran enterrados junto a sus dueños en algunas tradiciones.",
+      "value": "Guía espiritual"
+    },
+    {
+      "title": "CULTURA AZTECA",
+      "text": "Los mexicas construyeron Tenochtitlan en 1325, una de las ciudades más grandes del mundo.",
+      "detail": "Su cosmovisión integraba vida, muerte y renacimiento en un ciclo continuo.",
+      "value": "1325 d.C."
+    }
+  ],
+  "boss": {
+    "name": "CAMAZOTZ",
+    "creature": "typhon",
+    "color": "#ff4422",
+    "lore": "Dios murciélago del sacrificio que acecha en la oscuridad del Mictlán.",
+    "weakPoints": 3,
+    "hpPerPoint": 1
+  }
+}

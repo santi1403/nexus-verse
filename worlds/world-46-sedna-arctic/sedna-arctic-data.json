@@ -1,0 +1,49 @@
+{
+  "name": "46. Ártico de Sedna // Reina del Hielo",
+  "radius": 14,
+  "hudTitle": "MUNDO 46: SEDNA",
+  "actionLabel": "[E] DESCENDER AL HIELO",
+  "returnText": "VOLVIENDO A LA AURORA...",
+  "outsideText": "ÁRTICO DE SEDNA · reino helado de la diosa inuit del mar. <b>[E]</b> para descender.",
+  "surfaceText": "HIELO DE SEDNA · camina entre glaciares y auroras · <b>CLIC</b> dispara al boss",
+  "palette": {
+    "background": "#040a12",
+    "surface": "#90b0c8",
+    "secondary": "#88ddff",
+    "interior": "#081420"
+  },
+  "facts": [
+    {
+      "title": "SEDNA",
+      "text": "Sedna es la diosa inuit del mar y de los animales marinos en la mitología ártica.",
+      "detail": "Se dice que vive en el fondo del océano y controla las criaturas marinas.",
+      "value": "Diosa inuit"
+    },
+    {
+      "title": "CULTURA INUIT",
+      "text": "Los pueblos inuit han habitado el Ártico por miles de años con gran adaptación.",
+      "detail": "Su conocimiento del hielo, animales y clima es profundo y vital.",
+      "value": "Milenaria"
+    },
+    {
+      "title": "ÁRTICO REAL",
+      "text": "El Ártico se calienta más rápido que el promedio global por la amplificación ártica.",
+      "detail": "La pérdida de hielo marino afecta ecosistemas y clima mundial.",
+      "value": "Cambio climático"
+    },
+    {
+      "title": "AURORAS",
+      "text": "Las auroras boreales son comunes en regiones polares durante la noche.",
+      "detail": "Son causadas por partículas solares interactuando con el campo magnético terrestre.",
+      "value": "Espectáculo natural"
+    }
+  ],
+  "boss": {
+    "name": "QALUPALIK",
+    "creature": "kraken",
+    "color": "#66ccff",
+    "lore": "Criatura de las aguas heladas que acecha bajo el hielo ártico.",
+    "weakPoints": 3,
+    "hpPerPoint": 1
+  }
+}

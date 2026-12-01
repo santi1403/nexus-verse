@@ -1,0 +1,49 @@
+{
+  "name": "34. Monte Fuji // Japón Feudal",
+  "radius": 14,
+  "hudTitle": "MUNDO 34: FUJI",
+  "actionLabel": "[E] ENTRAR AL REINO",
+  "returnText": "VOLVIENDO A LA CIMA...",
+  "outsideText": "MONTE FUJI · símbolo sagrado de Japón. <b>[E]</b> para caminar entre sakuras.",
+  "surfaceText": "FUJI FEUDAL · camina entre templos, sakuras y cerezos · <b>CLIC</b> dispara al boss",
+  "palette": {
+    "background": "#0a0c14",
+    "surface": "#7a8a7a",
+    "secondary": "#ff88aa",
+    "interior": "#141828"
+  },
+  "facts": [
+    {
+      "title": "MONTE FUJI",
+      "text": "El Fuji es la montaña más alta de Japón y un símbolo cultural y espiritual.",
+      "detail": "Es un volcán activo cuya última erupción fue en 1707.",
+      "value": "3.776 m"
+    },
+    {
+      "title": "SAMURÁIS",
+      "text": "Los samuráis fueron guerreros del Japón feudal guiados por el código bushidō.",
+      "detail": "Servían a señores feudales (daimyō) y valoraban honor, lealtad y disciplina.",
+      "value": "Siglos XII-XIX"
+    },
+    {
+      "title": "SAKURA",
+      "text": "La flor de cerezo simboliza la belleza efímera de la vida en la cultura japonesa.",
+      "detail": "El hanami es la tradición de contemplar la floración de los cerezos en primavera.",
+      "value": "Primavera"
+    },
+    {
+      "title": "SHINTO Y KAMI",
+      "text": "El sintoísmo venera kami, espíritus presentes en la naturaleza y lugares sagrados.",
+      "detail": "El Monte Fuji es considerado un kami y lugar de peregrinación desde hace siglos.",
+      "value": "Tradición viva"
+    }
+  ],
+  "boss": {
+    "name": "RYUJIN DEL FUJI",
+    "creature": "leviathan",
+    "color": "#88ccff",
+    "lore": "Dragón marino de la mitología japonesa que domina las tormentas y el agua.",
+    "weakPoints": 3,
+    "hpPerPoint": 1
+  }
+}

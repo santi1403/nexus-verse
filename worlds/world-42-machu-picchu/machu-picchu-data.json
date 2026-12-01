@@ -1,0 +1,49 @@
+{
+  "name": "42. Machu Picchu // Ciudad del Sol",
+  "radius": 14,
+  "hudTitle": "MUNDO 42: MACHU PICCHU",
+  "actionLabel": "[E] EXPLORAR LA CIUDADELA",
+  "returnText": "VOLVIENDO A LAS CUMBRES...",
+  "outsideText": "MACHU PICCHU · ciudadela inca entre las nubes. <b>[E]</b> para explorar.",
+  "surfaceText": "MACHU PICCHU · camina entre terrazas incas y montañas · <b>CLIC</b> dispara al boss",
+  "palette": {
+    "background": "#081008",
+    "surface": "#6a7a5a",
+    "secondary": "#88dd66",
+    "interior": "#101a10"
+  },
+  "facts": [
+    {
+      "title": "CIUDADELA INCA",
+      "text": "Machu Picchu fue construida en el siglo XV durante el reinado de Pachacútec.",
+      "detail": "Se ubica a 2.430 m sobre el nivel del mar en la cordillera de los Andes.",
+      "value": "Siglo XV"
+    },
+    {
+      "title": "INGENIERÍA INCA",
+      "text": "Los incas tallaban piedras con precisión asombrosa, sin mortero.",
+      "detail": "Sus construcciones resistieron siglos y terremotos en una zona sísmica.",
+      "value": "Sismo-resistente"
+    },
+    {
+      "title": "INTI, DIOS SOL",
+      "text": "Inti era la deidad solar principal de los incas y protector del imperio.",
+      "detail": "El Inti Raymi sigue celebrándose en Cusco cada 24 de junio.",
+      "value": "Fiesta del Sol"
+    },
+    {
+      "title": "REDISCUBRIMIENTO",
+      "text": "Hiram Bingham dio a conocer Machu Picchu al mundo académico en 1911.",
+      "detail": "Hoy es Patrimonio de la Humanidad y una de las 7 maravillas modernas.",
+      "value": "1911"
+    }
+  ],
+  "boss": {
+    "name": "SUPAY GUARDIÁN",
+    "creature": "talos",
+    "color": "#ffaa44",
+    "lore": "Espíritu guardian de las montañas, protector de la ciudad sagrada inca.",
+    "weakPoints": 3,
+    "hpPerPoint": 1
+  }
+}

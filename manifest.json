@@ -1,36 +1,301 @@
 {
   "system": "NEXUS-VERSE ENGINE",
-  "version": "29.0.0-PLANETARY-RELEASE",
-  "targetFiles": 280,
+  "version": "49.0.0-MYTHIC-RELEASE",
+  "targetFiles": 400,
   "worlds": [
-    { "id": 1, "name": "01. Mundo Abierto Cyberpunk 3D", "folder": "worlds/world-01-cyberpunk", "active": true },
-    { "id": 2, "name": "02. Sistema Solar Gravitacional", "folder": "worlds/world-02-solar", "active": true },
-    { "id": 3, "name": "03. Museo Virtual GLSL", "folder": "worlds/world-03-museum", "active": true },
-    { "id": 4, "name": "04. Visualizador Audio Reactivo", "folder": "worlds/world-04-audio", "active": true },
-    { "id": 5, "name": "05. Escritorio OS Futurista", "folder": "worlds/world-05-os", "active": true },
-    { "id": 6, "name": "06. Arenero Física de Fluidos", "folder": "worlds/world-06-fluids", "active": true },
-    { "id": 7, "name": "07. Carreras Synthwave F-Zero", "folder": "worlds/world-07-synthwave", "active": true },
-    { "id": 8, "name": "08. Explorador Fractales 3D", "folder": "worlds/world-08-fractals", "active": true },
-    { "id": 9, "name": "09. Tráfico Satelital Global", "folder": "worlds/world-09-satellites", "active": true },
-    { "id": 10, "name": "10. Hackeo Cuántico Redes", "folder": "worlds/world-10-hacking", "active": true },
-    { "id": 11, "name": "11. Catedral del Vacío", "folder": "worlds/world-11-void", "active": true },
-    { "id": 12, "name": "12. Forja de Neutrones", "folder": "worlds/world-12-neutron-forge", "active": true },
-    { "id": 13, "name": "13. Abismo Bioluminiscente", "folder": "worlds/world-13-abyss", "active": true },
-    { "id": 14, "name": "14. Cuevas de Cristal", "folder": "worlds/world-14-crystal-caves", "active": true },
-    { "id": 15, "name": "15. Frente de Tormenta", "folder": "worlds/world-15-storm", "active": true },
-    { "id": 16, "name": "16. Diorama de Juguetes", "folder": "worlds/world-16-toybox", "active": true },
-    { "id": 17, "name": "17. Laboratorio Temporal", "folder": "worlds/world-17-time-lab", "active": true },
-    { "id": 18, "name": "18. Carrera Gravedad Cero", "folder": "worlds/world-18-zero-g", "active": true },
-    { "id": 19, "name": "19. Laboratorio Biológico", "folder": "worlds/world-19-bio-lab", "active": true },
-    { "id": 20, "name": "20. Eco del Desierto", "folder": "worlds/world-20-desert", "active": true },
-    { "id": 21, "name": "21. Núcleo NEXUS", "folder": "worlds/world-21-nexus-core", "active": true },
-    { "id": 22, "name": "22. Mercurio // Viaje al núcleo", "folder": "worlds/world-22-mercury", "active": true },
-    { "id": 23, "name": "23. Venus // Invernadero", "folder": "worlds/world-23-venus", "active": true },
-    { "id": 24, "name": "24. La Tierra // Biosfera", "folder": "worlds/world-24-earth", "active": true },
-    { "id": 25, "name": "25. Marte // Colonia Ares", "folder": "worlds/world-25-mars", "active": true },
-    { "id": 26, "name": "26. Júpiter // Gigante Gaseoso", "folder": "worlds/world-26-jupiter", "active": true },
-    { "id": 27, "name": "27. Saturno // Anillos de hielo", "folder": "worlds/world-27-saturn", "active": true },
-    { "id": 28, "name": "28. Urano // Gigante de hielo", "folder": "worlds/world-28-uranus", "active": true },
-    { "id": 29, "name": "29. Neptuno // Vientos supersónicos", "folder": "worlds/world-29-neptune", "active": true }
+    {
+      "id": 1,
+      "name": "01. Mundo Abierto Cyberpunk 3D",
+      "folder": "worlds/world-01-cyberpunk",
+      "active": true
+    },
+    {
+      "id": 2,
+      "name": "02. Sistema Solar Gravitacional",
+      "folder": "worlds/world-02-solar",
+      "active": true
+    },
+    {
+      "id": 3,
+      "name": "03. Museo Virtual GLSL",
+      "folder": "worlds/world-03-museum",
+      "active": true
+    },
+    {
+      "id": 4,
+      "name": "04. Visualizador Audio Reactivo",
+      "folder": "worlds/world-04-audio",
+      "active": true
+    },
+    {
+      "id": 5,
+      "name": "05. Escritorio OS Futurista",
+      "folder": "worlds/world-05-os",
+      "active": true
+    },
+    {
+      "id": 6,
+      "name": "06. Arenero Física de Fluidos",
+      "folder": "worlds/world-06-fluids",
+      "active": true
+    },
+    {
+      "id": 7,
+      "name": "07. Carreras Synthwave F-Zero",
+      "folder": "worlds/world-07-synthwave",
+      "active": true
+    },
+    {
+      "id": 8,
+      "name": "08. Explorador Fractales 3D",
+      "folder": "worlds/world-08-fractals",
+      "active": true
+    },
+    {
+      "id": 9,
+      "name": "09. Tráfico Satelital Global",
+      "folder": "worlds/world-09-satellites",
+      "active": true
+    },
+    {
+      "id": 10,
+      "name": "10. Hackeo Cuántico Redes",
+      "folder": "worlds/world-10-hacking",
+      "active": true
+    },
+    {
+      "id": 11,
+      "name": "11. Catedral del Vacío",
+      "folder": "worlds/world-11-void",
+      "active": true
+    },
+    {
+      "id": 12,
+      "name": "12. Forja de Neutrones",
+      "folder": "worlds/world-12-neutron-forge",
+      "active": true
+    },
+    {
+      "id": 13,
+      "name": "13. Abismo Bioluminiscente",
+      "folder": "worlds/world-13-abyss",
+      "active": true
+    },
+    {
+      "id": 14,
+      "name": "14. Cuevas de Cristal",
+      "folder": "worlds/world-14-crystal-caves",
+      "active": true
+    },
+    {
+      "id": 15,
+      "name": "15. Frente de Tormenta",
+      "folder": "worlds/world-15-storm",
+      "active": true
+    },
+    {
+      "id": 16,
+      "name": "16. Diorama de Juguetes",
+      "folder": "worlds/world-16-toybox",
+      "active": true
+    },
+    {
+      "id": 17,
+      "name": "17. Laboratorio Temporal",
+      "folder": "worlds/world-17-time-lab",
+      "active": true
+    },
+    {
+      "id": 18,
+      "name": "18. Carrera Gravedad Cero",
+      "folder": "worlds/world-18-zero-g",
+      "active": true
+    },
+    {
+      "id": 19,
+      "name": "19. Laboratorio Biológico",
+      "folder": "worlds/world-19-bio-lab",
+      "active": true
+    },
+    {
+      "id": 20,
+      "name": "20. Eco del Desierto",
+      "folder": "worlds/world-20-desert",
+      "active": true
+    },
+    {
+      "id": 21,
+      "name": "21. Núcleo NEXUS",
+      "folder": "worlds/world-21-nexus-core",
+      "active": true
+    },
+    {
+      "id": 22,
+      "name": "22. Mercurio // Viaje al núcleo",
+      "folder": "worlds/world-22-mercury",
+      "active": true
+    },
+    {
+      "id": 23,
+      "name": "23. Venus // Invernadero",
+      "folder": "worlds/world-23-venus",
+      "active": true
+    },
+    {
+      "id": 24,
+      "name": "24. La Tierra // Biosfera",
+      "folder": "worlds/world-24-earth",
+      "active": true
+    },
+    {
+      "id": 25,
+      "name": "25. Marte // Colonia Ares",
+      "folder": "worlds/world-25-mars",
+      "active": true
+    },
+    {
+      "id": 26,
+      "name": "26. Júpiter // Gigante Gaseoso",
+      "folder": "worlds/world-26-jupiter",
+      "active": true
+    },
+    {
+      "id": 27,
+      "name": "27. Saturno // Anillos de hielo",
+      "folder": "worlds/world-27-saturn",
+      "active": true
+    },
+    {
+      "id": 28,
+      "name": "28. Urano // Gigante de hielo",
+      "folder": "worlds/world-28-uranus",
+      "active": true
+    },
+    {
+      "id": 29,
+      "name": "29. Neptuno // Vientos supersónicos",
+      "folder": "worlds/world-29-neptune",
+      "active": true
+    },
+    {
+      "id": 30,
+      "name": "30. Olimpo de Zeus // Trono del Rayo",
+      "folder": "worlds/world-30-olympus-zeus",
+      "active": true
+    },
+    {
+      "id": 31,
+      "name": "31. Egipto de Ra // Sol Eterno",
+      "folder": "worlds/world-31-egypt-ra",
+      "active": true
+    },
+    {
+      "id": 32,
+      "name": "32. Asgard de Thor // Reino del Trueno",
+      "folder": "worlds/world-32-asgard-thor",
+      "active": true
+    },
+    {
+      "id": 33,
+      "name": "33. Mictlán // Inframundo Azteca",
+      "folder": "worlds/world-33-mictlan",
+      "active": true
+    },
+    {
+      "id": 34,
+      "name": "34. Monte Fuji // Japón Feudal",
+      "folder": "worlds/world-34-fuji-feudal",
+      "active": true
+    },
+    {
+      "id": 35,
+      "name": "35. Roma de Marte // Imperio Eterno",
+      "folder": "worlds/world-35-rome-mars",
+      "active": true
+    },
+    {
+      "id": 36,
+      "name": "36. Atlántida // Reino Sumergido",
+      "folder": "worlds/world-36-atlantis",
+      "active": true
+    },
+    {
+      "id": 37,
+      "name": "37. Amazonas // Pulmón del Mundo",
+      "folder": "worlds/world-37-amazon-jungle",
+      "active": true
+    },
+    {
+      "id": 38,
+      "name": "38. Vimana de Indra // Cielo Hindú",
+      "folder": "worlds/world-38-indra-vimana",
+      "active": true
+    },
+    {
+      "id": 39,
+      "name": "39. Gran Muralla // Dragón de Piedra",
+      "folder": "worlds/world-39-great-wall",
+      "active": true
+    },
+    {
+      "id": 40,
+      "name": "40. Valhalla // Salón de los Caídos",
+      "folder": "worlds/world-40-valhalla",
+      "active": true
+    },
+    {
+      "id": 41,
+      "name": "41. Duat de Anubis // Juicio Eterno",
+      "folder": "worlds/world-41-anubis-duat",
+      "active": true
+    },
+    {
+      "id": 42,
+      "name": "42. Machu Picchu // Ciudad del Sol",
+      "folder": "worlds/world-42-machu-picchu",
+      "active": true
+    },
+    {
+      "id": 43,
+      "name": "43. Río de Oshun // Oro Yoruba",
+      "folder": "worlds/world-43-oshun-river",
+      "active": true
+    },
+    {
+      "id": 44,
+      "name": "44. Pompeya // Furia del Vesubio",
+      "folder": "worlds/world-44-pompeii-vesuvius",
+      "active": true
+    },
+    {
+      "id": 45,
+      "name": "45. Kukulkán // Pirámide del Viento",
+      "folder": "worlds/world-45-kukulkan-pyramid",
+      "active": true
+    },
+    {
+      "id": 46,
+      "name": "46. Ártico de Sedna // Reina del Hielo",
+      "folder": "worlds/world-46-sedna-arctic",
+      "active": true
+    },
+    {
+      "id": 47,
+      "name": "47. Troya // Guerra de Héroes",
+      "folder": "worlds/world-47-troy-war",
+      "active": true
+    },
+    {
+      "id": 48,
+      "name": "48. Jerusalén Antigua // Ciudad de Luz",
+      "folder": "worlds/world-48-jerusalem-ancient",
+      "active": true
+    },
+    {
+      "id": 49,
+      "name": "49. Ragnarök // Fin de los Mundos",
+      "folder": "worlds/world-49-ragnarok",
+      "active": true
+    }
   ]
 }

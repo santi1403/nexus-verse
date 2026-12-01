@@ -1,0 +1,49 @@
+{
+  "name": "49. Ragnarök // Fin de los Mundos",
+  "radius": 14,
+  "hudTitle": "MUNDO 49: RAGNAROK",
+  "actionLabel": "[E] ENTRAR AL RAGNARÖK",
+  "returnText": "VOLVIENDO AL VACÍO...",
+  "outsideText": "RAGNARÖK · el crepúsculo de los dioses. <b>[E]</b> para entrar al campo final.",
+  "surfaceText": "RAGNARÖK · camina entre fuego, hielo y ruinas divinas · <b>CLIC</b> dispara al boss",
+  "palette": {
+    "background": "#120404",
+    "surface": "#5a3030",
+    "secondary": "#ff4422",
+    "interior": "#200808"
+  },
+  "facts": [
+    {
+      "title": "EL FIN DE LOS DIOSES",
+      "text": "El Ragnarök es la batalla final donde muchos dioses nórdicos mueren.",
+      "detail": "Odín, Thor, Loki y otros enfrentan su destino en un conflicto cósmico.",
+      "value": "Profecía nórdica"
+    },
+    {
+      "title": "SURTR Y EL FUEGO",
+      "text": "Surtr, gigante de Muspelheim, lidera las fuerzas del fuego en la batalla final.",
+      "detail": "Su espada flameante consume el mundo tras el combate.",
+      "value": "Fuego primordial"
+    },
+    {
+      "title": "RENACIMIENTO",
+      "text": "Tras la destrucción, la tierra emerge renovada y fértil del mar.",
+      "detail": "Algunos dioses sobreviven y una nueva generación repuebla el mundo.",
+      "value": "Ciclo eterno"
+    },
+    {
+      "title": "EDDA POÉTICA",
+      "text": "Las fuentes principales del Ragnarök son la Edda Poética y la Edda de Snorri.",
+      "detail": "Estos textos preservaron gran parte de la mitología nórdica.",
+      "value": "Siglo XIII"
+    }
+  ],
+  "boss": {
+    "name": "SURTR EL GIGANTE DE FUEGO",
+    "creature": "ymir",
+    "color": "#ff3311",
+    "lore": "Gigante de fuego que incendiará los mundos en el crepúsculo de los dioses.",
+    "weakPoints": 3,
+    "hpPerPoint": 1
+  }
+}

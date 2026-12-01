@@ -1,0 +1,49 @@
+{
+  "name": "40. Valhalla // Salón de los Caídos",
+  "radius": 14,
+  "hudTitle": "MUNDO 40: VALHALLA",
+  "actionLabel": "[E] ENTRAR AL VALHALLA",
+  "returnText": "VOLVIENDO A LAS AURORAS...",
+  "outsideText": "VALHALLA · gran salón de Odín para los guerreros caídos. <b>[E]</b> para entrar.",
+  "surfaceText": "VALHALLA · camina entre escudos dorados y auroras · <b>CLIC</b> dispara al boss",
+  "palette": {
+    "background": "#0a0a14",
+    "surface": "#c0b090",
+    "secondary": "#ffdd88",
+    "interior": "#181420"
+  },
+  "facts": [
+    {
+      "title": "SALÓN DE ODÍN",
+      "text": "El Valhalla es el majestuoso salón donde Odín recibe a los guerreros elegidos.",
+      "detail": "Los einherjar entrenan de día y festejan de noche preparándose para el Ragnarök.",
+      "value": "Asgard"
+    },
+    {
+      "title": "VALQUIRIAS",
+      "text": "Las valquirias elegían qué guerreros caían en batalla y los llevaban al Valhalla.",
+      "detail": "Eran figuras poderosas que conectaban el mundo humano con lo divino.",
+      "value": "Guerreras divinas"
+    },
+    {
+      "title": "AURORAS BOREALES",
+      "text": "Las auroras reales ocurren cuando partículas solares chocan con la atmósfera.",
+      "detail": "En el Ártico, estos cielos inspiraron mitos y leyendas nórdicas.",
+      "value": "Fenómeno real"
+    },
+    {
+      "title": "ODÍN",
+      "text": "Odín era el dios principal nórdico, asociado a la sabiduría, guerra y poesía.",
+      "detail": "Sacrificó un ojo en la fuente de Mímir para obtener conocimiento.",
+      "value": "Padre de todo"
+    }
+  ],
+  "boss": {
+    "name": "FENRIR ENCADENADO",
+    "creature": "cerberus",
+    "color": "#aaddff",
+    "lore": "Lobo colosal destinado a romper sus cadenas en el Ragnarök.",
+    "weakPoints": 3,
+    "hpPerPoint": 1
+  }
+}

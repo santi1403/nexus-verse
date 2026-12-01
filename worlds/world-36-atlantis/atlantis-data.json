@@ -1,0 +1,49 @@
+{
+  "name": "36. Atlántida // Reino Sumergido",
+  "radius": 14,
+  "hudTitle": "MUNDO 36: ATLANTIS",
+  "actionLabel": "[E] SUMERGIRSE",
+  "returnText": "ASCENDIENDO A LA SUPERFICIE...",
+  "outsideText": "ATLÁNTIDA · ciudad legendaria bajo el mar. <b>[E]</b> para sumergirte.",
+  "surfaceText": "RUINAS DE ATLÁNTIDA · camina entre templos sumergidos · <b>CLIC</b> dispara al boss",
+  "palette": {
+    "background": "#021018",
+    "surface": "#2a5a70",
+    "secondary": "#44ddff",
+    "interior": "#041820"
+  },
+  "facts": [
+    {
+      "title": "EL MITO DE PLATÓN",
+      "text": "Atlántida fue descrita por Platón en los diálogos Timeo y Critias alrededor del 360 a.C.",
+      "detail": "La presentó como una potencia naval avanzada que desapareció en un cataclismo.",
+      "value": "360 a.C."
+    },
+    {
+      "title": "CIVILIZACIÓN AVANZADA",
+      "text": "Según el mito, Atlántida tenía canales, templos y una sociedad organizada y poderosa.",
+      "detail": "Su orgullo y ambición habrían provocado su caída según la narración platónica.",
+      "value": "Leyenda"
+    },
+    {
+      "title": "BÚSQUEDA REAL",
+      "text": "Muchos lugares han sido propuestos como Atlántida, desde Santorini hasta el Caribe.",
+      "detail": "No existe evidencia arqueológica concluyente de su existencia real.",
+      "value": "Misterio"
+    },
+    {
+      "title": "OCÉANOS REALES",
+      "text": "Más del 80% del océano permanece sin explorar en detalle.",
+      "detail": "Las profundidades marinas aún esconden especies y paisajes desconocidos.",
+      "value": ">80% sin explorar"
+    }
+  ],
+  "boss": {
+    "name": "KRAKEN DE ATLÁNTIDA",
+    "creature": "kraken",
+    "color": "#44ddff",
+    "lore": "Guardián tentacular de las ruinas sumergidas de la civilización perdida.",
+    "weakPoints": 3,
+    "hpPerPoint": 1
+  }
+}

@@ -1,18 +1,18 @@
-import { WORLDS, getWorldEntry, NEXUS_VERSION } from './world-registry.js';
-import { AssetManager } from './core/asset-manager.js';
-import { NEXUSProfile } from './core/profile.js';
-import { SettingsPanel } from './ui/settings.js';
-import { Diagnostics } from './ui/diagnostics.js';
-import { AudioBus } from './core/audio-bus.js';
-import { TouchControls } from './ui/touch-controls.js';
-import { PostProcessing } from './core/post-processing.js';
-import { SoundscapeSystem } from './core/soundscape.js';
-import { PortalSystem } from './systems/portal.js';
-import { MissionSystem } from './systems/missions.js';
-import { PhotoMode } from './systems/photo-mode.js';
-import { ReplaySystem } from './systems/replay.js';
-import { TutorialSystem } from './systems/tutorial.js';
-import { InteractionSystem } from './systems/interaction-system.js';
+import { WORLDS, getWorldEntry, NEXUS_VERSION } from './world-registry.js?v=50';
+import { AssetManager } from './core/asset-manager.js?v=50';
+import { NEXUSProfile } from './core/profile.js?v=50';
+import { SettingsPanel } from './ui/settings.js?v=50';
+import { Diagnostics } from './ui/diagnostics.js?v=50';
+import { AudioBus } from './core/audio-bus.js?v=50';
+import { TouchControls } from './ui/touch-controls.js?v=50';
+import { PostProcessing } from './core/post-processing.js?v=50';
+import { SoundscapeSystem } from './core/soundscape.js?v=50';
+import { PortalSystem } from './systems/portal.js?v=50';
+import { MissionSystem } from './systems/missions.js?v=50';
+import { PhotoMode } from './systems/photo-mode.js?v=50';
+import { ReplaySystem } from './systems/replay.js?v=50';
+import { TutorialSystem } from './systems/tutorial.js?v=50';
+import { InteractionSystem } from './systems/interaction-system.js?v=50';
 
 const BOOT_MESSAGES = [
     'INICIALIZANDO NÚCLEO WEBGL...',

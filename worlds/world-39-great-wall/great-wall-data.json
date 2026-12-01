@@ -1,0 +1,49 @@
+{
+  "name": "39. Gran Muralla // Dragón de Piedra",
+  "radius": 14,
+  "hudTitle": "MUNDO 39: GREAT WALL",
+  "actionLabel": "[E] CAMINAR LA MURALLA",
+  "returnText": "VOLVIENDO A LAS MONTAÑAS...",
+  "outsideText": "GRAN MURALLA · fortaleza milenaria de China. <b>[E]</b> para caminar por ella.",
+  "surfaceText": "GRAN MURALLA · camina entre torres de piedra y montañas · <b>CLIC</b> dispara al boss",
+  "palette": {
+    "background": "#0c0806",
+    "surface": "#8a7a6a",
+    "secondary": "#ff8844",
+    "interior": "#1a120c"
+  },
+  "facts": [
+    {
+      "title": "LA GRAN MURALLA",
+      "text": "La Gran Muralla no es una sola línea, sino un sistema de fortificaciones.",
+      "detail": "Sus secciones fueron construidas y reconstruidas desde el siglo VII a.C.",
+      "value": "21.196 km"
+    },
+    {
+      "title": "DRAGÓN CHINO",
+      "text": "En la cultura china, el dragón es símbolo de poder, suerte y fuerza vital.",
+      "detail": "A diferencia del dragón occidental, suele ser benevolente y sabio.",
+      "value": "Símbolo imperial"
+    },
+    {
+      "title": "DINASTÍAS",
+      "text": "La historia china abarca dinastías que moldearon arte, ciencia y gobierno.",
+      "detail": "La dinastía Qin unificó gran parte del territorio en el siglo III a.C.",
+      "value": "Milenios"
+    },
+    {
+      "title": "PATRIMONIO MUNDIAL",
+      "text": "La Gran Muralla fue declarada Patrimonio de la Humanidad por la UNESCO en 1987.",
+      "detail": "Es una de las obras arquitectónicas más emblemáticas del planeta.",
+      "value": "UNESCO 1987"
+    }
+  ],
+  "boss": {
+    "name": "LONG, DRAGÓN IMPERIAL",
+    "creature": "leviathan",
+    "color": "#ff6633",
+    "lore": "Dragón celestial que recorre la muralla protegiendo el imperio milenario.",
+    "weakPoints": 3,
+    "hpPerPoint": 1
+  }
+}

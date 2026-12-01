@@ -1,0 +1,49 @@
+{
+  "name": "41. Duat de Anubis // Juicio Eterno",
+  "radius": 14,
+  "hudTitle": "MUNDO 41: DUAT",
+  "actionLabel": "[E] ENTRAR AL DUAT",
+  "returnText": "VOLVIENDO AL DESIERTO...",
+  "outsideText": "DUAT · reino de los muertos egipcio. <b>[E]</b> para enfrentar el juicio.",
+  "surfaceText": "DUAT DE ANUBIS · camina entre tumbas y jeroglíficos luminosos · <b>CLIC</b> dispara al boss",
+  "palette": {
+    "background": "#060a0a",
+    "surface": "#4a5a50",
+    "secondary": "#66ffcc",
+    "interior": "#0a1412"
+  },
+  "facts": [
+    {
+      "title": "ANUBIS",
+      "text": "Anubis era el dios egipcio de la momificación y guía de las almas.",
+      "detail": "Era representado con cabeza de chacal y presidía rituales funerarios.",
+      "value": "Guía de almas"
+    },
+    {
+      "title": "EL JUICIO DEL CORAZÓN",
+      "text": "El corazón del difunto era pesado contra la pluma de Maat, diosa de la verdad.",
+      "detail": "Si el corazón era más pesado, Ammit lo devoraba; si no, el alma seguía a Osiris.",
+      "value": "Ritual clave"
+    },
+    {
+      "title": "MOMIFICACIÓN",
+      "text": "Los egipcios desarrollaron técnicas complejas para preservar los cuerpos.",
+      "detail": "Creían que conservar el cuerpo era esencial para la vida después de la muerte.",
+      "value": "Tradición sagrada"
+    },
+    {
+      "title": "VALLE DE LOS REYES",
+      "text": "Faraones del Nuevo Reino fueron enterrados en tumbas excavadas en roca.",
+      "detail": "La tumba de Tutankamón fue descubierta casi intacta en 1922.",
+      "value": "1922"
+    }
+  ],
+  "boss": {
+    "name": "AMMIT LA DEVORADORA",
+    "creature": "cerberus",
+    "color": "#ff4466",
+    "lore": "Bestia que devora los corazones indignos en el juicio de Osiris.",
+    "weakPoints": 3,
+    "hpPerPoint": 1
+  }
+}

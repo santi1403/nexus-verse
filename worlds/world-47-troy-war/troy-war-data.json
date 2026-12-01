@@ -1,0 +1,49 @@
+{
+  "name": "47. Troya // Guerra de Héroes",
+  "radius": 14,
+  "hudTitle": "MUNDO 47: TROY",
+  "actionLabel": "[E] ENTRAR A TROYA",
+  "returnText": "VOLVIENDO A LAS MURALLAS...",
+  "outsideText": "TROYA · ciudad legendaria del gran asedio. <b>[E]</b> para entrar a la batalla.",
+  "surfaceText": "TROYA · camina entre murallas, fuego y bronce · <b>CLIC</b> dispara al boss",
+  "palette": {
+    "background": "#100804",
+    "surface": "#8a7050",
+    "secondary": "#ffaa44",
+    "interior": "#1a1008"
+  },
+  "facts": [
+    {
+      "title": "LA ILÍADA",
+      "text": "La Ilíada de Homero narra episodios de la Guerra de Troya entre griegos y troyanos.",
+      "detail": "Es una de las obras fundamentales de la literatura occidental.",
+      "value": "Siglo VIII a.C."
+    },
+    {
+      "title": "CABALLO DE TROYA",
+      "text": "El caballo de madera fue el ardid que permitió a los griegos entrar a la ciudad.",
+      "detail": "Hoy \"caballo de Troya\" también nombra un tipo de malware informático.",
+      "value": "Estrategia legendaria"
+    },
+    {
+      "title": "TROYA REAL",
+      "text": "El sitio arqueológico de Hisarlik en Turquía se identifica con la Troya histórica.",
+      "detail": "Las excavaciones muestran múltiples capas de ciudades construidas a lo largo de milenios.",
+      "value": "Turquía"
+    },
+    {
+      "title": "HÉROES Y DIOSES",
+      "text": "El mito mezcla héroes como Aquiles y Héctor con intervención de dioses olímpicos.",
+      "detail": "Refleja valores griegos sobre honor, gloria, destino y mortalidad.",
+      "value": "Épica"
+    }
+  ],
+  "boss": {
+    "name": "AQUILES SOMBRA",
+    "creature": "talos",
+    "color": "#ffaa44",
+    "lore": "Guerrero invencible cuya ira sacudió los muros de Troya.",
+    "weakPoints": 3,
+    "hpPerPoint": 1
+  }
+}

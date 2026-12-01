@@ -1,0 +1,49 @@
+{
+  "name": "32. Asgard de Thor // Reino del Trueno",
+  "radius": 14,
+  "hudTitle": "MUNDO 32: ASGARD",
+  "actionLabel": "[E] CRUZAR EL BIFRÖST",
+  "returnText": "VOLVIENDO AL BIFRÖST...",
+  "outsideText": "ASGARD · reino de los Æsir. <b>[E]</b> para cruzar el Bifröst.",
+  "surfaceText": "ASGARD · camina por el puente arcoíris bajo tormentas de trueno · <b>CLIC</b> dispara al boss",
+  "palette": {
+    "background": "#040810",
+    "surface": "#8ca0b8",
+    "secondary": "#66ccff",
+    "interior": "#081828"
+  },
+  "facts": [
+    {
+      "title": "THOR Y MJÖLNIR",
+      "text": "Thor es el dios nórdico del trueno, protector de dioses y humanos.",
+      "detail": "Su martillo Mjölnir siempre regresaba a su mano y podía invocar tormentas.",
+      "value": "Dios del trueno"
+    },
+    {
+      "title": "YGGDRASIL",
+      "text": "El fresno cósmico que conecta los nueve mundos de la mitología nórdica.",
+      "detail": "Asgard, Midgard, Jötunheim y otros reinos cuelgan de sus ramas y raíces.",
+      "value": "9 mundos"
+    },
+    {
+      "title": "EL RAGNARÖK",
+      "text": "La profecía del fin del mundo donde dioses y gigantes se enfrentan en batalla final.",
+      "detail": "Tras la destrucción, el mundo renace y una nueva generación de dioses lo habita.",
+      "value": "Fin y renacer"
+    },
+    {
+      "title": "VIKINGOS REALES",
+      "text": "Los vikingos fueron navegantes escandinavos entre los siglos VIII y XI.",
+      "detail": "Sus mitos influyeron en literatura, arte y cultura popular moderna.",
+      "value": "793-1066 d.C."
+    }
+  ],
+  "boss": {
+    "name": "JÖRMUNGANDR",
+    "creature": "leviathan",
+    "color": "#66ffcc",
+    "lore": "La serpiente de Midgard, tan grande que rodea el mundo entero.",
+    "weakPoints": 3,
+    "hpPerPoint": 1
+  }
+}

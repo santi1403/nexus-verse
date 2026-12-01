@@ -39,7 +39,28 @@ const ACHIEVEMENTS = [
     { id: 'saturn-rings', name: 'VIAJERO DE ANILLOS', description: 'Descender en Saturno', icon: '♄' },
     { id: 'uranus-ice', name: 'GIGANTE INCLINADO', description: 'Descender en Urano', icon: '♅' },
     { id: 'neptune-winds', name: 'ULTIMA FRONTERA', description: 'Descender en Neptuno', icon: '♆' },
-    { id: 'all-29', name: 'SISTEMA SOLAR COMPLETO', description: 'Visitar los 29 universos', icon: '🏅' }
+    { id: 'all-29', name: 'SISTEMA SOLAR COMPLETO', description: 'Visitar los 29 universos', icon: '🏅' },
+    { id: 'zeus-olympus', name: 'RAYO DE ZEUS', description: 'Explorar el Olimpo de Zeus', icon: '⚡' },
+    { id: 'ra-sun', name: 'SOL DE RA', description: 'Explorar el Egipto de Ra', icon: '☀️' },
+    { id: 'thor-asgard', name: 'TRUENO DE THOR', description: 'Explorar Asgard', icon: '🔨' },
+    { id: 'mictlan-underworld', name: 'CAMINANTE DEL MICTLÁN', description: 'Explorar el Mictlán azteca', icon: '💀' },
+    { id: 'fuji-spirit', name: 'ESPÍRITU DEL FUJI', description: 'Explorar el Japón feudal', icon: '🌸' },
+    { id: 'rome-mars-god', name: 'LEGIÓN DE MARTE', description: 'Explorar la Roma imperial', icon: '🛡️' },
+    { id: 'atlantis-lost', name: 'ATLANTE', description: 'Explorar Atlántida', icon: '🔱' },
+    { id: 'amazon-guardian', name: 'GUARDIÁN AMAZÓNICO', description: 'Explorar el Amazonas', icon: '🌿' },
+    { id: 'indra-sky', name: 'CIELO DE INDRA', description: 'Explorar el Vimana de Indra', icon: '🪔' },
+    { id: 'great-wall-dragon', name: 'DRAGÓN DE PIEDRA', description: 'Explorar la Gran Muralla', icon: '🐉' },
+    { id: 'valhalla-honor', name: 'EINHERJAR', description: 'Explorar el Valhalla', icon: '⚔️' },
+    { id: 'anubis-judge', name: 'JUICIO DE ANUBIS', description: 'Explorar el Duat', icon: '⚖️' },
+    { id: 'machu-picchu-sun', name: 'HIJO DEL SOL', description: 'Explorar Machu Picchu', icon: '⛰️' },
+    { id: 'oshun-gold', name: 'ORO DE OSHUN', description: 'Explorar el río de Oshun', icon: '✨' },
+    { id: 'pompeii-ash', name: 'CENIZA DE POMPEYA', description: 'Explorar Pompeya', icon: '🌋' },
+    { id: 'kukulkan-wind', name: 'SERPIENTE EMPLUMADA', description: 'Explorar Kukulkán', icon: '🪶' },
+    { id: 'sedna-ice', name: 'REINA DEL HIELO', description: 'Explorar el Ártico de Sedna', icon: '❄️' },
+    { id: 'troy-hero', name: 'HÉROE DE TROYA', description: 'Explorar Troya', icon: '🏛️' },
+    { id: 'jerusalem-light', name: 'CIUDAD DE LUZ', description: 'Explorar Jerusalén antigua', icon: '🕯️' },
+    { id: 'ragnarok-fire', name: 'CREPÚSCULO', description: 'Explorar el Ragnarök', icon: '🔥' },
+    { id: 'all-49', name: 'MULTIVERSO NEXUS', description: 'Visitar los 49 universos', icon: '🌌' },
 ];
 
 const WORLD_ACHIEVEMENTS = {
@@ -49,7 +70,11 @@ const WORLD_ACHIEVEMENTS = {
     15: 'storm-chaser', 16: 'toybox', 17: 'chrononaut', 18: 'zero-g',
     19: 'biologist', 20: 'nomad', 21: 'nexus-core',
     22: 'mercury-core', 23: 'venus-clouds', 24: 'earth-biosphere', 25: 'mars-colony',
-    26: 'jupiter-storm', 27: 'saturn-rings', 28: 'uranus-ice', 29: 'neptune-winds'
+    26: 'jupiter-storm', 27: 'saturn-rings', 28: 'uranus-ice', 29: 'neptune-winds',
+    30: 'zeus-olympus', 31: 'ra-sun', 32: 'thor-asgard', 33: 'mictlan-underworld', 34: 'fuji-spirit',
+    35: 'rome-mars-god', 36: 'atlantis-lost', 37: 'amazon-guardian', 38: 'indra-sky', 39: 'great-wall-dragon',
+    40: 'valhalla-honor', 41: 'anubis-judge', 42: 'machu-picchu-sun', 43: 'oshun-gold', 44: 'pompeii-ash',
+    45: 'kukulkan-wind', 46: 'sedna-ice', 47: 'troy-hero', 48: 'jerusalem-light', 49: 'ragnarok-fire'
 };
 
 export class NEXUSProfile {
@@ -133,6 +158,7 @@ export class NEXUSProfile {
         if (this.state.visited.length >= 10) this.unlock('all-worlds');
         if (this.state.visited.length >= 21) this.unlock('all-21');
         if (this.state.visited.length >= 29) this.unlock('all-29');
+        if (this.state.visited.length >= 49) this.unlock('all-49');
         this.save();
     }
 

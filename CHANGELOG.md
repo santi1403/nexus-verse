@@ -1,5 +1,12 @@
 # Changelog — NEXUS-VERSE
 
+## 1.6.0 (2026-12-02)
+
+### Añadido
+- 20 nuevos universos jugables (30–49): mitología y vida real/historia — Olimpo de Zeus, Egipto de Ra, Asgard de Thor, Mictlán, Monte Fuji feudal, Roma de Marte, Atlántida, Amazonas, Vimana de Indra, Gran Muralla, Valhalla, Duat de Anubis, Machu Picchu, Río de Oshun, Pompeya, Kukulkán, Ártico de Sedna, Troya, Jerusalén antigua y Ragnarök.
+- Cada mundo incluye: entrada, superficie caminable con astronauta, 4 balizas de datos, boss gigante mitológico con 3 puntos débiles disparables, misión, logro y portal.
+- PlanetDive generalizado con textos configurables para reinos no planetarios.
+
 ## 1.5.0 (2026-12-02)
 
 ### Añadido

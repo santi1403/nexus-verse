@@ -1,0 +1,49 @@
+{
+  "name": "38. Vimana de Indra // Cielo Hindú",
+  "radius": 14,
+  "hudTitle": "MUNDO 38: INDRA",
+  "actionLabel": "[E] ASCENDER AL VIMANA",
+  "returnText": "VOLVIENDO A LAS NUBES...",
+  "outsideText": "VIMANA DE INDRA · palacio celestial de los devas. <b>[E]</b> para ascender.",
+  "surfaceText": "CIELO DE INDRA · camina entre templos flotantes y energía cósmica · <b>CLIC</b> dispara al boss",
+  "palette": {
+    "background": "#100818",
+    "surface": "#7a5a4a",
+    "secondary": "#ffcc44",
+    "interior": "#1a1020"
+  },
+  "facts": [
+    {
+      "title": "INDRA, REY DE LOS DEVAS",
+      "text": "Indra es el dios védico del rayo, la lluvia y la guerra en la tradición hindú.",
+      "detail": "Su arma Vajra representa poder indestructible y claridad espiritual.",
+      "value": "Dios védico"
+    },
+    {
+      "title": "VRITRA Y LAS AGUAS",
+      "text": "El mito cuenta que Indra derrotó a Vritra para liberar las aguas del mundo.",
+      "detail": "Este relato simboliza el triunfo del orden sobre el caos.",
+      "value": "Mito cósmico"
+    },
+    {
+      "title": "MAHABHARATA",
+      "text": "El Mahabharata es una de las epopeyas más largas del mundo.",
+      "detail": "Contiene el Bhagavad Gita, texto fundamental de la filosofía hindú.",
+      "value": "~200.000 versos"
+    },
+    {
+      "title": "TEMPLOS DE INDIA",
+      "text": "La arquitectura de templos hindúes refleja cosmología, arte y devoción.",
+      "detail": "Templos como Khajuraho y Madurai muestran siglos de tradición artística.",
+      "value": "Milenaria"
+    }
+  ],
+  "boss": {
+    "name": "VRITRA EL DRAGÓN",
+    "creature": "typhon",
+    "color": "#ff9944",
+    "lore": "Asura dragón que bloqueó las aguas del mundo hasta ser vencido por Indra.",
+    "weakPoints": 3,
+    "hpPerPoint": 1
+  }
+}

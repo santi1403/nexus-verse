@@ -1,0 +1,49 @@
+{
+  "name": "45. Kukulkán // Pirámide del Viento",
+  "radius": 14,
+  "hudTitle": "MUNDO 45: KUKULKAN",
+  "actionLabel": "[E] ASCENDER A LA PIRÁMIDE",
+  "returnText": "VOLVIENDO A LA SELVA...",
+  "outsideText": "KUKULKÁN · pirámide maya de la serpiente emplumada. <b>[E]</b> para ascender.",
+  "surfaceText": "TEMPLO DE KUKULKÁN · camina entre pirámides y selva maya · <b>CLIC</b> dispara al boss",
+  "palette": {
+    "background": "#06100a",
+    "surface": "#5a7050",
+    "secondary": "#66ffaa",
+    "interior": "#0c1a10"
+  },
+  "facts": [
+    {
+      "title": "CHICHÉN ITZÁ",
+      "text": "La pirámide de Kukulkán es el centro de la ciudad maya de Chichén Itzá.",
+      "detail": "Durante los equinoccios, la luz crea la ilusión de una serpiente descendiendo.",
+      "value": "Equinoccio"
+    },
+    {
+      "title": "SERPIENTE EMPLUMADA",
+      "text": "Kukulkán/Quetzalcóatl era una deidad asociada al viento, conocimiento y agua.",
+      "detail": "Su culto se extendió por Mesoamérica en distintas culturas.",
+      "value": "Deidad maya"
+    },
+    {
+      "title": "CALENDARIO MAYA",
+      "text": "Los mayas desarrollaron calendarios precisos y un avanzado sistema matemático.",
+      "detail": "Usaban el concepto de cero siglos antes que muchas otras civilizaciones.",
+      "value": "Matemática avanzada"
+    },
+    {
+      "title": "ASTRONOMÍA MAYA",
+      "text": "Los mayas observaron con precisión los ciclos de Venus, el Sol y la Luna.",
+      "detail": "Sus observatorios y templos estaban alineados con eventos astronómicos.",
+      "value": "Astrónomos"
+    }
+  ],
+  "boss": {
+    "name": "QUETZALCÓATL SOMBRA",
+    "creature": "leviathan",
+    "color": "#55ff99",
+    "lore": "Serpiente emplumada ancestral que despierta en los equinoccios.",
+    "weakPoints": 3,
+    "hpPerPoint": 1
+  }
+}

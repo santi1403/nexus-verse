@@ -1,0 +1,49 @@
+{
+  "name": "37. Amazonas // Pulmón del Mundo",
+  "radius": 14,
+  "hudTitle": "MUNDO 37: AMAZON",
+  "actionLabel": "[E] ENTRAR A LA SELVA",
+  "returnText": "VOLVIENDO AL DOSSEL...",
+  "outsideText": "AMAZONAS · el bosque tropical más grande del planeta. <b>[E]</b> para adentrarte.",
+  "surfaceText": "SELVA AMAZÓNICA · camina entre raíces gigantes y ríos · <b>CLIC</b> dispara al boss",
+  "palette": {
+    "background": "#041008",
+    "surface": "#2a5a30",
+    "secondary": "#44ff88",
+    "interior": "#081a0c"
+  },
+  "facts": [
+    {
+      "title": "BIODIVERSIDAD",
+      "text": "La Amazonía alberga alrededor del 10% de las especies conocidas del mundo.",
+      "detail": "Miles de especies de plantas, insectos y animales aún no han sido descritas.",
+      "value": "~10% especies"
+    },
+    {
+      "title": "RÍO AMAZONAS",
+      "text": "El Amazonas es uno de los ríos más largos y el más caudaloso del planeta.",
+      "detail": "Descarga más agua que los siguientes siete ríos más grandes juntos.",
+      "value": "~6.400 km"
+    },
+    {
+      "title": "PUEBLOS INDÍGENAS",
+      "text": "Cientos de pueblos indígenas viven en la Amazonía, con lenguas y culturas propias.",
+      "detail": "Sus conocimientos tradicionales son clave para la conservación del bosque.",
+      "value": "400+ pueblos"
+    },
+    {
+      "title": "CLIMA GLOBAL",
+      "text": "La selva almacena enormes cantidades de carbono y regula patrones de lluvia.",
+      "detail": "Su protección es fundamental para la estabilidad climática del planeta.",
+      "value": "Carbono vital"
+    }
+  ],
+  "boss": {
+    "name": "MAPINGUARI",
+    "creature": "ymir",
+    "color": "#66ff66",
+    "lore": "Criatura legendaria de la Amazonía, guardián furioso de la selva.",
+    "weakPoints": 3,
+    "hpPerPoint": 1
+  }
+}

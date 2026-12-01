@@ -1,0 +1,49 @@
+{
+  "name": "35. Roma de Marte // Imperio Eterno",
+  "radius": 14,
+  "hudTitle": "MUNDO 35: ROME",
+  "actionLabel": "[E] ENTRAR AL COLISEO",
+  "returnText": "VOLVIENDO A ROMA...",
+  "outsideText": "ROMA IMPERIAL · bajo la mirada de Marte, dios de la guerra. <b>[E]</b> para entrar.",
+  "surfaceText": "COLISEO DE MARTE · camina por la arena imperial · <b>CLIC</b> dispara al boss",
+  "palette": {
+    "background": "#120804",
+    "surface": "#b09070",
+    "secondary": "#ff6644",
+    "interior": "#2a1208"
+  },
+  "facts": [
+    {
+      "title": "MARTE, DIOS DE LA GUERRA",
+      "text": "Marte era uno de los dioses más importantes de Roma, padre mítico de Rómulo y Remo.",
+      "detail": "A diferencia de Ares griego, Marte también era protector de la agricultura y el pueblo.",
+      "value": "Dios romano"
+    },
+    {
+      "title": "EL COLISEO",
+      "text": "El Anfiteatro Flavio podía albergar entre 50.000 y 80.000 espectadores.",
+      "detail": "Fue inaugurado en el año 80 d.C. con juegos que duraron 100 días.",
+      "value": "80 d.C."
+    },
+    {
+      "title": "IMPERIO ROMANO",
+      "text": "En su máxima extensión bajo Trajano, Roma gobernó unos 5 millones de km².",
+      "detail": "Su legado incluye derecho, ingeniería, idioma y arquitectura.",
+      "value": "117 d.C."
+    },
+    {
+      "title": "VÍAS ROMANAS",
+      "text": "Roma construyó más de 80.000 km de calzadas para conectar el imperio.",
+      "detail": "Algunas vías romanas siguen siendo base de carreteras modernas.",
+      "value": "80.000 km"
+    }
+  ],
+  "boss": {
+    "name": "MINOTAURO DE MARTE",
+    "creature": "cerberus",
+    "color": "#cc4422",
+    "lore": "Bestia colosal del laberinto, invocada en la arena del dios de la guerra.",
+    "weakPoints": 3,
+    "hpPerPoint": 1
+  }
+}

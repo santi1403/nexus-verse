@@ -1,0 +1,49 @@
+{
+  "name": "43. Río de Oshun // Oro Yoruba",
+  "radius": 14,
+  "hudTitle": "MUNDO 43: OSHUN",
+  "actionLabel": "[E] ENTRAR AL RÍO SAGRADO",
+  "returnText": "VOLVIENDO A LA ORILLA...",
+  "outsideText": "RÍO DE OSHUN · divinidad yoruba del amor y las aguas dulces. <b>[E]</b> para entrar.",
+  "surfaceText": "REINO DE OSHUN · camina junto al río dorado · <b>CLIC</b> dispara al boss",
+  "palette": {
+    "background": "#0a0c08",
+    "surface": "#6a8050",
+    "secondary": "#ffcc33",
+    "interior": "#141808"
+  },
+  "facts": [
+    {
+      "title": "OSHUN",
+      "text": "Oshun es una orisha yoruba asociada al amor, la fertilidad, los ríos y la dulzura.",
+      "detail": "Es venerada en Nigeria, Benín y en diásporas afroamericanas.",
+      "value": "Orisha"
+    },
+    {
+      "title": "RÍO OSUN",
+      "text": "El río Osun en Nigeria es considerado sagrado y alberga el bosque de Osun-Osogbo.",
+      "detail": "El bosque sagrado es Patrimonio de la Humanidad por la UNESCO.",
+      "value": "UNESCO 2005"
+    },
+    {
+      "title": "TRADICIÓN YORUBA",
+      "text": "La religión yoruba tiene un panteón rico de orishas y una profunda filosofía.",
+      "detail": "Su influencia se extiende a religiones como la santería y el candomblé.",
+      "value": "Tradición viva"
+    },
+    {
+      "title": "ARTE Y CULTURA",
+      "text": "El arte yoruba es famoso por sus esculturas de bronce y terracota de Ifé.",
+      "detail": "Las cabezas de Ifé son obras maestras de la escultura africana.",
+      "value": "Siglos XII-XV"
+    }
+  ],
+  "boss": {
+    "name": "AJOGUN DE LA SEQUÍA",
+    "creature": "typhon",
+    "color": "#cc8844",
+    "lore": "Fuerza oscura que amenaza las aguas dulces del reino de Oshun.",
+    "weakPoints": 3,
+    "hpPerPoint": 1
+  }
+}

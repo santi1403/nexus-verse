@@ -1,0 +1,49 @@
+{
+  "name": "44. Pompeya // Furia del Vesubio",
+  "radius": 14,
+  "hudTitle": "MUNDO 44: POMPEII",
+  "actionLabel": "[E] ENTRAR A POMPEYA",
+  "returnText": "VOLVIENDO A LA CALDERA...",
+  "outsideText": "POMPEYA · ciudad romana congelada por el Vesubio. <b>[E]</b> para explorar.",
+  "surfaceText": "POMPEYA · camina entre ruinas y ceniza volcánica · <b>CLIC</b> dispara al boss",
+  "palette": {
+    "background": "#120604",
+    "surface": "#6a5040",
+    "secondary": "#ff6633",
+    "interior": "#2a1008"
+  },
+  "facts": [
+    {
+      "title": "ERUPCIÓN DEL 79 D.C.",
+      "text": "El Vesubio sepultó Pompeya y Herculano bajo ceniza y material piroclástico.",
+      "detail": "La erupción ocurrió el 24 de agosto del año 79 d.C.",
+      "value": "79 d.C."
+    },
+    {
+      "title": "CIUDAD CONGELADA",
+      "text": "Las cenizas preservaron edificios, objetos y moldes de víctimas.",
+      "detail": "Pompeya ofrece una instantánea única de la vida romana cotidiana.",
+      "value": "Patrimonio UNESCO"
+    },
+    {
+      "title": "PLINIO EL JOVEN",
+      "text": "Su relato de la erupción es una de las primeras descripciones científicas de un volcán.",
+      "detail": "Las erupciones de tipo pliniano llevan su nombre.",
+      "value": "Testigo histórico"
+    },
+    {
+      "title": "VESUBIO ACTIVO",
+      "text": "El Vesubio sigue siendo un volcán activo vigilado de cerca.",
+      "detail": "Es uno de los volcanes más peligrosos por la población cercana a Nápoles.",
+      "value": "Activo"
+    }
+  ],
+  "boss": {
+    "name": "VULCANO ENCARNADO",
+    "creature": "talos",
+    "color": "#ff4400",
+    "lore": "Manifestación ardiente del dios del fuego que despertó el Vesubio.",
+    "weakPoints": 3,
+    "hpPerPoint": 1
+  }
+}

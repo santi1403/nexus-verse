@@ -1,0 +1,49 @@
+{
+  "name": "31. Egipto de Ra // Sol Eterno",
+  "radius": 14,
+  "hudTitle": "MUNDO 31: RA",
+  "actionLabel": "[E] ENTRAR AL TEMPLO",
+  "returnText": "VOLVIENDO AL CIELO DORADO...",
+  "outsideText": "EGIPTO DE RA · el sol eterno sobre las dunas doradas. <b>[E]</b> para entrar al templo.",
+  "surfaceText": "TEMPLO DE RA · camina entre obeliscos y jeroglíficos · <b>CLIC</b> dispara al boss",
+  "palette": {
+    "background": "#120a02",
+    "surface": "#d4a24a",
+    "secondary": "#ffcc44",
+    "interior": "#2a1600"
+  },
+  "facts": [
+    {
+      "title": "RA Y EL SOL",
+      "text": "Ra era el dios egipcio del sol, creador del mundo y rey de los dioses.",
+      "detail": "Cada día cruzaba el cielo en su barca solar y cada noche viajaba por el inframundo.",
+      "value": "Dios solar"
+    },
+    {
+      "title": "PIRÁMIDES DE GIZA",
+      "text": "Las pirámides fueron construidas como tumbas monumentales para los faraones.",
+      "detail": "La Gran Pirámide de Keops fue la estructura más alta del mundo por casi 3.800 años.",
+      "value": "~2560 a.C."
+    },
+    {
+      "title": "JEROGLÍFICOS",
+      "text": "La escritura egipcia combinaba signos fonéticos e ideogramas.",
+      "detail": "La Piedra Rosetta permitió descifrar los jeroglíficos en 1822.",
+      "value": "700+ signos"
+    },
+    {
+      "title": "EL NILO",
+      "text": "El río Nilo hizo posible la civilización egipcia con sus inundaciones fértiles.",
+      "detail": "Es el río más largo de África y fue la columna vertebral del Antiguo Egipto.",
+      "value": "6.650 km"
+    }
+  ],
+  "boss": {
+    "name": "APOFIS LA SERPIENTE",
+    "creature": "leviathan",
+    "color": "#ff6600",
+    "lore": "Serpiente del caos que intenta devorar la barca solar de Ra cada noche.",
+    "weakPoints": 3,
+    "hpPerPoint": 1
+  }
+}

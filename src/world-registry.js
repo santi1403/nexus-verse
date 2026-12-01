@@ -4,7 +4,7 @@
  * en un módulo no tumbe el resto de la aplicación.
  */
 // String de versión: se añade a los imports dinámicos para evitar caché de módulos borrados/actualizados.
-export const NEXUS_VERSION = 'nx-2026-12-02-bossfx2';
+export const NEXUS_VERSION = 'nx-2026-12-02-mythic49';
 
 export const WORLDS = [
     {
@@ -340,6 +340,206 @@ export const WORLDS = [
         grade: { tint: '#8fd9ff', saturation: 1.2, contrast: 1.14 },
         hints: [['CLICK / E', 'Aterrizar en Neptuno'], ['WASD', 'Caminar por la superficie'], ['E', 'Leer dato'], ['X', 'Volver a órbita']],
         load: () => import('../worlds/world-29-neptune/neptune-world.js?v=' + NEXUS_VERSION).then(m => m.NeptuneWorld)
+    }
+    ,{
+        id: 30,
+        folder: 'worlds/world-30-olympus-zeus',
+        name: '30. Olimpo de Zeus // Trono del Rayo',
+        badge: 'WORLD 30: OLYMPUS',
+        accent: '#ffd966',
+        grade: { tint: '#ffe8a3', saturation: 1.18, contrast: 1.12 },
+        hints: [['CLICK / E', 'Entrar al reino'], ['WASD', 'Caminar'], ['CLIC', 'Disparar al boss'], ['X', 'Volver']],
+        load: () => import('../worlds/world-30-olympus-zeus/olympus-zeus-world.js?v=' + NEXUS_VERSION).then(m => m.OlympusZeusWorld)
+    }
+    ,{
+        id: 31,
+        folder: 'worlds/world-31-egypt-ra',
+        name: '31. Egipto de Ra // Sol Eterno',
+        badge: 'WORLD 31: RA',
+        accent: '#ffb300',
+        grade: { tint: '#ffd27a', saturation: 1.2, contrast: 1.14 },
+        hints: [['CLICK / E', 'Entrar al reino'], ['WASD', 'Caminar'], ['CLIC', 'Disparar al boss'], ['X', 'Volver']],
+        load: () => import('../worlds/world-31-egypt-ra/egypt-ra-world.js?v=' + NEXUS_VERSION).then(m => m.EgyptRaWorld)
+    }
+    ,{
+        id: 32,
+        folder: 'worlds/world-32-asgard-thor',
+        name: '32. Asgard de Thor // Reino del Trueno',
+        badge: 'WORLD 32: ASGARD',
+        accent: '#66ccff',
+        grade: { tint: '#b0e4ff', saturation: 1.15, contrast: 1.16 },
+        hints: [['CLICK / E', 'Entrar al reino'], ['WASD', 'Caminar'], ['CLIC', 'Disparar al boss'], ['X', 'Volver']],
+        load: () => import('../worlds/world-32-asgard-thor/asgard-thor-world.js?v=' + NEXUS_VERSION).then(m => m.AsgardThorWorld)
+    }
+    ,{
+        id: 33,
+        folder: 'worlds/world-33-mictlan',
+        name: '33. Mictlán // Inframundo Azteca',
+        badge: 'WORLD 33: MICTLÁN',
+        accent: '#ff5533',
+        grade: { tint: '#ff9980', saturation: 1.2, contrast: 1.18 },
+        hints: [['CLICK / E', 'Entrar al reino'], ['WASD', 'Caminar'], ['CLIC', 'Disparar al boss'], ['X', 'Volver']],
+        load: () => import('../worlds/world-33-mictlan/mictlan-world.js?v=' + NEXUS_VERSION).then(m => m.MictlanWorld)
+    }
+    ,{
+        id: 34,
+        folder: 'worlds/world-34-fuji-feudal',
+        name: '34. Monte Fuji // Japón Feudal',
+        badge: 'WORLD 34: FUJI',
+        accent: '#ff88aa',
+        grade: { tint: '#ffd0e0', saturation: 1.15, contrast: 1.08 },
+        hints: [['CLICK / E', 'Entrar al reino'], ['WASD', 'Caminar'], ['CLIC', 'Disparar al boss'], ['X', 'Volver']],
+        load: () => import('../worlds/world-34-fuji-feudal/fuji-feudal-world.js?v=' + NEXUS_VERSION).then(m => m.FujiFeudalWorld)
+    }
+    ,{
+        id: 35,
+        folder: 'worlds/world-35-rome-mars',
+        name: '35. Roma de Marte // Imperio Eterno',
+        badge: 'WORLD 35: ROME',
+        accent: '#ff6644',
+        grade: { tint: '#ffb090', saturation: 1.15, contrast: 1.14 },
+        hints: [['CLICK / E', 'Entrar al reino'], ['WASD', 'Caminar'], ['CLIC', 'Disparar al boss'], ['X', 'Volver']],
+        load: () => import('../worlds/world-35-rome-mars/rome-mars-world.js?v=' + NEXUS_VERSION).then(m => m.RomeMarsWorld)
+    }
+    ,{
+        id: 36,
+        folder: 'worlds/world-36-atlantis',
+        name: '36. Atlántida // Reino Sumergido',
+        badge: 'WORLD 36: ATLANTIS',
+        accent: '#44ddff',
+        grade: { tint: '#90e8ff', saturation: 1.2, contrast: 1.1 },
+        hints: [['CLICK / E', 'Entrar al reino'], ['WASD', 'Caminar'], ['CLIC', 'Disparar al boss'], ['X', 'Volver']],
+        load: () => import('../worlds/world-36-atlantis/atlantis-world.js?v=' + NEXUS_VERSION).then(m => m.AtlantisWorld)
+    }
+    ,{
+        id: 37,
+        folder: 'worlds/world-37-amazon-jungle',
+        name: '37. Amazonas // Pulmón del Mundo',
+        badge: 'WORLD 37: AMAZON',
+        accent: '#44ff88',
+        grade: { tint: '#90ffb8', saturation: 1.22, contrast: 1.08 },
+        hints: [['CLICK / E', 'Entrar al reino'], ['WASD', 'Caminar'], ['CLIC', 'Disparar al boss'], ['X', 'Volver']],
+        load: () => import('../worlds/world-37-amazon-jungle/amazon-jungle-world.js?v=' + NEXUS_VERSION).then(m => m.AmazonJungleWorld)
+    }
+    ,{
+        id: 38,
+        folder: 'worlds/world-38-indra-vimana',
+        name: '38. Vimana de Indra // Cielo Hindú',
+        badge: 'WORLD 38: INDRA',
+        accent: '#ffcc44',
+        grade: { tint: '#ffe79a', saturation: 1.18, contrast: 1.12 },
+        hints: [['CLICK / E', 'Entrar al reino'], ['WASD', 'Caminar'], ['CLIC', 'Disparar al boss'], ['X', 'Volver']],
+        load: () => import('../worlds/world-38-indra-vimana/indra-vimana-world.js?v=' + NEXUS_VERSION).then(m => m.IndraVimanaWorld)
+    }
+    ,{
+        id: 39,
+        folder: 'worlds/world-39-great-wall',
+        name: '39. Gran Muralla // Dragón de Piedra',
+        badge: 'WORLD 39: GREAT WALL',
+        accent: '#ff8844',
+        grade: { tint: '#ffc898', saturation: 1.12, contrast: 1.12 },
+        hints: [['CLICK / E', 'Entrar al reino'], ['WASD', 'Caminar'], ['CLIC', 'Disparar al boss'], ['X', 'Volver']],
+        load: () => import('../worlds/world-39-great-wall/great-wall-world.js?v=' + NEXUS_VERSION).then(m => m.GreatWallWorld)
+    }
+    ,{
+        id: 40,
+        folder: 'worlds/world-40-valhalla',
+        name: '40. Valhalla // Salón de los Caídos',
+        badge: 'WORLD 40: VALHALLA',
+        accent: '#ffdd88',
+        grade: { tint: '#ffeab0', saturation: 1.12, contrast: 1.1 },
+        hints: [['CLICK / E', 'Entrar al reino'], ['WASD', 'Caminar'], ['CLIC', 'Disparar al boss'], ['X', 'Volver']],
+        load: () => import('../worlds/world-40-valhalla/valhalla-world.js?v=' + NEXUS_VERSION).then(m => m.ValhallaWorld)
+    }
+    ,{
+        id: 41,
+        folder: 'worlds/world-41-anubis-duat',
+        name: '41. Duat de Anubis // Juicio Eterno',
+        badge: 'WORLD 41: DUAT',
+        accent: '#66ffcc',
+        grade: { tint: '#a8ffe0', saturation: 1.15, contrast: 1.15 },
+        hints: [['CLICK / E', 'Entrar al reino'], ['WASD', 'Caminar'], ['CLIC', 'Disparar al boss'], ['X', 'Volver']],
+        load: () => import('../worlds/world-41-anubis-duat/anubis-duat-world.js?v=' + NEXUS_VERSION).then(m => m.AnubisDuatWorld)
+    }
+    ,{
+        id: 42,
+        folder: 'worlds/world-42-machu-picchu',
+        name: '42. Machu Picchu // Ciudad del Sol',
+        badge: 'WORLD 42: MACHU PICCHU',
+        accent: '#88dd66',
+        grade: { tint: '#c0f0a0', saturation: 1.15, contrast: 1.1 },
+        hints: [['CLICK / E', 'Entrar al reino'], ['WASD', 'Caminar'], ['CLIC', 'Disparar al boss'], ['X', 'Volver']],
+        load: () => import('../worlds/world-42-machu-picchu/machu-picchu-world.js?v=' + NEXUS_VERSION).then(m => m.MachuPicchuWorld)
+    }
+    ,{
+        id: 43,
+        folder: 'worlds/world-43-oshun-river',
+        name: '43. Río de Oshun // Oro Yoruba',
+        badge: 'WORLD 43: OSHUN',
+        accent: '#ffcc33',
+        grade: { tint: '#ffe680', saturation: 1.22, contrast: 1.08 },
+        hints: [['CLICK / E', 'Entrar al reino'], ['WASD', 'Caminar'], ['CLIC', 'Disparar al boss'], ['X', 'Volver']],
+        load: () => import('../worlds/world-43-oshun-river/oshun-river-world.js?v=' + NEXUS_VERSION).then(m => m.OshunRiverWorld)
+    }
+    ,{
+        id: 44,
+        folder: 'worlds/world-44-pompeii-vesuvius',
+        name: '44. Pompeya // Furia del Vesubio',
+        badge: 'WORLD 44: POMPEII',
+        accent: '#ff6633',
+        grade: { tint: '#ffb090', saturation: 1.18, contrast: 1.16 },
+        hints: [['CLICK / E', 'Entrar al reino'], ['WASD', 'Caminar'], ['CLIC', 'Disparar al boss'], ['X', 'Volver']],
+        load: () => import('../worlds/world-44-pompeii-vesuvius/pompeii-vesuvius-world.js?v=' + NEXUS_VERSION).then(m => m.PompeiiVesuviusWorld)
+    }
+    ,{
+        id: 45,
+        folder: 'worlds/world-45-kukulkan-pyramid',
+        name: '45. Kukulkán // Pirámide del Viento',
+        badge: 'WORLD 45: KUKULKAN',
+        accent: '#66ffaa',
+        grade: { tint: '#b0ffd0', saturation: 1.18, contrast: 1.12 },
+        hints: [['CLICK / E', 'Entrar al reino'], ['WASD', 'Caminar'], ['CLIC', 'Disparar al boss'], ['X', 'Volver']],
+        load: () => import('../worlds/world-45-kukulkan-pyramid/kukulkan-pyramid-world.js?v=' + NEXUS_VERSION).then(m => m.KukulkanPyramidWorld)
+    }
+    ,{
+        id: 46,
+        folder: 'worlds/world-46-sedna-arctic',
+        name: '46. Ártico de Sedna // Reina del Hielo',
+        badge: 'WORLD 46: SEDNA',
+        accent: '#88ddff',
+        grade: { tint: '#b8eeff', saturation: 1.1, contrast: 1.14 },
+        hints: [['CLICK / E', 'Entrar al reino'], ['WASD', 'Caminar'], ['CLIC', 'Disparar al boss'], ['X', 'Volver']],
+        load: () => import('../worlds/world-46-sedna-arctic/sedna-arctic-world.js?v=' + NEXUS_VERSION).then(m => m.SednaArcticWorld)
+    }
+    ,{
+        id: 47,
+        folder: 'worlds/world-47-troy-war',
+        name: '47. Troya // Guerra de Héroes',
+        badge: 'WORLD 47: TROY',
+        accent: '#ffaa44',
+        grade: { tint: '#ffd0a0', saturation: 1.15, contrast: 1.15 },
+        hints: [['CLICK / E', 'Entrar al reino'], ['WASD', 'Caminar'], ['CLIC', 'Disparar al boss'], ['X', 'Volver']],
+        load: () => import('../worlds/world-47-troy-war/troy-war-world.js?v=' + NEXUS_VERSION).then(m => m.TroyWarWorld)
+    }
+    ,{
+        id: 48,
+        folder: 'worlds/world-48-jerusalem-ancient',
+        name: '48. Jerusalén Antigua // Ciudad de Luz',
+        badge: 'WORLD 48: JERUSALEM',
+        accent: '#ffe088',
+        grade: { tint: '#fff0c0', saturation: 1.1, contrast: 1.1 },
+        hints: [['CLICK / E', 'Entrar al reino'], ['WASD', 'Caminar'], ['CLIC', 'Disparar al boss'], ['X', 'Volver']],
+        load: () => import('../worlds/world-48-jerusalem-ancient/jerusalem-ancient-world.js?v=' + NEXUS_VERSION).then(m => m.JerusalemAncientWorld)
+    }
+    ,{
+        id: 49,
+        folder: 'worlds/world-49-ragnarok',
+        name: '49. Ragnarök // Fin de los Mundos',
+        badge: 'WORLD 49: RAGNAROK',
+        accent: '#ff4422',
+        grade: { tint: '#ff9980', saturation: 1.25, contrast: 1.2 },
+        hints: [['CLICK / E', 'Entrar al reino'], ['WASD', 'Caminar'], ['CLIC', 'Disparar al boss'], ['X', 'Volver']],
+        load: () => import('../worlds/world-49-ragnarok/ragnarok-world.js?v=' + NEXUS_VERSION).then(m => m.RagnarokWorld)
     }
 ];
 

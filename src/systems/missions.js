@@ -31,7 +31,27 @@ const MISSIONS = {
     26: { title: 'EXPLORADOR DE JÚPITER', objective: 'Camina por la superficie y lee 4 datos [E]', target: 4, reward: 100 },
     27: { title: 'ANILLOS DE SATURNO', objective: 'Camina por la superficie y lee 4 datos [E]', target: 4, reward: 100 },
     28: { title: 'CRONÓLOGO DE URANO', objective: 'Camina por la superficie y lee 4 datos [E]', target: 4, reward: 100 },
-    29: { title: 'ULTIMA FRONTERA', objective: 'Camina por la superficie y lee 4 datos [E]', target: 4, reward: 120 }
+    29: { title: 'ULTIMA FRONTERA', objective: 'Camina por la superficie y lee 4 datos [E]', target: 4, reward: 120 },
+    30: { title: 'IRA DE ZEUS', objective: 'Camina y lee 4 datos del Olimpo [E]', target: 4, reward: 120 },
+    31: { title: 'CAMINO DE RA', objective: 'Camina y lee 4 datos de Egipto [E]', target: 4, reward: 120 },
+    32: { title: 'TRUENO DE ASGARD', objective: 'Camina y lee 4 datos de Asgard [E]', target: 4, reward: 120 },
+    33: { title: 'NUEVE NIVELES', objective: 'Camina y lee 4 datos del Mictlán [E]', target: 4, reward: 120 },
+    34: { title: 'ESPÍRITU DEL FUJI', objective: 'Camina y lee 4 datos del Japón feudal [E]', target: 4, reward: 120 },
+    35: { title: 'GLORIA DE ROMA', objective: 'Camina y lee 4 datos de Roma [E]', target: 4, reward: 120 },
+    36: { title: 'SECRETOS DE ATLÁNTIDA', objective: 'Camina y lee 4 datos de Atlántida [E]', target: 4, reward: 120 },
+    37: { title: 'GUARDIÁN DEL AMAZONAS', objective: 'Camina y lee 4 datos del Amazonas [E]', target: 4, reward: 120 },
+    38: { title: 'RAYO DE INDRA', objective: 'Camina y lee 4 datos del Vimana [E]', target: 4, reward: 120 },
+    39: { title: 'MARCHA DE LA MURALLA', objective: 'Camina y lee 4 datos de la Gran Muralla [E]', target: 4, reward: 120 },
+    40: { title: 'HONOR DEL VALHALLA', objective: 'Camina y lee 4 datos del Valhalla [E]', target: 4, reward: 120 },
+    41: { title: 'JUICIO DE ANUBIS', objective: 'Camina y lee 4 datos del Duat [E]', target: 4, reward: 120 },
+    42: { title: 'SOL DE MACHU PICCHU', objective: 'Camina y lee 4 datos de Machu Picchu [E]', target: 4, reward: 120 },
+    43: { title: 'AGUAS DE OSHUN', objective: 'Camina y lee 4 datos del río Oshun [E]', target: 4, reward: 120 },
+    44: { title: 'CENIZA DE POMPEYA', objective: 'Camina y lee 4 datos de Pompeya [E]', target: 4, reward: 120 },
+    45: { title: 'VIENTO DE KUKULKÁN', objective: 'Camina y lee 4 datos de Kukulkán [E]', target: 4, reward: 120 },
+    46: { title: 'HIELO DE SEDNA', objective: 'Camina y lee 4 datos del Ártico [E]', target: 4, reward: 120 },
+    47: { title: 'HÉROE DE TROYA', objective: 'Camina y lee 4 datos de Troya [E]', target: 4, reward: 120 },
+    48: { title: 'LUZ DE JERUSALÉN', objective: 'Camina y lee 4 datos de Jerusalén [E]', target: 4, reward: 120 },
+    49: { title: 'CREPÚSCULO FINAL', objective: 'Camina y lee 4 datos del Ragnarök [E]', target: 4, reward: 150 },
 };
 
 export class MissionSystem {

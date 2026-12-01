@@ -1,0 +1,49 @@
+{
+  "name": "30. Olimpo de Zeus // Trono del Rayo",
+  "radius": 14,
+  "hudTitle": "MUNDO 30: OLYMPUS",
+  "actionLabel": "[E] DESCENDER AL OLIMPO",
+  "returnText": "ASCENDIENDO AL CIELO...",
+  "outsideText": "OLIMPO · reino de los dioses griegos. <b>[E]</b> para descender al monte sagrado.",
+  "surfaceText": "MONTE OLIMPO · camina entre templos de mármol y rayos · <b>CLIC</b> dispara al boss",
+  "palette": {
+    "background": "#0a0818",
+    "surface": "#d8c9a0",
+    "secondary": "#ffd966",
+    "interior": "#1a1408"
+  },
+  "facts": [
+    {
+      "title": "ZEUS, REY DE LOS DIOSES",
+      "text": "Zeus gobernaba el cielo y el rayo desde el Monte Olimpo, la montaña más alta de Grecia.",
+      "detail": "En la mitología griega, el Olimpo era el hogar de los doce dioses olímpicos.",
+      "value": "2.917 m"
+    },
+    {
+      "title": "EL RAYO COMO ARMA",
+      "text": "Los rayos de Zeus fueron forjados por los Cíclopes durante la Titanomaquia.",
+      "detail": "Simbolizaban el poder supremo y la justicia divina sobre dioses y mortales.",
+      "value": "Símbolo: rayo"
+    },
+    {
+      "title": "LOS DOCE OLÍMPICOS",
+      "text": "El panteón incluía a Hera, Poseidón, Atenea, Apolo, Artemisa, Ares, Afrodita, Hefesto, Hermes y Hestia o Dionisio.",
+      "detail": "Cada dios representaba fuerzas de la naturaleza y aspectos de la vida humana.",
+      "value": "12 dioses"
+    },
+    {
+      "title": "OLIMPO REAL",
+      "text": "El Monte Olimpo existe en Grecia y fue la primera zona protegida del país.",
+      "detail": "Su cima Mytikas alcanza 2.917 metros sobre el nivel del mar.",
+      "value": "Grecia"
+    }
+  ],
+  "boss": {
+    "name": "QUIMERA DEL OLIMPO",
+    "creature": "cerberus",
+    "color": "#ffd966",
+    "lore": "Bestia mítica que guarda el trono de Zeus entre nubes eléctricas.",
+    "weakPoints": 3,
+    "hpPerPoint": 1
+  }
+}

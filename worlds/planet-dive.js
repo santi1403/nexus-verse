@@ -417,7 +417,7 @@ export class PlanetDiveWorld {
         const action = document.createElement('button');
         action.className = 'planet-action';
         action.id = this.folder + '-action';
-        action.textContent = '[E] ATERRIZAR EN EL PLANETA';
+        action.textContent = this.config.actionLabel || '[E] ATERRIZAR';
         document.body.appendChild(action);
         this.actionButton = action;
         action.addEventListener('click', () => this.startDive());
@@ -453,7 +453,7 @@ export class PlanetDiveWorld {
         document.body.appendChild(bossHud);
         this.bossHud = bossHud;
 
-        this.setHudText(this.config.outsideText || 'CLIC EN EL PLANETA O [E] PARA ATERRIZAR');
+        this.setHudText(this.config.outsideText || 'CLIC O [E] PARA ENTRAR');
     }
 
     setHudText(text) {
@@ -588,7 +588,7 @@ export class PlanetDiveWorld {
         this.state = 'diving-out';
         this.transition = 0;
         this.setGlobalNodes(true);
-        this.setHudText('REGRESANDO A ÓRBITA...');
+        this.setHudText(this.config.returnText || 'REGRESANDO...');
         const N = window.NEXUS;
         N?.audio?.playTone({ frequency: 330, type: 'sine', duration: 0.5, gain: 0.12 });
     }
@@ -666,7 +666,7 @@ export class PlanetDiveWorld {
         this.distance = Math.max(this.config.radius * 2.8, this.distance);
         this.applyOrbitCamera();
         this.state = 'outside';
-        this.setHudText(this.config.outsideText || 'CLIC EN EL PLANETA O [E] PARA ATERRIZAR');
+        this.setHudText(this.config.outsideText || 'CLIC O [E] PARA ENTRAR');
     }
 
     interactNearestBeacon() {

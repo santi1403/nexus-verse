@@ -1,15 +1,15 @@
-# NEXUS-VERSE · 29 universos 3D
+# NEXUS-VERSE · 49 universos 3D
 
-Sitio web estático (HTML + CSS + JavaScript ES modules + Three.js r128 local). Veintinueve universos 3D cargados de forma perezosa con `window.NEXUS` como API de depuración.
+Sitio web estático (HTML + CSS + JavaScript ES modules + Three.js r128 local). Cuarenta y nueve universos 3D cargados de forma perezosa con `window.NEXUS` como API de depuración.
 
-Los universos 22–29 son viajes a los planetas del sistema solar: ves el planeta desde el espacio, haces clic o `E` para sumergirte en él, lees sus datos internos con `E` y vuelves a órbita con `X`. Datos basados en NASA Solar System Exploration.
+Los universos 22–29 son viajes a los planetas del sistema solar (NASA). Los universos 30–49 son reinos míticos e históricos (dioses, civilizaciones y lugares reales) con la misma mecánica jugable: entrar, caminar con WASD, leer 4 datos con `E`, y derrotar un boss gigante disparando a 3 puntos débiles con clic. Vuelves con `X`.
 
 ## Estructura
 
 - `index.html`, `manifest.json`, `server.py` (raíz)
 - `vendor/three.min.js` (Three.js r128, sin CDN)
 - `src/` — motor, sistemas y UI (`core/`, `systems/`, `ui/`)
-- `worlds/world-01-cyberpunk/` … `worlds/world-29-neptune/` (un módulo por universo)
+- `worlds/world-01-cyberpunk/` … `worlds/world-49-ragnarok/` (un módulo por universo)
 
 ## Arrancar en local
 
@@ -27,7 +27,7 @@ Abre http://127.0.0.1:8123/index.html
 
 Cada universo tiene su propio HUD con sus controles; en la esquina inferior izquierda aparecen las teclas del mundo activo. El desplegable de arriba cambia entre universos.
 
-## Probar los 21 universos en el navegador
+## Probar los 49 universos en el navegador
 
 ```js
 await window.NEXUS.loadWorld(2);
