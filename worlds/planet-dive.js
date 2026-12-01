@@ -55,6 +55,8 @@ export class PlanetDiveWorld {
         this.bossDefeated = false;
         this.beams = [];
         this.crosshair = null;
+        this.locked = false;
+        this.tangentForward = new THREE.Vector3(0, 0, -1);
     }
 
     async init() {
@@ -387,11 +389,12 @@ export class PlanetDiveWorld {
             .planet-info-card button { margin-top:16px; background:transparent; color:#00f3ff;
                 border:1px solid #00f3ff; padding:6px 12px; font-family:inherit; cursor:pointer; }
             #planet-dive-fade { position:fixed; inset:0; z-index:55; background:#000; opacity:0; pointer-events:none; }
-            #planet-crosshair { position:fixed; left:50%; top:50%; width:28px; height:28px; margin:-14px 0 0 -14px; z-index:40; pointer-events:none; display:none; }
+            #planet-crosshair { position:fixed; left:50%; top:50%; width:34px; height:34px; margin:-17px 0 0 -17px; z-index:40; pointer-events:none; display:none; }
             #planet-crosshair.visible { display:block; }
-            #planet-crosshair::before, #planet-crosshair::after { content:''; position:absolute; background:#00ffcc; box-shadow:0 0 8px #00ffcc; }
-            #planet-crosshair::before { left:13px; top:0; width:2px; height:28px; }
-            #planet-crosshair::after { top:13px; left:0; width:28px; height:2px; }
+            #planet-crosshair::before, #planet-crosshair::after { content:''; position:absolute; background:#7fffe0; box-shadow:0 0 10px #00ffcc, 0 0 20px rgba(0,255,204,.35); border-radius:2px; }
+            #planet-crosshair::before { left:15px; top:0; width:4px; height:34px; }
+            #planet-crosshair::after { top:15px; left:0; width:34px; height:4px; }
+            #planet-crosshair .dot { position:absolute; left:14px; top:14px; width:6px; height:6px; border-radius:50%; background:#fff; box-shadow:0 0 8px #fff; }
             #boss-hud { position:fixed; top:78px; right:25px; z-index:22; width:280px; font-family:'Courier New',monospace; color:#ffe9e9; pointer-events:none; display:none; }
             #boss-hud.visible { display:block; }
             #boss-hud .box { background:rgba(30,4,8,.85); border:1px solid #ff5566; border-left:3px solid #ff5566; padding:12px 14px; border-radius:5px; }
@@ -440,6 +443,7 @@ export class PlanetDiveWorld {
 
         const crosshair = document.createElement('div');
         crosshair.id = 'planet-crosshair';
+        crosshair.innerHTML = '<div class="dot"></div>';
         document.body.appendChild(crosshair);
         this.crosshair = crosshair;
 
@@ -460,9 +464,19 @@ export class PlanetDiveWorld {
     bindInputs() {
         const canvas = this.renderer.domElement;
         this.dragPointerId = null;
+        this.locked = false;
+
+        this.onLockChange = () => {
+            this.locked = document.pointerLockElement === canvas;
+            if (this.locked) this.dragging = false;
+        };
 
         this.onDown = e => {
             if (e.button !== 0) return;
+            if (this.state === 'surface' && !this.locked && !this.infoPanel?.classList.contains('visible')) {
+                canvas.requestPointerLock?.();
+            }
+            if (this.locked) return;
             this.dragging = true;
             this.dragPointerId = e.pointerId;
             this.lastX = e.clientX;
@@ -472,6 +486,10 @@ export class PlanetDiveWorld {
             canvas.setPointerCapture?.(e.pointerId);
         };
         this.onUp = e => {
+            if (this.locked) {
+                if (e.button === 0) this.onClick(e);
+                return;
+            }
             if (this.dragPointerId !== null && e.pointerId !== this.dragPointerId) return;
             const wasDragging = this.dragging;
             this.dragging = false;
@@ -479,6 +497,13 @@ export class PlanetDiveWorld {
             if (wasDragging && Math.hypot(e.clientX - this.downX, e.clientY - this.downY) < 6) this.onClick(e);
         };
         this.onMove = e => {
+            if (this.locked && this.state === 'surface') {
+                const dx = Math.max(-40, Math.min(40, e.movementX || 0));
+                const dy = Math.max(-40, Math.min(40, e.movementY || 0));
+                this.camYaw -= dx * 0.0022;
+                this.camPitch = Math.max(0.08, Math.min(1.2, this.camPitch - dy * 0.0020));
+                return;
+            }
             if (!this.dragging) return;
             if (this.dragPointerId !== null && e.pointerId !== this.dragPointerId) return;
             const rawDx = e.clientX - this.lastX;
@@ -508,17 +533,19 @@ export class PlanetDiveWorld {
         };
         this.onKeyDown = e => {
             this.keys[e.code] = true;
+            if (e.code === 'Escape' && this.locked) { document.exitPointerLock?.(); return; }
             if (e.code === 'KeyE' || e.code === 'Enter') {
                 if (this.state === 'outside') this.startDive();
                 else if (this.state === 'surface') this.interactNearestBeacon();
             }
-            if (e.code === 'KeyX' && this.state === 'surface') this.startOrbit();
+            if (e.code === 'KeyX' && this.state === 'surface') { document.exitPointerLock?.(); this.startOrbit(); }
             if (e.code === 'Space' && this.state === 'surface' && this.jumpOffset <= 0.01) {
                 this.jumpVel = 5.5;
             }
         };
         this.onKeyUp = e => { this.keys[e.code] = false; };
 
+        document.addEventListener('pointerlockchange', this.onLockChange);
         canvas.addEventListener('pointerdown', this.onDown);
         window.addEventListener('pointerup', this.onUp);
         window.addEventListener('pointermove', this.onMove);
@@ -593,7 +620,7 @@ export class PlanetDiveWorld {
         this.closeInfo();
         this.crosshair?.classList.add('visible');
         this.updateBossHud();
-        this.setHudText(`${this.config.surfaceText || 'CAMINA POR LA SUPERFICIE'} · <b>WASD</b> caminar · <b>Mouse</b> mirar · <b>CLIC</b> disparar · <b>E</b> leer dato · <b>X</b> volver`);
+        this.setHudText(`${this.config.surfaceText || 'CAMINA POR LA SUPERFICIE'} · <b>WASD</b> caminar · <b>Mouse</b> mirar · <b>CLIC</b> disparar · <b>E</b> leer dato · <b>X</b> volver · <b>ESC</b> soltar mouse`);
     }
 
     // Alias compatibilidad
@@ -614,6 +641,7 @@ export class PlanetDiveWorld {
         this.playerQuat.setFromRotationMatrix(m);
         this.player.quaternion.copy(this.playerQuat);
         this.player.position.copy(this.playerPos.clone().normalize().multiplyScalar(this.surfaceR + 0.05));
+        this.tangentForward.copy(forward);
         this.camYaw = 0;
         this.camPitch = 0.35;
         this.camDist = Math.max(5, this.config.radius * 0.35);
@@ -797,7 +825,18 @@ export class PlanetDiveWorld {
             this.disposables.push(wp.geometry, wp.material);
         });
 
-        const scale = this.config.boss.scale || 2.8;
+        const bossLight = new THREE.PointLight(accent, 2.2, 40);
+        bossLight.position.set(0, 7, 0);
+        group.add(bossLight);
+
+        const auraGeo = new THREE.SphereGeometry(5.5, 24, 24);
+        const auraMat = new THREE.MeshBasicMaterial({ color: accent, transparent: true, opacity: 0.06, blending: THREE.AdditiveBlending, side: THREE.BackSide, depthWrite: false });
+        const aura = new THREE.Mesh(auraGeo, auraMat);
+        aura.position.set(0, 6, 0);
+        group.add(aura);
+        this.disposables.push(auraGeo, auraMat);
+
+        const scale = this.config.boss.scale || 3.5;
         group.scale.setScalar(scale);
 
         // place boss on opposite side of planet from spawn
@@ -840,14 +879,27 @@ export class PlanetDiveWorld {
     }
 
     createBeam(origin, dir) {
-        const end = origin.clone().add(dir.clone().multiplyScalar(60));
-        const geo = new THREE.BufferGeometry().setFromPoints([origin, end]);
-        const mat = new THREE.LineBasicMaterial({ color: 0x00ffcc, transparent: true, opacity: 0.95 });
-        const line = new THREE.Line(geo, mat);
-        line.userData.life = 0.12;
-        this.scene.add(line);
-        this.beams.push(line);
-        this.disposables.push(geo, mat);
+        const len = 70;
+        const end = origin.clone().add(dir.clone().multiplyScalar(len));
+        const mid = origin.clone().add(end).multiplyScalar(0.5);
+        const geo = new THREE.CylinderGeometry(0.045, 0.045, len, 6, 1, true);
+        const mat = new THREE.MeshBasicMaterial({ color: 0x88ffee, transparent: true, opacity: 0.95, blending: THREE.AdditiveBlending, depthWrite: false });
+        const beam = new THREE.Mesh(geo, mat);
+        beam.position.copy(mid);
+        beam.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir.clone().normalize());
+        beam.userData.life = 0.1;
+        this.scene.add(beam);
+        this.beams.push(beam);
+
+        const glowGeo = new THREE.CylinderGeometry(0.12, 0.12, len, 6, 1, true);
+        const glowMat = new THREE.MeshBasicMaterial({ color: 0x00ffcc, transparent: true, opacity: 0.35, blending: THREE.AdditiveBlending, depthWrite: false });
+        const glow = new THREE.Mesh(glowGeo, glowMat);
+        glow.position.copy(mid);
+        glow.quaternion.copy(beam.quaternion);
+        glow.userData.life = 0.1;
+        this.scene.add(glow);
+        this.beams.push(glow);
+        this.disposables.push(geo, mat, glowGeo, glowMat);
     }
 
     hitWeakPoint(wp) {
@@ -987,18 +1039,10 @@ export class PlanetDiveWorld {
         if (!this.player) return;
         const up = this.playerPos.clone().normalize();
 
-        // base forward en plano tangente desde orientación actual
-        let forward = new THREE.Vector3(0, 0, -1).applyQuaternion(this.playerQuat);
-        forward.sub(up.clone().multiplyScalar(forward.dot(up)));
-        if (forward.lengthSq() < 0.0001) forward.set(0, 0, 1).sub(up.clone().multiplyScalar(up.z));
-        forward.normalize();
-        let right = new THREE.Vector3().crossVectors(forward, up).normalize();
-        forward = new THREE.Vector3().crossVectors(up, right).normalize();
-
-        // aplicar yaw de cámara al movimiento (en torno al up)
+        const base = this.getTangentBasis(up);
         const yawQ = new THREE.Quaternion().setFromAxisAngle(up, this.camYaw);
-        forward.applyQuaternion(yawQ);
-        right.applyQuaternion(yawQ);
+        const forward = base.forward.clone().applyQuaternion(yawQ).normalize();
+        const right = new THREE.Vector3().crossVectors(forward, up).normalize();
 
         const moveZ = (this.keys['KeyW'] || this.keys['ArrowUp'] ? 1 : 0) - (this.keys['KeyS'] || this.keys['ArrowDown'] ? 1 : 0);
         const moveX = (this.keys['KeyD'] || this.keys['ArrowRight'] ? 1 : 0) - (this.keys['KeyA'] || this.keys['ArrowLeft'] ? 1 : 0);
@@ -1007,8 +1051,8 @@ export class PlanetDiveWorld {
         const moveDir = new THREE.Vector3();
         if (moving) {
             moveDir.addScaledVector(forward, moveZ).addScaledVector(right, moveX);
-            if (moveDir.lengthSq() > 0) moveDir.normalize();
-            const speed = 4.8 * Math.max(0.7, this.config.radius / 15);
+            if (moveDir.lengthSq() > 0.0001) moveDir.normalize();
+            const speed = 5.2 * Math.max(0.7, this.config.radius / 15);
             this.playerPos.addScaledVector(moveDir, speed * delta);
             this.playerPos.normalize().multiplyScalar(this.surfaceR);
         }
@@ -1071,22 +1115,34 @@ export class PlanetDiveWorld {
         }
     }
 
+    getTangentBasis(up) {
+        let forward = this.tangentForward.clone().sub(up.clone().multiplyScalar(this.tangentForward.dot(up)));
+        if (forward.lengthSq() < 0.0001) {
+            const ref = Math.abs(up.y) < 0.9 ? new THREE.Vector3(0, 1, 0) : new THREE.Vector3(1, 0, 0);
+            forward = ref.clone().sub(up.clone().multiplyScalar(ref.dot(up)));
+        }
+        if (forward.lengthSq() < 0.0001) forward.set(0, 0, 1);
+        forward.normalize();
+        const right = new THREE.Vector3().crossVectors(forward, up).normalize();
+        forward.crossVectors(up, right).normalize();
+        this.tangentForward.copy(forward);
+        return { forward, right };
+    }
+
     updateSurfaceCamera() {
         const up = this.playerPos.clone().normalize();
-        let forward = new THREE.Vector3(0, 0, -1).applyQuaternion(this.playerQuat);
-        forward.sub(up.clone().multiplyScalar(forward.dot(up)));
-        if (forward.lengthSq() < 0.0001) forward.set(0, 0, 1).sub(up.clone().multiplyScalar(up.z));
-        forward.normalize();
-
+        const base = this.getTangentBasis(up);
         const yawQ = new THREE.Quaternion().setFromAxisAngle(up, this.camYaw);
-        forward.applyQuaternion(yawQ);
-        const right = new THREE.Vector3().crossVectors(forward, up).normalize();
+        const forward = base.forward.clone().applyQuaternion(yawQ).normalize();
         const camForward = forward.clone().multiplyScalar(Math.cos(this.camPitch)).add(up.clone().multiplyScalar(Math.sin(this.camPitch))).normalize();
 
         const target = this.player.position.clone().add(up.clone().multiplyScalar(1.2));
-        const camPos = target.clone().add(up.clone().multiplyScalar(this.camDist * 0.45)).add(camForward.clone().multiplyScalar(-this.camDist));
-        this.camera.position.lerp(camPos, 0.12);
-        this.camera.up.copy(up);
+        const camPos = target.clone()
+            .add(up.clone().multiplyScalar(this.camDist * 0.45))
+            .add(camForward.clone().multiplyScalar(-this.camDist));
+        this.camera.position.lerp(camPos, 0.18);
+        this.camera.up.lerp(up, 0.2);
+        this.camera.up.normalize();
         this.camera.lookAt(target);
     }
 
@@ -1094,6 +1150,8 @@ export class PlanetDiveWorld {
 
     dispose() {
         const canvas = this.renderer.domElement;
+        document.removeEventListener('pointerlockchange', this.onLockChange);
+        document.exitPointerLock?.();
         canvas.removeEventListener('pointerdown', this.onDown);
         window.removeEventListener('pointerup', this.onUp);
         window.removeEventListener('pointermove', this.onMove);
