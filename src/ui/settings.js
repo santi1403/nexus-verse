@@ -15,7 +15,10 @@ export class SettingsPanel {
             volume: 0.7,
             touchControls: false,
             highContrast: false,
-            textScale: 1
+            textScale: 1,
+            sensitivity: 1,
+            gamepad: true,
+            mode: 'story'
         };
     }
 
@@ -89,10 +92,29 @@ export class SettingsPanel {
             <div class="settings-row"><label for="setting-text-scale">Escala de texto</label>
                 <input type="range" id="setting-text-scale" min="0.85" max="1.4" step="0.05" value="1">
             </div>
-            <div class="settings-note">Navegación por teclado: Tab para controles, Enter para activar, F3 diagnóstico, F7 replay, F9 foto, F10 HUD.</div>
-            <h3>JUEGO</h3>
+            <div class="settings-row"><label for="setting-sensitivity">Sensibilidad mouse</label>
+                <input type="range" id="setting-sensitivity" min="0.5" max="2" step="0.05" value="1">
+            </div>
+            <div class="settings-row"><label for="setting-gamepad">Gamepad</label>
+                <input type="checkbox" id="setting-gamepad">
+            </div>
+            <div class="settings-note">Teclado: Tab/Enter, F3 diag, F7 replay, F9 foto, F10 HUD, O ajustes. Gamepad: sticks/move/look, A saltar, X disparar.</div>
+            <h3>JUEGO / HUB</h3>
+            <div class="settings-row"><label for="setting-mode">Modo</label>
+                <select id="setting-mode">
+                    <option value="story">Historia</option>
+                    <option value="bossrush">Boss Rush</option>
+                    <option value="hardcore">Hardcore</option>
+                    <option value="photo">Modo Foto</option>
+                </select>
+            </div>
             <div class="settings-row"><label for="setting-touch">Controles táctiles</label>
                 <input type="checkbox" id="setting-touch">
+            </div>
+            <div class="settings-buttons">
+                <button id="setting-hub">🌟 NEXUS HUB</button>
+                <button id="setting-bossrush">⚔️ BOSS RUSH</button>
+                <button id="setting-random">🎲 MUNDO RANDOM</button>
             </div>
             <div class="settings-buttons">
                 <button id="setting-pause">⏸ PAUSAR</button>
@@ -108,6 +130,8 @@ export class SettingsPanel {
             <div id="settings-skills" class="achievement-list"></div>
             <h3>🎒 EQUIPO</h3>
             <div id="settings-inventory" class="achievement-list"></div>
+            <h3>📚 CODEX / LORE</h3>
+            <div class="achievement-list" id="settings-codex"></div>
             <h3>🏆 LOGROS</h3>
             <div class="achievement-list" id="settings-achievements"></div>
             <div class="settings-note">ESC cierra este panel. Si el ratón está capturado, ESC lo libera primero.</div>
@@ -117,6 +141,9 @@ export class SettingsPanel {
 
         document.getElementById('nexus-settings-close').onclick = () => this.hide();
         panel.querySelector('#setting-quality').value = this.settings.quality;
+        panel.querySelector('#setting-sensitivity').value = String(this.settings.sensitivity);
+        panel.querySelector('#setting-gamepad').checked = !!this.settings.gamepad;
+        panel.querySelector('#setting-mode').value = this.settings.mode || 'story';
         panel.querySelector('#setting-quality').onchange = event => {
             this.settings.quality = event.target.value;
             this.callbacks.onQuality?.(event.target.value);
@@ -146,6 +173,18 @@ export class SettingsPanel {
             document.documentElement.style.setProperty('--nexus-text-scale', String(this.settings.textScale));
             this.callbacks.onTextScale?.(this.settings.textScale);
         };
+        panel.querySelector('#setting-sensitivity').oninput = event => {
+            this.settings.sensitivity = Number(event.target.value);
+            this.callbacks.onSensitivity?.(this.settings.sensitivity);
+        };
+        panel.querySelector('#setting-gamepad').onchange = event => {
+            this.settings.gamepad = event.target.checked;
+            this.callbacks.onGamepad?.(event.target.checked);
+        };
+        panel.querySelector('#setting-mode').onchange = event => {
+            this.settings.mode = event.target.value;
+            this.callbacks.onMode?.(event.target.value);
+        };
         panel.querySelector('#setting-pause').onclick = () => this.togglePause();
         panel.querySelector('#setting-diagnostics').onclick = () => this.callbacks.onDiagnostics?.();
         panel.querySelector('#setting-export').onclick = () => this.callbacks.onExportProfile?.();
@@ -157,6 +196,9 @@ export class SettingsPanel {
             e.target.value = '';
         };
         panel.querySelector('#setting-reset').onclick = () => this.callbacks.onResetProfile?.();
+        panel.querySelector('#setting-hub').onclick = () => this.callbacks.onHub?.();
+        panel.querySelector('#setting-bossrush').onclick = () => this.callbacks.onBossRush?.();
+        panel.querySelector('#setting-random').onclick = () => this.callbacks.onRandomWorld?.();
 
         this.onKeyDown = event => {
             if (event.code === 'Escape' || event.code === 'KeyO') {
@@ -178,6 +220,7 @@ export class SettingsPanel {
         this.refreshProgress(this.callbacks.getProgress?.(), this.callbacks.getWorlds?.());
         this.refreshSkills();
         this.refreshInventory();
+        this.refreshCodex();
     }
 
     hide() {
@@ -261,6 +304,17 @@ export class SettingsPanel {
             this.callbacks.onEquipItem?.(btn.dataset.equip);
             this.refreshInventory();
         });
+    }
+
+    refreshCodex() {
+        const box = this.panel?.querySelector('#settings-codex');
+        if (!box) return;
+        const codex = this.callbacks.getCodex?.() || [];
+        box.innerHTML = codex.length ? codex.slice(0, 30).map(c => `
+            <div class="achievement unlocked">
+                <span class="icon">${c.icon||'📜'}</span>
+                <span>${c.title}<small>${c.text}</small></span>
+            </div>`).join('') : '<div class="settings-note">Explora mundos y lee balizas para llenar el codex.</div>';
     }
 
     dispose() {

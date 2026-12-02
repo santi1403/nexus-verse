@@ -79,6 +79,8 @@ export class PlanetDiveWorld {
         this.dashTime = 0;
         this.minimap = null;
         this.minimapCtx = null;
+        this.minimapTimer = 0;
+        this.gpMoveX = 0; this.gpMoveZ = 0;
     }
 
     async init() {
@@ -575,8 +577,9 @@ export class PlanetDiveWorld {
         this.onMove = e => {
             if (this.state === 'surface') {
                 if (this.infoPanel?.classList.contains('visible')) return;
-                const dx = Math.max(-40, Math.min(40, e.movementX || 0));
-                const dy = Math.max(-40, Math.min(40, e.movementY || 0));
+                const sens = (window.NEXUS?.engine?.mouseSensitivity || 1);
+                const dx = Math.max(-40, Math.min(40, (e.movementX || 0))) * sens;
+                const dy = Math.max(-40, Math.min(40, (e.movementY || 0))) * sens;
                 if (dx || dy) {
                     this.camYaw -= dx * 0.0022;
                     this.camPitch = Math.max(0.08, Math.min(1.2, this.camPitch - dy * 0.0020));
@@ -869,8 +872,10 @@ export class PlanetDiveWorld {
         N?.profile && (N.profile.state.stats.deaths = (N.profile.state.stats.deaths||0)+1);
         N?.profile?.save?.();
         this.addShake(0.7,0.5);
-        this.setHudText('<b>HAS CAÍDO.</b> Reapareciendo...');
+        const hardcore = N?.engine?.gameMode === 'hardcore';
+        this.setHudText(hardcore ? '<b>HARDCORE: HAS CAÍDO.</b> Volviendo a órbita...' : '<b>HAS CAÍDO.</b> Reapareciendo...');
         setTimeout(() => {
+            if (hardcore) { this.startOrbit(); return; }
             if (this.state !== 'surface') return;
             const spawnNormal = this.infoNodes.length ? this.infoNodes[0].position.clone().normalize() : new THREE.Vector3(0,1,0);
             this.placePlayerOnSurface(spawnNormal);
@@ -1188,6 +1193,7 @@ export class PlanetDiveWorld {
         N?.audio?.playTone({ frequency: 440, type: 'sine', duration: 0.6, gain: 0.1 });
         N?.audio?.playTone({ frequency: 660, type: 'triangle', duration: 0.8, gain: 0.08 });
         N?.profile?.recordEvent('boss-defeated', { planet: this.folder });
+        N?.missions?.checkSideMission?.('boss');
         if (N?.profile) {
             N.profile.state.stats.bossesDefeated = (N.profile.state.stats.bossesDefeated||0) + 1;
             N.profile.state.stats.kills = (N.profile.state.stats.kills||0) + 1;
@@ -1195,7 +1201,12 @@ export class PlanetDiveWorld {
             // simple loot
             const loot = ['blaster-mk2','plasma-cannon','suit-ares','suit-void'];
             const drop = loot[Math.floor(Math.random()*loot.length)];
-            if (!N.profile.state.inventory.includes(drop)) { N.profile.addItem(drop); this.spawnDamageNumber(this.player?.position?.clone()||new THREE.Vector3(), 'LOOT!', '#00ffcc'); }
+            if (!N.profile.state.inventory.includes(drop)) {
+                N.profile.addItem(drop);
+                const item = N.profile.items?.find(i=>i.id===drop);
+                this.spawnDamageNumber(this.player?.position?.clone()||new THREE.Vector3(), 'LOOT!', '#00ffcc');
+                N.engine?.showAchievement?.({ icon:'🎁', name:`RECOMPENSA: ${item?.name||drop}` });
+            }
             N.profile.save();
         }
         this.addShake(0.5,0.4);
@@ -1283,7 +1294,26 @@ export class PlanetDiveWorld {
         }
     }
 
+    updateGamepad(delta) {
+        if (!window.NEXUS?.engine?.gamepadEnabled) return;
+        const pads = navigator.getGamepads?.() || [];
+        const gp = pads[0] || pads[1] || pads[2] || pads[3];
+        if (!gp) { this.gpMoveX=0; this.gpMoveZ=0; return; }
+        const ax = (i) => Math.abs(gp.axes[i]||0) > 0.18 ? gp.axes[i] : 0;
+        this.gpMoveX = ax(0); this.gpMoveZ = -ax(1);
+        const lookX = ax(2), lookY = ax(3);
+        if (this.state === 'surface' && !this.cinematic) {
+            this.camYaw -= lookX * delta * 2.2;
+            this.camPitch = Math.max(0.08, Math.min(1.2, this.camPitch - lookY * delta * 2.0));
+            if (gp.buttons[0]?.pressed && this.jumpOffset <= 0.01) this.jumpVel = 5.5;
+            if (gp.buttons[2]?.pressed || gp.buttons[7]?.pressed) this.shoot();
+            if (gp.buttons[1]?.pressed) this.interactNearestBeacon();
+            if (gp.buttons[3]?.pressed) this.startOrbit();
+        }
+    }
+
     updateMinimap() {
+        this.minimapTimer -= 1/60; if (this.minimapTimer > 0) return; this.minimapTimer = 0.1;
         const ctx = this.minimapCtx; if (!ctx || !this.minimap || this.state !== 'surface') return;
         const w=160,h=160; ctx.clearRect(0,0,w,h);
         ctx.fillStyle='rgba(0,10,20,0.55)'; ctx.fillRect(0,0,w,h);
@@ -1345,6 +1375,7 @@ export class PlanetDiveWorld {
             if (this.dragging) this.applyOrbitCamera();
             if (this.actionButton) this.actionButton.classList.add('visible');
         } else if (this.state === 'surface') {
+            this.updateGamepad(delta);
             if (this.invuln > 0) this.invuln = Math.max(0, this.invuln - delta);
             if (this.playerShieldMax > 0 && this.playerShield < this.playerShieldMax) this.playerShield = Math.min(this.playerShieldMax, this.playerShield + (this.playerShieldRegen||0) * delta);
             if (!this.updateCinematic(delta)) {
@@ -1382,9 +1413,9 @@ export class PlanetDiveWorld {
         const forward = base.forward.clone().applyQuaternion(yawQ).normalize();
         const right = new THREE.Vector3().crossVectors(forward, up).normalize();
 
-        const moveZ = (this.keys['KeyW'] || this.keys['ArrowUp'] ? 1 : 0) - (this.keys['KeyS'] || this.keys['ArrowDown'] ? 1 : 0);
-        const moveX = (this.keys['KeyD'] || this.keys['ArrowRight'] ? 1 : 0) - (this.keys['KeyA'] || this.keys['ArrowLeft'] ? 1 : 0);
-        const moving = moveX !== 0 || moveZ !== 0;
+        const moveZ = (this.keys['KeyW'] || this.keys['ArrowUp'] ? 1 : 0) - (this.keys['KeyS'] || this.keys['ArrowDown'] ? 1 : 0) + (this.gpMoveZ || 0);
+        const moveX = (this.keys['KeyD'] || this.keys['ArrowRight'] ? 1 : 0) - (this.keys['KeyA'] || this.keys['ArrowLeft'] ? 1 : 0) + (this.gpMoveX || 0);
+        const moving = Math.abs(moveX) > 0.01 || Math.abs(moveZ) > 0.01;
         if (this.dashCd > 0) this.dashCd = Math.max(0, this.dashCd - delta);
         if (this.dashTime > 0) this.dashTime = Math.max(0, this.dashTime - delta);
 
@@ -1427,15 +1458,20 @@ export class PlanetDiveWorld {
             this.playerShadow.material.opacity = 0.22 + Math.max(0, 0.12 - this.jumpOffset * 0.04);
         }
 
-        // animación simple de caminar
-        if (moving) this.walkTime += delta * 8;
-        const swing = moving ? Math.sin(this.walkTime) * 0.55 : 0;
+        // animación mejorada
+        const run = this.dashTime > 0;
+        if (moving) this.walkTime += delta * (run ? 13 : 8);
+        const swing = moving ? Math.sin(this.walkTime) * (run ? 0.85 : 0.55) : 0;
+        const shootPose = (performance.now()/1000 - (this.lastShot||0)) < 0.15;
+        const hurt = this.invuln > 0.3;
         if (this.playerParts) {
             this.playerParts.legL.rotation.x = swing;
             this.playerParts.legR.rotation.x = -swing;
-            this.playerParts.armL.rotation.x = -swing * 0.8;
-            this.playerParts.armR.rotation.x = swing * 0.8;
+            this.playerParts.armL.rotation.x = shootPose ? -1.2 : -swing * 0.8;
+            this.playerParts.armR.rotation.x = shootPose ? -1.2 : swing * 0.8;
+            this.player.visible = hurt ? Math.floor(performance.now()/60)%2===0 : true;
         }
+        if (this.bossDefeated && this.playerParts) { this.playerParts.armL.rotation.z = 2.6; this.playerParts.armR.rotation.z = -2.6; }
     }
 
     updateBeacons(delta, elapsed) {

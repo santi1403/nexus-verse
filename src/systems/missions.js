@@ -62,6 +62,9 @@ export class MissionSystem {
         this.completed = new Set();
         this.panel = null;
         this.onComplete = null;
+        this.sideMission = null;
+        this.sideProgress = 0;
+        this.sideDone = new Set();
     }
 
     init() {
@@ -96,6 +99,15 @@ export class MissionSystem {
     setWorld(id) {
         this.currentId = Number(id);
         this.progress = 0;
+        const pool = [
+            { id:'nodmg', title:'INTACTO', objective:'Completa la misión sin morir', target:1, reward:60 },
+            { id:'speed', title:'VELOCISTA', objective:'Completa la misión en < 120s', target:1, reward:50 },
+            { id:'boss', title:'CAZABOSSES', objective:'Derrota al boss del mundo', target:1, reward:80 }
+        ];
+        this.sideMission = pool[Math.floor(Math.random()*pool.length)];
+        this.sideProgress = 0;
+        this.worldStart = Date.now();
+        this._deathsAtStart = this.profile.state.stats?.deaths || 0;
         this.render();
     }
 
@@ -111,10 +123,25 @@ export class MissionSystem {
             this.completed.add(this.currentId);
             this.profile.addXp(mission.reward);
             this.profile.recordEvent('mission-complete', { id: this.currentId, reward: mission.reward });
+            this.checkSideMission('mission');
             this.onComplete?.(mission);
         }
         this.render();
         return true;
+    }
+
+    checkSideMission(trigger) {
+        if (!this.sideMission || this.sideDone.has(`${this.currentId}:${this.sideMission.id}`)) return;
+        let ok = false;
+        if (this.sideMission.id === 'boss' && trigger === 'boss') ok = true;
+        if (this.sideMission.id === 'speed' && trigger === 'mission') ok = (Date.now() - (this.worldStart||Date.now())) < 120000;
+        if (this.sideMission.id === 'nodmg' && trigger === 'mission') ok = (this.profile.state.stats.deaths||0) === (this._deathsAtStart||0);
+        if (ok) {
+            this.sideDone.add(`${this.currentId}:${this.sideMission.id}`);
+            this.profile.addXp(this.sideMission.reward);
+            this.profile.recordEvent('side-mission', { id:this.sideMission.id, world:this.currentId });
+            this.onComplete?.({ title:`SIDE: ${this.sideMission.title}`, reward:this.sideMission.reward });
+        }
     }
 
     /** Compatibilidad con el antiguo bucle por tiempo (ya no usado). */
@@ -131,7 +158,9 @@ export class MissionSystem {
         const done = this.completed.has(this.currentId);
         const pct = done ? 100 : Math.min(100, Math.round((this.progress / mission.target) * 100));
         this.panel.querySelector('#mission-title').textContent = done ? '✔ ' + mission.title : '◆ ' + mission.title;
-        this.panel.querySelector('#mission-objective').textContent = mission.objective;
+        let obj = mission.objective;
+        if (this.sideMission) obj += ` · <span style="color:#00ffcc">Side: ${this.sideMission.title} - ${this.sideMission.objective}</span>`;
+        this.panel.querySelector('#mission-objective').innerHTML = obj;
         this.panel.querySelector('#mission-fill').style.width = pct + '%';
         this.panel.querySelector('#mission-progress').textContent = `XP +${mission.reward} · ${this.progress}/${mission.target} (${pct}%)`;
     }

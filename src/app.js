@@ -13,6 +13,7 @@ import { PhotoMode } from './systems/photo-mode.js?v=50';
 import { ReplaySystem } from './systems/replay.js?v=50';
 import { TutorialSystem } from './systems/tutorial.js?v=50';
 import { InteractionSystem } from './systems/interaction-system.js?v=50';
+import { CoopSystem } from './systems/coop.js?v=50';
 
 const BOOT_MESSAGES = [
     'INICIALIZANDO NÚCLEO WEBGL...',
@@ -70,11 +71,15 @@ class NexusEngine {
         this.replay = new ReplaySystem(this);
         this.tutorial = new TutorialSystem(this);
         this.interactions = new InteractionSystem(this);
+        this.coop = new CoopSystem(this);
         this.worldEnteredAt = 0;
         this.simAccumulator = 0;
         this.simTime = 0;
         this.fixedStep = 1 / 60;
         this.errorLog = [];
+        this.mouseSensitivity = 1;
+        this.gamepadEnabled = true;
+        this.gameMode = 'story';
 
         this.cacheDom();
         this.bindEvents();
@@ -151,6 +156,7 @@ class NexusEngine {
         this.tutorial.init();
         this.interactions.init();
         this.interactions.onAction = (worldId, count) => this.missions.registerAction(worldId, count);
+        this.coop.init();
 
         this.settings.init({
             getAchievements: () => this.profile.state.unlocked,
@@ -162,6 +168,12 @@ class NexusEngine {
             getInventory: () => this.profile.state.inventory || [],
             getEquipped: () => this.profile.state.equipped || {},
             getSkillLevel: (id) => this.profile.getSkillLevel(id),
+            getCodex: () => {
+                const ev = this.profile.state.events || [];
+                const facts = ev.filter(e=>e.type==='planet-fact').slice(-20).map(e=>({icon:'📍', title:`Dato mundo ${e.planet}`, text:`Baliza #${(e.fact||0)+1} descubierta`}));
+                const bosses = ev.filter(e=>e.type==='boss-defeated').slice(-10).map(e=>({icon:'💀', title:`Boss derrotado`, text:`${e.planet}`}));
+                return [...bosses.reverse(), ...facts.reverse()];
+            },
             onHighContrast: enabled => document.body.classList.toggle('high-contrast', enabled),
             onTextScale: scale => document.documentElement.style.setProperty('--nexus-text-scale', String(scale)),
             onQuality: quality => this.applyQuality(quality),
@@ -169,6 +181,9 @@ class NexusEngine {
             onReducedMotion: enabled => document.body.classList.toggle('reduced-motion', enabled),
             onVolume: volume => this.audioBus.setVolume(volume),
             onTouch: enabled => this.touchControls.setEnabled(enabled),
+            onSensitivity: v => { this.mouseSensitivity = v; },
+            onGamepad: v => { this.gamepadEnabled = v; },
+            onMode: v => { this.gameMode = v; document.body.dataset.gameMode = v; },
             onPause: paused => { document.body.classList.toggle('nexus-paused', paused); },
             onDiagnostics: () => this.diagnostics.toggle(true),
             onExportProfile: () => this.downloadText('nexus-profile.json', this.profile.export(), 'application/json'),
@@ -185,6 +200,9 @@ class NexusEngine {
             },
             onUnlockSkill: (id) => { if (this.profile.unlockSkill(id)) this.audioBus.playAchievement(); },
             onEquipItem: (id) => { this.profile.equipItem(id); this.audioBus.playTone({ frequency: 660, type: 'triangle', duration: 0.08, gain: 0.04 }); },
+            onHub: () => { this.loadWorld(21); this.settings.hide(); },
+            onBossRush: () => { this.gameMode='bossrush'; document.body.dataset.gameMode='bossrush'; const ids=[22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49]; const cur=this.activeEntry?.id; const next=ids.find(i=>i>cur)||ids[0]; this.loadWorld(next); this.settings.hide(); },
+            onRandomWorld: () => { const id=1+Math.floor(Math.random()*49); this.loadWorld(id); this.settings.hide(); },
             onResetProfile: () => {
                 this.profile.reset();
                 this.settings.refreshAchievements([]);
@@ -678,6 +696,7 @@ class NexusEngine {
             interactions: engine.interactions,
             photo: engine.photoMode,
             postProcessing: engine.postProcessing,
+            coop: engine.coop,
             usePortal: () => engine.portal.activate(),
             pause: value => engine.settings.togglePause(value),
             exportDiagnostics: () => engine.diagnostics.exportReport(),
@@ -733,6 +752,7 @@ class NexusEngine {
                     this.activeWorld.update(this.fixedStep, this.simTime);
                     this.portal.update(this.fixedStep, this.simTime);
                     this.interactions.update(this.fixedStep, this.simTime);
+                    this.coop.update(this.fixedStep);
                     this.missions.update(this.fixedStep);
                 } catch (error) {
                     console.error('[NEXUS] Error en update(); el universo se detuvo:', error);
