@@ -42,6 +42,7 @@ export class PlanetDiveWorld {
         this.camYaw = 0;
         this.camPitch = 0.35;
         this.camDist = 7;
+        this.baseFov = 68;
         this.walkTime = 0;
         this.jumpVel = 0;
         this.jumpOffset = 0;
@@ -503,7 +504,10 @@ export class PlanetDiveWorld {
         document.body.appendChild(panel);
         this.infoPanel = panel;
         panel.addEventListener('click', event => {
-            if (event.target === panel || event.target.id === 'planet-info-close') this.closeInfo();
+            if (event.target === panel || event.target.id === 'planet-info-close') {
+                this.closeInfo();
+                if (this.state === 'surface') this.renderer.domElement.requestPointerLock?.();
+            }
         });
 
         const crosshair = document.createElement('div');
@@ -546,7 +550,12 @@ export class PlanetDiveWorld {
 
         this.onLockChange = () => {
             this.locked = document.pointerLockElement === canvas;
-            if (this.locked) this.dragging = false;
+            if (this.locked) {
+                this.dragging = false;
+                if (this.state === 'surface') this.crosshair?.classList.add('visible');
+            } else {
+                if (this.state === 'surface') this.crosshair?.classList.remove('visible');
+            }
         };
 
         this.onDown = e => {
@@ -576,7 +585,7 @@ export class PlanetDiveWorld {
         };
         this.onMove = e => {
             if (this.state === 'surface') {
-                if (this.infoPanel?.classList.contains('visible')) return;
+                if (!this.locked || this.infoPanel?.classList.contains('visible')) return;
                 const sens = (window.NEXUS?.engine?.mouseSensitivity || 1);
                 const dx = Math.max(-40, Math.min(40, (e.movementX || 0))) * sens;
                 const dy = Math.max(-40, Math.min(40, (e.movementY || 0))) * sens;
@@ -604,13 +613,16 @@ export class PlanetDiveWorld {
                 this.distance = Math.max(this.config.radius * 1.35,
                     Math.min(this.config.radius * 6, this.distance + e.deltaY * 0.06));
             } else if (this.state === 'surface') {
-                this.camDist = Math.max(4, Math.min(14, this.camDist + e.deltaY * 0.01));
+                this.baseFov = Math.max(55, Math.min(85, this.baseFov + e.deltaY * 0.01));
             }
             e.preventDefault();
         };
         this.onKeyDown = e => {
             this.keys[e.code] = true;
-            if (e.code === 'Escape' && this.locked) { document.exitPointerLock?.(); return; }
+            if (e.code === 'Escape') {
+                if (this.locked) { document.exitPointerLock?.(); return; }
+                if (this.infoPanel?.classList.contains('visible')) { this.closeInfo(); this.renderer.domElement.requestPointerLock?.(); return; }
+            }
             if (e.code === 'KeyE' || e.code === 'Enter') {
                 if (this.state === 'outside') this.startDive();
                 else if (this.state === 'surface') this.interactNearestBeacon();
@@ -656,6 +668,7 @@ export class PlanetDiveWorld {
 
     startDive() {
         if (this.state !== 'outside') return;
+        this.renderer.domElement.requestPointerLock?.();
         this.state = 'diving-in';
         this.transition = 0;
         this.setGlobalNodes(false);
@@ -667,6 +680,7 @@ export class PlanetDiveWorld {
 
     startOrbit() {
         if (this.state !== 'surface') return;
+        document.exitPointerLock?.();
         this.closeInfo();
         this.state = 'diving-out';
         this.transition = 0;
@@ -701,7 +715,9 @@ export class PlanetDiveWorld {
 
         this.state = 'surface';
         this.closeInfo();
-        this.crosshair?.classList.add('visible');
+        this.baseFov = 68; this.camera.fov = 68; this.camera.updateProjectionMatrix();
+        this.renderer.domElement.requestPointerLock?.();
+        this.crosshair?.classList.toggle('visible', !!this.locked);
         this.playerHud?.classList.add('visible');
         this.minimap?.classList.add('visible');
         this.applyPlayerStats();
@@ -803,6 +819,7 @@ export class PlanetDiveWorld {
                 <h4>FUENTE</h4><p>${this.config.source || 'NASA Solar System Exploration'}</p>
             `;
         }
+        document.exitPointerLock?.();
         this.infoPanel?.classList.add('visible');
         const N = window.NEXUS;
         N?.audio?.playTone({ frequency: 480 + index * 80, type: 'triangle', duration: 0.2, gain: 0.09 });
@@ -1534,7 +1551,7 @@ export class PlanetDiveWorld {
         this.camera.up.lerp(up, 0.25);
         this.camera.up.normalize();
         this.camera.lookAt(this.camera.position.clone().add(camForward));
-        const targetFov = this.dashTime > 0 ? 78 : 68;
+        const targetFov = this.dashTime > 0 ? Math.min(85, this.baseFov + 10) : this.baseFov;
         if (Math.abs(this.camera.fov - targetFov) > 0.2) { this.camera.fov += (targetFov - this.camera.fov) * 0.12; this.camera.updateProjectionMatrix(); }
     }
 
