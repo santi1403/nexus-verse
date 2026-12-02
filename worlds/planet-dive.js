@@ -57,6 +57,28 @@ export class PlanetDiveWorld {
         this.crosshair = null;
         this.locked = false;
         this.tangentForward = new THREE.Vector3(0, 0, -1);
+
+        // Player combat/stats
+        this.playerHP = 100;
+        this.playerMaxHP = 100;
+        this.playerShield = 0;
+        this.playerShieldMax = 0;
+        this.invuln = 0;
+        this.shakeTime = 0;
+        this.shakeStrength = 0;
+        this.damageNumbers = [];
+        this.hitMarker = 0;
+        this.weaponMesh = null;
+        this.muzzleFlash = 0;
+        this.lastShot = 0;
+        this.cinematic = null; // {type,time,duration,data}
+        this.bossProjectiles = [];
+        this.bossPhase = 1;
+        this.bossAttackCd = 0;
+        this.dashCd = 0;
+        this.dashTime = 0;
+        this.minimap = null;
+        this.minimapCtx = null;
     }
 
     async init() {
@@ -256,6 +278,26 @@ export class PlanetDiveWorld {
         );
     }
 
+    buildWeapon() {
+        if (this.weaponMesh) return;
+        const g = new THREE.Group();
+        const body = new THREE.Mesh(new THREE.BoxGeometry(0.18,0.16,0.7), new THREE.MeshStandardMaterial({ color:0x222833, metalness:0.8, roughness:0.25 }));
+        body.position.set(0,-0.02,-0.2);
+        const barrel = new THREE.Mesh(new THREE.CylinderGeometry(0.035,0.045,0.5,10), new THREE.MeshStandardMaterial({ color:0x88ffee, emissive:0x44ffcc, emissiveIntensity:0.6, metalness:0.9, roughness:0.15 }));
+        barrel.rotation.x = Math.PI/2; barrel.position.set(0,0.02,-0.65);
+        const grip = new THREE.Mesh(new THREE.BoxGeometry(0.12,0.22,0.12), new THREE.MeshStandardMaterial({ color:0x11151d, metalness:0.4, roughness:0.6 }));
+        grip.position.set(0,-0.16,0.02); grip.rotation.x = 0.3;
+        const muzzle = new THREE.PointLight(0x88ffee, 0, 4);
+        muzzle.position.set(0,0.02,-0.95);
+        g.add(body, barrel, grip, muzzle);
+        g.position.set(0.28,-0.28,-0.7);
+        this.camera.add(g);
+        if (!this.scene.children.includes(this.camera)) this.scene.add(this.camera);
+        this.weaponMesh = g;
+        this.weaponMuzzle = muzzle;
+        this.disposables.push(body.geometry, barrel.geometry, grip.geometry, body.material, barrel.material, grip.material);
+    }
+
     buildSurfaceProps(palette) {
         const style = this.config.interiorStyle || 'core';
         const count = Math.max(28, this.config.structureCount || 24);
@@ -401,6 +443,27 @@ export class PlanetDiveWorld {
             #boss-hud h4 { color:#ff7788; font-size:.85rem; margin-bottom:4px; }
             #boss-hud p { font-size:.7rem; color:#ffd0d5; line-height:1.4; }
             #boss-hud .wp { margin-top:8px; font-size:.72rem; color:#fff; }
+            #boss-hud .hpbar { margin-top:8px; height:8px; background:rgba(255,255,255,.12); border-radius:4px; overflow:hidden; }
+            #boss-hud .hpbar i { display:block; height:100%; width:100%; background:linear-gradient(90deg,#ff2244,#ff8844); transition:width .15s; }
+            #player-hud { position:fixed; bottom:68px; left:24px; z-index:22; width:260px; font-family:'Courier New',monospace; color:#fff; pointer-events:none; display:none; }
+            #player-hud.visible { display:block; }
+            #player-hud .box { background:rgba(3,8,22,.85); border:1px solid rgba(0,243,255,.45); padding:10px 12px; border-radius:5px; }
+            #player-hud .bar { height:8px; background:rgba(255,255,255,.12); border-radius:4px; overflow:hidden; margin-top:6px; }
+            #player-hud .bar i { display:block; height:100%; width:100%; background:linear-gradient(90deg,#00ff88,#00c8ff); transition:width .15s; }
+            #player-hud .bar.shield i { background:linear-gradient(90deg,#66ccff,#2288ff); }
+            #player-hud .txt { font-size:.72rem; margin-top:4px; color:#bfefff; }
+            #nexus-hitmarker { position:fixed; left:50%; top:50%; width:24px; height:24px; margin:-12px 0 0 -12px; z-index:45; pointer-events:none; opacity:0; transition:opacity .08s; }
+            #nexus-hitmarker::before,#nexus-hitmarker::after{content:'';position:absolute;background:#fff;box-shadow:0 0 8px #fff;}
+            #nexus-hitmarker::before{left:11px;top:2px;width:2px;height:20px;transform:rotate(45deg)}
+            #nexus-hitmarker::after{left:11px;top:2px;width:2px;height:20px;transform:rotate(-45deg)}
+            .nexus-dmg-num { position:fixed; left:0; top:0; z-index:60; font-family:'Courier New',monospace; font-weight:bold; font-size:18px; text-shadow:0 0 8px rgba(0,0,0,.8); pointer-events:none; will-change:transform,opacity; }
+            #nexus-minimap { position:fixed; bottom:24px; right:24px; width:160px; height:160px; z-index:22; border:1px solid rgba(0,243,255,.5); background:rgba(3,8,22,.7); border-radius:6px; display:none; }
+            #nexus-minimap.visible { display:block; }
+            #nexus-cine { position:fixed; inset:0; z-index:70; pointer-events:none; display:none; }
+            #nexus-cine.visible { display:block; }
+            #nexus-cine .bar { position:absolute; left:0; width:100%; height:10vh; background:#000; }
+            #nexus-cine .bar.top { top:0; } #nexus-cine .bar.bot { bottom:0; }
+            #nexus-cine .caption { position:absolute; bottom:12vh; left:50%; transform:translateX(-50%); color:#fff; font-family:'Courier New',monospace; font-size:1.1rem; text-align:center; text-shadow:0 0 12px #000; letter-spacing:2px; }
         `;
         document.head.appendChild(style);
 
@@ -449,9 +512,22 @@ export class PlanetDiveWorld {
 
         const bossHud = document.createElement('div');
         bossHud.id = 'boss-hud';
-        bossHud.innerHTML = '<div class="box"><h4 id="boss-hud-name">BOSS</h4><p id="boss-hud-lore"></p><div class="wp" id="boss-hud-wp"></div></div>';
+        bossHud.innerHTML = '<div class="box"><h4 id="boss-hud-name">BOSS</h4><p id="boss-hud-lore"></p><div class="hpbar"><i id="boss-hp-fill"></i></div><div class="wp" id="boss-hud-wp"></div></div>';
         document.body.appendChild(bossHud);
         this.bossHud = bossHud;
+
+        const playerHud = document.createElement('div');
+        playerHud.id = 'player-hud';
+        playerHud.innerHTML = '<div class="box"><div style="font-size:.72rem;color:#00f3ff">ASTRONAUTA</div><div class="bar"><i id="player-hp-fill"></i></div><div class="bar shield"><i id="player-sh-fill" style="width:0%"></i></div><div class="txt" id="player-hp-text">HP 100/100</div></div>';
+        document.body.appendChild(playerHud);
+        this.playerHud = playerHud;
+
+        const hit = document.createElement('div'); hit.id = 'nexus-hitmarker'; document.body.appendChild(hit);
+        this.hitMarkerEl = hit;
+        const mm = document.createElement('canvas'); mm.id = 'nexus-minimap'; mm.width = 160; mm.height = 160; document.body.appendChild(mm);
+        this.minimap = mm; this.minimapCtx = mm.getContext('2d');
+        const cine = document.createElement('div'); cine.id = 'nexus-cine'; cine.innerHTML = '<div class="bar top"></div><div class="bar bot"></div><div class="caption" id="nexus-cine-cap"></div>';
+        document.body.appendChild(cine); this.cineEl = cine;
 
         this.setHudText(this.config.outsideText || 'CLIC O [E] PARA ENTRAR');
     }
@@ -540,6 +616,10 @@ export class PlanetDiveWorld {
             if (e.code === 'Space' && this.state === 'surface' && this.jumpOffset <= 0.01) {
                 this.jumpVel = 5.5;
             }
+            if ((e.code === 'ShiftLeft' || e.code === 'ShiftRight') && this.state === 'surface') {
+                const st = this.getPlayerStats?.();
+                if (st?.dash && this.dashCd <= 0 && this.dashTime <= 0) { this.dashTime = 0.22; this.dashCd = 1.2; this.addShake(0.1,0.1); }
+            }
         };
         this.onKeyUp = e => { this.keys[e.code] = false; };
 
@@ -607,6 +687,7 @@ export class PlanetDiveWorld {
         this.surfaceGroup.visible = true;
         this.outside.visible = true; // mantener planeta y estrellas como entorno
         this.scene.background = new THREE.Color(this.config.palette.background || '#02030a');
+        this.scene.fog = new THREE.FogExp2(new THREE.Color(this.config.palette.background || '#02030a').getHex(), 0.012);
 
         const spawnNormal = this.infoNodes.length
             ? this.infoNodes[0].position.clone().normalize()
@@ -617,6 +698,12 @@ export class PlanetDiveWorld {
         this.state = 'surface';
         this.closeInfo();
         this.crosshair?.classList.add('visible');
+        this.playerHud?.classList.add('visible');
+        this.minimap?.classList.add('visible');
+        this.applyPlayerStats();
+        this.buildWeapon();
+        if (this.weaponMesh) this.weaponMesh.visible = true;
+        this.startCinematic('intro');
         this.updateBossHud();
         this.setHudText(`${this.config.surfaceText || 'CAMINA POR LA SUPERFICIE'} · <b>WASD</b> caminar · <b>Mouse</b> mirar · <b>CLIC</b> disparar · <b>E</b> leer dato · <b>X</b> volver · <b>ESC</b> soltar mouse`);
     }
@@ -662,7 +749,11 @@ export class PlanetDiveWorld {
         if (this.playerShadow) this.playerShadow.visible = false;
         this.crosshair?.classList.remove('visible');
         this.bossHud?.classList.remove('visible');
+        this.playerHud?.classList.remove('visible');
+        this.minimap?.classList.remove('visible');
+        if (this.weaponMesh) this.weaponMesh.visible = false;
         this.scene.background = new THREE.Color(this.config.palette.background || '#02030a');
+        this.scene.fog = null;
         this.distance = Math.max(this.config.radius * 2.8, this.distance);
         this.applyOrbitCamera();
         this.state = 'outside';
@@ -715,9 +806,123 @@ export class PlanetDiveWorld {
             N?.profile?.recordEvent('planet-fact', { planet: this.folder, fact: index });
             N?.missions?.registerAction(this.worldId, 1);
         }
+        this.healPlayer(20);
     }
 
     closeInfo() { this.infoPanel?.classList.remove('visible'); }
+
+    // ─── PLAYER / COMBAT HELPERS ────────────────────────────────────
+    getPlayerStats() {
+        const N = window.NEXUS;
+        return N?.profile?.getPlayerStats?.() || { maxHp:100, damage:1, fireRate:1, speedMult:1, dash:false, shieldMax:0, shieldRegen:0, critChance:0, weaponId:'blaster-mk1', skinId:'suit-basic' };
+    }
+    applyPlayerStats() {
+        const s = this.getPlayerStats();
+        this.playerMaxHP = s.maxHp;
+        this.playerHP = Math.min(this.playerHP || s.maxHp, s.maxHp);
+        this.playerShieldMax = s.shieldMax;
+        this.playerShield = Math.min(this.playerShield || 0, s.shieldMax);
+        this.playerSpeedMult = s.speedMult;
+        this.playerDamage = s.damage;
+        this.playerCrit = s.critChance;
+        this.playerDash = s.dash;
+        this.playerShieldRegen = s.shieldRegen;
+        this.updatePlayerHud();
+    }
+    addShake(str=0.4, time=0.25) { this.shakeStrength = Math.max(this.shakeStrength, str); this.shakeTime = Math.max(this.shakeTime, time); }
+    spawnDamageNumber(pos, text, color='#ffdd66') {
+        const el = document.createElement('div');
+        el.className = 'nexus-dmg-num';
+        el.textContent = text;
+        el.style.color = color;
+        document.body.appendChild(el);
+        this.damageNumbers.push({ el, pos: pos.clone(), life: 0.9 });
+    }
+    updateDamageNumbers(delta) {
+        for (let i=this.damageNumbers.length-1;i>=0;i--) {
+            const d = this.damageNumbers[i]; d.life -= delta;
+            const p = d.pos.clone(); p.y += (0.9-d.life)*1.8;
+            p.project(this.camera);
+            const x = (p.x*0.5+0.5)*window.innerWidth;
+            const y = (-p.y*0.5+0.5)*window.innerHeight;
+            d.el.style.transform = `translate(${x}px,${y}px)`;
+            d.el.style.opacity = String(Math.max(0, d.life/0.9));
+            if (d.life<=0 || p.z>1) { d.el.remove(); this.damageNumbers.splice(i,1); }
+        }
+    }
+    showHitMarker() { this.hitMarker = 0.15; const el=document.getElementById('nexus-hitmarker'); if(el){ el.style.opacity='1'; } }
+    updateHitMarker(delta) { if(this.hitMarker>0){ this.hitMarker-=delta; if(this.hitMarker<=0){ const el=document.getElementById('nexus-hitmarker'); if(el) el.style.opacity='0'; } } }
+    damagePlayer(amount, sourcePos=null) {
+        if (this.invuln > 0 || this.state !== 'surface' || this.cinematic) return;
+        let dmg = amount;
+        if (this.playerShield > 0) { const s = Math.min(this.playerShield, dmg); this.playerShield -= s; dmg -= s; }
+        this.playerHP = Math.max(0, this.playerHP - dmg);
+        this.invuln = 0.6;
+        this.addShake(0.35, 0.25);
+        const N = window.NEXUS; N?.audio?.playTone({ frequency: 110, type:'sawtooth', duration:0.18, gain:0.09 });
+        N?.postProcessing?.setDamage?.(0.85);
+        this.updatePlayerHud();
+        if (this.playerHP <= 0) this.onPlayerDeath();
+    }
+    onPlayerDeath() {
+        const N = window.NEXUS;
+        N?.profile && (N.profile.state.stats.deaths = (N.profile.state.stats.deaths||0)+1);
+        N?.profile?.save?.();
+        this.addShake(0.7,0.5);
+        this.setHudText('<b>HAS CAÍDO.</b> Reapareciendo...');
+        setTimeout(() => {
+            if (this.state !== 'surface') return;
+            const spawnNormal = this.infoNodes.length ? this.infoNodes[0].position.clone().normalize() : new THREE.Vector3(0,1,0);
+            this.placePlayerOnSurface(spawnNormal);
+            this.playerHP = this.playerMaxHP;
+            this.playerShield = this.playerShieldMax;
+            this.invuln = 1.5;
+            this.updatePlayerHud();
+        }, 1200);
+    }
+    healPlayer(amount) {
+        this.playerHP = Math.min(this.playerMaxHP, this.playerHP + amount);
+        this.playerShield = Math.min(this.playerShieldMax, this.playerShield + amount*0.5);
+        this.updatePlayerHud();
+    }
+    updatePlayerHud() {
+        const hp = document.getElementById('player-hp-fill');
+        const sh = document.getElementById('player-sh-fill');
+        const txt = document.getElementById('player-hp-text');
+        if (hp) hp.style.width = `${(this.playerHP/Math.max(1,this.playerMaxHP))*100}%`;
+        if (sh) sh.style.width = `${this.playerShieldMax>0 ? (this.playerShield/this.playerShieldMax)*100 : 0}%`;
+        if (txt) txt.textContent = `HP ${Math.ceil(this.playerHP)}/${this.playerMaxHP}${this.playerShieldMax>0?` · SH ${Math.ceil(this.playerShield)}`:''}`;
+    }
+
+    startCinematic(type) {
+        if (this.cinematic) return;
+        const cap = document.getElementById('nexus-cine-cap');
+        if (cap) cap.textContent = type === 'intro' ? (this.config.name || 'MISIÓN') : `BOSS DERROTADO · ${this.config.boss?.name || ''}`;
+        this.cineEl?.classList.add('visible');
+        this.cinematic = { type, time: 0, duration: type === 'intro' ? 2.4 : 2.8 };
+    }
+    updateCinematic(delta) {
+        if (!this.cinematic) return false;
+        const c = this.cinematic; c.time += delta;
+        const t = Math.min(1, c.time / c.duration);
+        if (c.type === 'intro') {
+            const up = this.playerPos.clone().normalize();
+            const from = up.clone().multiplyScalar(this.surfaceR + 18).add(new THREE.Vector3(3,5,3));
+            const to = this.player.position.clone().add(up.clone().multiplyScalar(4)).add(new THREE.Vector3(2,1.5,2));
+            this.camera.position.lerpVectors(from, to, t*t*(3-2*t));
+            this.camera.up.copy(up);
+            this.camera.lookAt(this.player.position.clone().add(up.clone().multiplyScalar(1.2)));
+        } else if (c.type === 'outro') {
+            const target = this.boss ? this.boss.position.clone() : this.player.position.clone();
+            const ang = t * Math.PI * 1.2;
+            const r = 18;
+            this.camera.position.set(target.x + Math.cos(ang)*r, target.y + 10, target.z + Math.sin(ang)*r);
+            this.camera.up.set(0,1,0);
+            this.camera.lookAt(target);
+        }
+        if (c.time >= c.duration) { this.cinematic = null; this.cineEl?.classList.remove('visible'); }
+        return true;
+    }
 
     // ─── BOSS / COMBATE ─────────────────────────────────────────────
     buildBoss(palette) {
@@ -894,18 +1099,28 @@ export class PlanetDiveWorld {
     }
 
     shoot() {
-        if (this.state !== 'surface' || this.bossDefeated) return;
+        if (this.state !== 'surface' || this.bossDefeated || this.cinematic) return;
+        const now = performance.now() / 1000;
+        const stats = this.getPlayerStats?.() || { damage:1, fireRate:1, critChance:0 };
+        const cooldown = 0.22 * (stats.fireRate || 1);
+        if (now - this.lastShot < cooldown) return;
+        this.lastShot = now;
+        this.muzzleFlash = 0.06;
+        this.addShake(0.08, 0.08);
         const N = window.NEXUS;
-        N?.audio?.playTone({ frequency: 220, type: 'sawtooth', duration: 0.08, gain: 0.07 });
-        N?.audio?.playTone({ frequency: 880, type: 'square', duration: 0.04, gain: 0.03 });
+        N?.audio?.playTone({ frequency: 180, type: 'sawtooth', duration: 0.06, gain: 0.06 });
+        N?.audio?.playTone({ frequency: 920, type: 'square', duration: 0.03, gain: 0.025 });
 
         const origin = this.camera.position.clone();
         const dir = new THREE.Vector3(0, 0, -1).applyQuaternion(this.camera.quaternion).normalize();
         this.createBeam(origin, dir);
 
-        const ray = new THREE.Raycaster(origin, dir, 0, 200);
+        const ray = new THREE.Raycaster(origin, dir, 0, 220);
         const hits = ray.intersectObjects(this.weakPoints.filter(w => w.userData.alive), false);
-        if (hits.length) this.hitWeakPoint(hits[0].object);
+        if (hits.length) {
+            const crit = Math.random() < (stats.critChance || 0);
+            this.hitWeakPoint(hits[0].object, (stats.damage || 1) * (crit ? 2 : 1), crit);
+        }
     }
 
     createBeam(origin, dir) {
@@ -932,35 +1147,34 @@ export class PlanetDiveWorld {
         this.disposables.push(geo, mat, glowGeo, glowMat);
     }
 
-    hitWeakPoint(wp) {
+    hitWeakPoint(wp, damage=1, crit=false) {
         if (!wp.userData.alive) return;
-        wp.userData.alive = false;
-        wp.material.emissive.setHex(0x222222);
-        wp.material.color.setHex(0x333333);
-        wp.material.emissiveIntensity = 0.1;
-        wp.scale.setScalar(0.45);
-
+        wp.userData.hp = (wp.userData.hp ?? 1) - damage;
+        this.showHitMarker();
+        this.addShake(crit ? 0.22 : 0.12, 0.12);
+        const worldPos = wp.getWorldPosition(new THREE.Vector3());
+        this.spawnDamageNumber(worldPos, crit ? `CRIT ${damage}` : `${damage}`, crit ? '#ffee55' : '#ff8866');
         const N = window.NEXUS;
-        N?.audio?.playTone({ frequency: 120, type: 'square', duration: 0.25, gain: 0.12 });
-        N?.audio?.playTone({ frequency: 520, type: 'triangle', duration: 0.18, gain: 0.08 });
+        N?.audio?.playTone({ frequency: crit?160:120, type: 'square', duration: 0.15, gain: 0.09 });
+        N?.audio?.playTone({ frequency: crit?760:520, type: 'triangle', duration: 0.12, gain: 0.06 });
+        if (N?.profile) { N.profile.state.stats.damageDealt = (N.profile.state.stats.damageDealt||0) + damage; }
 
-        // explosion particles
-        const burstGeo = new THREE.BufferGeometry();
-        const count = 40;
-        const pos = new Float32Array(count * 3);
-        const vel = [];
-        for (let i=0;i<count;i++){ pos[i*3]=wp.getWorldPosition(new THREE.Vector3()).x; pos[i*3+1]=wp.getWorldPosition(new THREE.Vector3()).y; pos[i*3+2]=wp.getWorldPosition(new THREE.Vector3()).z; vel.push(new THREE.Vector3((Math.random()-0.5)*8,(Math.random()-0.5)*8,(Math.random()-0.5)*8)); }
-        // simpler: just create small spheres as burst
-        for (let i=0;i<18;i++){
-            const p = new THREE.Mesh(new THREE.SphereGeometry(0.25,6,6), new THREE.MeshBasicMaterial({ color: 0xff6644, transparent:true, opacity:1 }));
-            p.position.copy(wp.getWorldPosition(new THREE.Vector3()));
+        for (let i=0;i<12;i++){
+            const p = new THREE.Mesh(new THREE.SphereGeometry(crit?0.32:0.22,6,6), new THREE.MeshBasicMaterial({ color: crit?0xffee66:0xff6644, transparent:true, opacity:1 }));
+            p.position.copy(worldPos);
             p.userData.vel = new THREE.Vector3((Math.random()-0.5)*10, Math.random()*8, (Math.random()-0.5)*10);
-            p.userData.life = 0.8;
+            p.userData.life = 0.7;
             this.scene.add(p);
             this.beams.push(p);
             this.disposables.push(p.geometry, p.material);
         }
 
+        if (wp.userData.hp > 0) { this.updateBossHud(); return; }
+        wp.userData.alive = false;
+        wp.material.emissive.setHex(0x222222);
+        wp.material.color.setHex(0x333333);
+        wp.material.emissiveIntensity = 0.1;
+        wp.scale.setScalar(0.45);
         this.updateBossHud();
         const alive = this.weakPoints.filter(w => w.userData.alive).length;
         N?.missions?.registerAction(this.worldId, 1);
@@ -974,7 +1188,19 @@ export class PlanetDiveWorld {
         N?.audio?.playTone({ frequency: 440, type: 'sine', duration: 0.6, gain: 0.1 });
         N?.audio?.playTone({ frequency: 660, type: 'triangle', duration: 0.8, gain: 0.08 });
         N?.profile?.recordEvent('boss-defeated', { planet: this.folder });
-        this.setHudText(`<b>¡BOSS DERROTADO!</b> ${this.config.boss?.name || ''} ha caído. <b>X</b> volver a órbita`);
+        if (N?.profile) {
+            N.profile.state.stats.bossesDefeated = (N.profile.state.stats.bossesDefeated||0) + 1;
+            N.profile.state.stats.kills = (N.profile.state.stats.kills||0) + 1;
+            N.profile.addXp(150);
+            // simple loot
+            const loot = ['blaster-mk2','plasma-cannon','suit-ares','suit-void'];
+            const drop = loot[Math.floor(Math.random()*loot.length)];
+            if (!N.profile.state.inventory.includes(drop)) { N.profile.addItem(drop); this.spawnDamageNumber(this.player?.position?.clone()||new THREE.Vector3(), 'LOOT!', '#00ffcc'); }
+            N.profile.save();
+        }
+        this.addShake(0.5,0.4);
+        this.startCinematic('outro');
+        this.setHudText(`<b>¡BOSS DERROTADO!</b> ${this.config.boss?.name || ''} ha caído. +150 XP · <b>X</b> volver`);
         this.updateBossHud();
         if (this.boss) this.boss.userData.defeatTime = 0;
     }
@@ -984,12 +1210,15 @@ export class PlanetDiveWorld {
         const lore = document.getElementById('boss-hud-lore');
         const wp = document.getElementById('boss-hud-wp');
         const hud = document.getElementById('boss-hud');
+        const fill = document.getElementById('boss-hp-fill');
         if (!this.config.boss) { hud?.classList.remove('visible'); return; }
         if (this.state === 'surface') hud?.classList.add('visible'); else hud?.classList.remove('visible');
-        if (name) name.textContent = this.bossDefeated ? '☠ ' + this.config.boss.name + ' DERROTADO' : '⚠ ' + this.config.boss.name;
-        if (lore) lore.textContent = this.config.boss.lore || '';
         const alive = this.weakPoints.filter(w => w.userData.alive).length;
-        if (wp) wp.innerHTML = `Puntos débiles: <b style="color:#ff5566">${alive}/3</b> · <b style="color:#00ffcc">CLIC</b> para disparar`;
+        const phase = alive === 3 ? 'FASE 1' : alive === 2 ? 'FASE 2' : alive === 1 ? 'FASE 3 · ENFURECIDO' : 'DERROTADO';
+        if (name) name.textContent = this.bossDefeated ? '☠ ' + this.config.boss.name : '⚠ ' + this.config.boss.name + ' · ' + phase;
+        if (lore) lore.textContent = this.config.boss.lore || '';
+        if (fill) fill.style.width = `${(alive/3)*100}%`;
+        if (wp) wp.innerHTML = `Puntos débiles: <b style="color:#ff5566">${alive}/3</b> · <b style="color:#00ffcc">CLIC</b> disparar · evita proyectiles`;
     }
 
     updateBoss(delta, elapsed) {
@@ -1009,6 +1238,67 @@ export class PlanetDiveWorld {
             wp.material.emissiveIntensity = 1.8 + Math.sin(elapsed * 4 + i) * 0.8;
             wp.scale.setScalar(0.9 + Math.sin(elapsed * 3 + i) * 0.12);
         });
+
+        // Boss AI phases + attacks
+        const alive = this.weakPoints.filter(w => w.userData.alive).length;
+        this.bossPhase = alive === 3 ? 1 : alive === 2 ? 2 : 1;
+        this.bossAttackCd -= delta;
+        if (this.bossAttackCd <= 0 && this.state === 'surface' && !this.cinematic) {
+            this.spawnBossAttack(alive);
+            this.bossAttackCd = alive === 1 ? 1.2 : alive === 2 ? 1.8 : 2.4;
+        }
+    }
+
+    spawnBossAttack(alive) {
+        if (!this.boss || !this.player) return;
+        const origin = this.boss.position.clone().add(new THREE.Vector3(0, 6 * (this.boss.scale?.x||3.5), 0));
+        const target = this.player.position.clone().add(new THREE.Vector3(0,1,0));
+        const dir = target.sub(origin).normalize();
+        const count = alive === 1 ? 3 : alive === 2 ? 2 : 1;
+        for (let i=0;i<count;i++) {
+            const spread = (i-(count-1)/2)*0.15;
+            const d = dir.clone().applyAxisAngle(new THREE.Vector3(0,1,0), spread).normalize();
+            const geo = new THREE.SphereGeometry(0.45, 10, 10);
+            const mat = new THREE.MeshBasicMaterial({ color: this.bossParts?.accent || 0xff4422, transparent:true, opacity:0.95 });
+            const mesh = new THREE.Mesh(geo, mat);
+            mesh.position.copy(origin);
+            this.scene.add(mesh);
+            this.bossProjectiles.push({ mesh, vel: d.multiplyScalar(14 + (3-alive)*2), life: 4 });
+            this.disposables.push(geo, mat);
+        }
+        const N = window.NEXUS;
+        N?.audio?.playTone({ frequency: 90, type:'sawtooth', duration:0.2, gain:0.06 });
+    }
+
+    updateBossProjectiles(delta) {
+        for (let i=this.bossProjectiles.length-1; i>=0; i--) {
+            const p = this.bossProjectiles[i];
+            p.life -= delta;
+            p.mesh.position.addScaledVector(p.vel, delta);
+            if (this.player && p.mesh.position.distanceTo(this.player.position.clone().add(new THREE.Vector3(0,1,0))) < 2.2) {
+                this.damagePlayer(12 + (3-this.bossPhase)*4, p.mesh.position);
+                p.life = 0;
+            }
+            if (p.life <= 0) { try{this.scene.remove(p.mesh);}catch(e){} this.bossProjectiles.splice(i,1); }
+        }
+    }
+
+    updateMinimap() {
+        const ctx = this.minimapCtx; if (!ctx || !this.minimap || this.state !== 'surface') return;
+        const w=160,h=160; ctx.clearRect(0,0,w,h);
+        ctx.fillStyle='rgba(0,10,20,0.55)'; ctx.fillRect(0,0,w,h);
+        ctx.strokeStyle='rgba(0,243,255,0.35)'; ctx.strokeRect(0,0,w,h);
+        const cx=w/2, cy=h/2, scale=3.2;
+        // player
+        ctx.fillStyle='#00ffcc'; ctx.beginPath(); ctx.arc(cx,cy,3,0,Math.PI*2); ctx.fill();
+        // boss
+        if (this.boss && !this.bossDefeated) {
+            const rel = this.boss.position.clone().sub(this.player.position);
+            ctx.fillStyle='#ff3344'; ctx.fillRect(cx+rel.x*scale-3, cy-rel.z*scale-3,6,6);
+        }
+        // beacons
+        ctx.fillStyle='#ffd966';
+        this.infoNodes.forEach(n => { const rel=n.position.clone().sub(this.player.position); ctx.fillRect(cx+rel.x*scale-1.5, cy-rel.z*scale-1.5,3,3); });
     }
 
     updateBeams(delta) {
@@ -1031,6 +1321,7 @@ export class PlanetDiveWorld {
 
     update(delta, elapsed) {
         this.updateBeams(delta);
+        const _N = window.NEXUS; const _dv = _N?.postProcessing?.compositeMaterial?.uniforms?.uDamage?.value||0; if (_dv>0) _N.postProcessing.setDamage(_dv - delta*2.2);
         const fading = this.state === 'diving-in' || this.state === 'diving-out';
         if (fading) {
             this.transition += delta / 0.9;
@@ -1054,11 +1345,28 @@ export class PlanetDiveWorld {
             if (this.dragging) this.applyOrbitCamera();
             if (this.actionButton) this.actionButton.classList.add('visible');
         } else if (this.state === 'surface') {
-            this.updatePlayer(delta, elapsed);
+            if (this.invuln > 0) this.invuln = Math.max(0, this.invuln - delta);
+            if (this.playerShieldMax > 0 && this.playerShield < this.playerShieldMax) this.playerShield = Math.min(this.playerShieldMax, this.playerShield + (this.playerShieldRegen||0) * delta);
+            if (!this.updateCinematic(delta)) {
+                this.updatePlayer(delta, elapsed);
+                this.updateSurfaceCamera();
+            }
             this.updateBeacons(delta, elapsed);
             this.updateBoss(delta, elapsed);
-            this.updateSurfaceCamera();
+            this.updateBossProjectiles(delta);
+            this.updateDamageNumbers(delta);
+            this.updateHitMarker(delta);
             this.updateBossHud();
+            this.updatePlayerHud();
+            this.updateMinimap();
+            if (this.shakeTime > 0) {
+                this.shakeTime -= delta;
+                const s = this.shakeStrength * (this.shakeTime / 0.25);
+                this.camera.position.x += (Math.random()-0.5)*s;
+                this.camera.position.y += (Math.random()-0.5)*s;
+            }
+            if (this.muzzleFlash > 0) { this.muzzleFlash -= delta; if (this.weaponMuzzle) this.weaponMuzzle.intensity = 3; }
+            else if (this.weaponMuzzle) this.weaponMuzzle.intensity = 0;
         } else if (this.state === 'diving-out') {
             // mantener cámara suave mirando al planeta durante salida
             this.camera.lookAt(0, 0, 0);
@@ -1077,12 +1385,16 @@ export class PlanetDiveWorld {
         const moveZ = (this.keys['KeyW'] || this.keys['ArrowUp'] ? 1 : 0) - (this.keys['KeyS'] || this.keys['ArrowDown'] ? 1 : 0);
         const moveX = (this.keys['KeyD'] || this.keys['ArrowRight'] ? 1 : 0) - (this.keys['KeyA'] || this.keys['ArrowLeft'] ? 1 : 0);
         const moving = moveX !== 0 || moveZ !== 0;
+        if (this.dashCd > 0) this.dashCd = Math.max(0, this.dashCd - delta);
+        if (this.dashTime > 0) this.dashTime = Math.max(0, this.dashTime - delta);
 
         const moveDir = new THREE.Vector3();
         if (moving) {
             moveDir.addScaledVector(forward, moveZ).addScaledVector(right, moveX);
             if (moveDir.lengthSq() > 0.0001) moveDir.normalize();
-            const speed = 5.2 * Math.max(0.7, this.config.radius / 15);
+            const stats = this.getPlayerStats?.() || { speedMult:1, dash:false };
+            let speed = 5.2 * Math.max(0.7, this.config.radius / 15) * (stats.speedMult || 1);
+            if (this.dashTime > 0) speed *= 2.2;
             this.playerPos.addScaledVector(moveDir, speed * delta);
             this.playerPos.normalize().multiplyScalar(this.surfaceR);
         }
@@ -1196,6 +1508,10 @@ export class PlanetDiveWorld {
         this.camera.up.set(0, 1, 0);
         this.crosshair?.remove();
         this.bossHud?.remove();
+        this.playerHud?.remove();
+        this.hitMarkerEl?.remove();
+        this.minimap?.remove();
+        this.cineEl?.remove();
         this.hud?.remove();
         this.actionButton?.remove();
         this.fade?.remove();
@@ -1205,8 +1521,16 @@ export class PlanetDiveWorld {
         document.getElementById('planet-dive-fade')?.remove();
         document.getElementById('planet-crosshair')?.remove();
         document.getElementById('boss-hud')?.remove();
+        document.getElementById('player-hud')?.remove();
+        document.getElementById('nexus-hitmarker')?.remove();
+        document.getElementById('nexus-minimap')?.remove();
+        document.getElementById('nexus-cine')?.remove();
+        this.damageNumbers.forEach(d=>d.el?.remove());
+        this.damageNumbers = [];
         this.beams.forEach(b => { try { this.scene.remove(b); } catch(e){} });
         this.beams = [];
+        this.bossProjectiles.forEach(p => { try { this.scene.remove(p.mesh); } catch(e){} });
+        this.bossProjectiles = [];
         this.disposables.forEach(d => { try { d.dispose(); } catch (e) { /* noop */ } });
         this.disposables = [];
         this.infoNodes = [];

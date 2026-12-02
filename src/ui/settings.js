@@ -97,11 +97,17 @@ export class SettingsPanel {
             <div class="settings-buttons">
                 <button id="setting-pause">⏸ PAUSAR</button>
                 <button id="setting-diagnostics">📊 DIAGNÓSTICO</button>
-                <button id="setting-export">💾 EXPORTAR PERFIL</button>
+                <button id="setting-export">💾 EXPORTAR</button>
+                <button id="setting-import">📥 IMPORTAR</button>
                 <button id="setting-reset" class="danger">↺ RESET PERFIL</button>
+                <input type="file" id="setting-import-file" accept="application/json" style="display:none">
             </div>
             <h3>📈 PROGRESO Y RÉCORDS</h3>
             <div id="settings-progress" class="settings-note"></div>
+            <h3>🧠 HABILIDADES (XP)</h3>
+            <div id="settings-skills" class="achievement-list"></div>
+            <h3>🎒 EQUIPO</h3>
+            <div id="settings-inventory" class="achievement-list"></div>
             <h3>🏆 LOGROS</h3>
             <div class="achievement-list" id="settings-achievements"></div>
             <div class="settings-note">ESC cierra este panel. Si el ratón está capturado, ESC lo libera primero.</div>
@@ -143,6 +149,13 @@ export class SettingsPanel {
         panel.querySelector('#setting-pause').onclick = () => this.togglePause();
         panel.querySelector('#setting-diagnostics').onclick = () => this.callbacks.onDiagnostics?.();
         panel.querySelector('#setting-export').onclick = () => this.callbacks.onExportProfile?.();
+        panel.querySelector('#setting-import').onclick = () => panel.querySelector('#setting-import-file').click();
+        panel.querySelector('#setting-import-file').onchange = async (e) => {
+            const file = e.target.files?.[0]; if (!file) return;
+            const text = await file.text();
+            this.callbacks.onImportProfile?.(text);
+            e.target.value = '';
+        };
         panel.querySelector('#setting-reset').onclick = () => this.callbacks.onResetProfile?.();
 
         this.onKeyDown = event => {
@@ -163,6 +176,8 @@ export class SettingsPanel {
         const achievements = this.callbacks.getAchievements?.() || [];
         this.refreshAchievements(achievements);
         this.refreshProgress(this.callbacks.getProgress?.(), this.callbacks.getWorlds?.());
+        this.refreshSkills();
+        this.refreshInventory();
     }
 
     hide() {
@@ -206,6 +221,46 @@ export class SettingsPanel {
                 <span>${a.name}<small>${a.description}</small></span>
             </div>
         `).join('');
+    }
+
+    refreshSkills() {
+        const box = this.panel?.querySelector('#settings-skills');
+        if (!box) return;
+        const skills = this.callbacks.getSkills?.() || [];
+        const summary = this.callbacks.getProgress?.() || {};
+        const xp = summary.xp || 0;
+        box.innerHTML = skills.map(s => {
+            const lvl = this.callbacks.getSkillLevel?.(s.id) || 0;
+            const maxed = lvl >= s.max;
+            const can = !maxed && xp >= s.cost;
+            return `<div class="achievement ${lvl>0?'unlocked':''}" style="justify-content:space-between">
+                <span><b>${s.name}</b> <small>${s.desc} · Nv ${lvl}/${s.max} · ${s.cost} XP</small></span>
+                <button ${can?'':'disabled'} data-skill="${s.id}" style="background:#0a1226;color:#00f3ff;border:1px solid #00f3ff;padding:4px 8px;cursor:pointer;font-family:inherit;font-size:.7rem">${maxed?'MAX':'MEJORAR'}</button>
+            </div>`;
+        }).join('') || '<div class="settings-note">Sin habilidades.</div>';
+        box.querySelectorAll('button[data-skill]').forEach(btn => btn.onclick = () => {
+            this.callbacks.onUnlockSkill?.(btn.dataset.skill);
+            this.refreshSkills(); this.refreshProgress(this.callbacks.getProgress?.(), this.callbacks.getWorlds?.());
+        });
+    }
+
+    refreshInventory() {
+        const box = this.panel?.querySelector('#settings-inventory');
+        if (!box) return;
+        const items = this.callbacks.getItems?.() || [];
+        const inv = this.callbacks.getInventory?.() || [];
+        const eq = this.callbacks.getEquipped?.() || {};
+        box.innerHTML = items.filter(i => inv.includes(i.id)).map(i => {
+            const equipped = eq[i.type] === i.id;
+            return `<div class="achievement ${equipped?'unlocked':''}" style="justify-content:space-between">
+                <span><b>${i.name}</b> <small>${i.desc}</small></span>
+                <button data-equip="${i.id}" style="background:#0a1226;color:${equipped?'#00ff66':'#00f3ff'};border:1px solid ${equipped?'#00ff66':'#00f3ff'};padding:4px 8px;cursor:pointer;font-family:inherit;font-size:.7rem">${equipped?'EQUIPADO':'EQUIPAR'}</button>
+            </div>`;
+        }).join('') || '<div class="settings-note">Sin equipo.</div>';
+        box.querySelectorAll('button[data-equip]').forEach(btn => btn.onclick = () => {
+            this.callbacks.onEquipItem?.(btn.dataset.equip);
+            this.refreshInventory();
+        });
     }
 
     dispose() {

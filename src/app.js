@@ -1,6 +1,6 @@
 import { WORLDS, getWorldEntry, NEXUS_VERSION } from './world-registry.js?v=50';
 import { AssetManager } from './core/asset-manager.js?v=50';
-import { NEXUSProfile } from './core/profile.js?v=50';
+import { NEXUSProfile, SKILLS, ITEMS } from './core/profile.js?v=50';
 import { SettingsPanel } from './ui/settings.js?v=50';
 import { Diagnostics } from './ui/diagnostics.js?v=50';
 import { AudioBus } from './core/audio-bus.js?v=50';
@@ -157,6 +157,11 @@ class NexusEngine {
             getAllAchievements: () => this.profile.achievements,
             getProgress: () => this.profile.getSummary(),
             getWorlds: () => this.worldsList,
+            getSkills: () => SKILLS,
+            getItems: () => ITEMS,
+            getInventory: () => this.profile.state.inventory || [],
+            getEquipped: () => this.profile.state.equipped || {},
+            getSkillLevel: (id) => this.profile.getSkillLevel(id),
             onHighContrast: enabled => document.body.classList.toggle('high-contrast', enabled),
             onTextScale: scale => document.documentElement.style.setProperty('--nexus-text-scale', String(scale)),
             onQuality: quality => this.applyQuality(quality),
@@ -167,9 +172,24 @@ class NexusEngine {
             onPause: paused => { document.body.classList.toggle('nexus-paused', paused); },
             onDiagnostics: () => this.diagnostics.toggle(true),
             onExportProfile: () => this.downloadText('nexus-profile.json', this.profile.export(), 'application/json'),
+            onImportProfile: (text) => {
+                if (this.profile.importData(text)) {
+                    this.settings.refreshAchievements(this.profile.state.unlocked);
+                    this.settings.refreshSkills();
+                    this.settings.refreshInventory();
+                    this.settings.refreshProgress(this.profile.getSummary(), this.worldsList);
+                    this.audioBus.playAchievement();
+                } else {
+                    this.audioBus.playTone({ frequency: 120, type: 'sawtooth', duration: 0.25, gain: 0.08 });
+                }
+            },
+            onUnlockSkill: (id) => { if (this.profile.unlockSkill(id)) this.audioBus.playAchievement(); },
+            onEquipItem: (id) => { this.profile.equipItem(id); this.audioBus.playTone({ frequency: 660, type: 'triangle', duration: 0.08, gain: 0.04 }); },
             onResetProfile: () => {
                 this.profile.reset();
                 this.settings.refreshAchievements([]);
+                this.settings.refreshSkills();
+                this.settings.refreshInventory();
                 this.audioBus.playTone({ frequency: 220, type: 'sawtooth', duration: 0.3, gain: 0.08 });
             }
         });
@@ -657,6 +677,7 @@ class NexusEngine {
             tutorial: engine.tutorial,
             interactions: engine.interactions,
             photo: engine.photoMode,
+            postProcessing: engine.postProcessing,
             usePortal: () => engine.portal.activate(),
             pause: value => engine.settings.togglePause(value),
             exportDiagnostics: () => engine.diagnostics.exportReport(),

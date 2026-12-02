@@ -107,7 +107,8 @@ export class PostProcessing {
                 uContrast: { value: 1.0 },
                 uChromatic: { value: 0.7 },
                 uGrain: { value: 0.012 },
-                uVignette: { value: 0.85 }
+                uVignette: { value: 0.85 },
+                uDamage: { value: 0.0 }
             },
             vertexShader,
             fragmentShader: `
@@ -122,6 +123,7 @@ export class PostProcessing {
                 uniform float uChromatic;
                 uniform float uGrain;
                 uniform float uVignette;
+                uniform float uDamage;
                 varying vec2 vUv;
 
                 vec3 aces(vec3 x) {
@@ -156,7 +158,8 @@ export class PostProcessing {
                     color = mix(color, avg, 0.08 + edge * 0.08);
 
                     float vig = 1.0 - smoothstep(0.18, 0.98, dist);
-                    color *= mix(uVignette, 1.0, vig);
+                    color *= mix(uVignette - uDamage * 0.25, 1.0, vig);
+                    color = mix(color, vec3(1.0, 0.15, 0.1), uDamage * 0.18 * smoothstep(0.2, 1.0, dist));
 
                     float d = fract(sin(dot(vUv * uResolution + uTime, vec2(12.9898, 78.233))) * 43758.5453);
                     float d2 = fract(sin(dot(vUv.yx * uResolution - uTime * 0.7, vec2(41.13, 289.97))) * 93758.5453);
@@ -172,6 +175,8 @@ export class PostProcessing {
     }
 
     setEnabled(enabled) { this.enabled = !!enabled; }
+
+    setDamage(v) { if (this.compositeMaterial) this.compositeMaterial.uniforms.uDamage.value = Math.max(0, Math.min(1, v)); }
 
     /** Aplica el look cinematográfico de cada universo. */
     applyGrade(grade = {}) {

@@ -4,6 +4,24 @@
  */
 const STORAGE_KEY = 'nexus-verse.profile.v1';
 
+export const SKILLS = [
+    { id: 'hp-up', name: 'Blindaje', desc: '+25 HP máximo', cost: 150, max: 3 },
+    { id: 'dmg-up', name: 'Munición Pesada', desc: '+1 daño por disparo', cost: 180, max: 3 },
+    { id: 'speed', name: 'Propulsores', desc: '+15% velocidad', cost: 120, max: 2 },
+    { id: 'dash', name: 'Dash', desc: 'Dash con Shift', cost: 200, max: 1 },
+    { id: 'shield', name: 'Escudo', desc: 'Regenera escudo lento', cost: 220, max: 2 },
+    { id: 'crit', name: 'Crítico', desc: '+10% prob. crítico', cost: 160, max: 3 }
+];
+
+export const ITEMS = [
+    { id: 'blaster-mk1', type: 'weapon', name: 'Blaster MK1', desc: 'Arma estándar', dmg: 1, rate: 1 },
+    { id: 'blaster-mk2', type: 'weapon', name: 'Blaster MK2', desc: 'Más daño', dmg: 2, rate: 0.9 },
+    { id: 'plasma-cannon', type: 'weapon', name: 'Cañón Plasma', desc: 'Golpe pesado', dmg: 3, rate: 0.7 },
+    { id: 'suit-basic', type: 'skin', name: 'Traje Básico', desc: 'Traje inicial', hp: 0 },
+    { id: 'suit-ares', type: 'skin', name: 'Traje Ares', desc: '+20 HP', hp: 20 },
+    { id: 'suit-void', type: 'skin', name: 'Traje Vacío', desc: '+40 HP', hp: 40 }
+];
+
 const ACHIEVEMENTS = [
     { id: 'first-contact', name: 'PRIMER CONTACTO', description: 'Entrar a cualquier universo', icon: '🚀' },
     { id: 'half-way', name: 'CRUCE DE DIMENSIONES', description: 'Visitar 5 universos', icon: '🌀' },
@@ -90,7 +108,7 @@ export class NEXUSProfile {
 
     load() {
         const base = {
-            version: 1,
+            version: 2,
             visited: [],
             visitCounts: {},
             unlocked: [],
@@ -99,7 +117,11 @@ export class NEXUSProfile {
             records: {},
             events: [],
             firstSeen: Date.now(),
-            lastSeen: Date.now()
+            lastSeen: Date.now(),
+            skills: {},
+            inventory: ['blaster-mk1', 'suit-basic'],
+            equipped: { weapon: 'blaster-mk1', skin: 'suit-basic' },
+            stats: { kills: 0, deaths: 0, damageDealt: 0, bossesDefeated: 0 }
         };
         try {
             const raw = this.storage && this.storage.getItem(STORAGE_KEY);
@@ -113,7 +135,11 @@ export class NEXUSProfile {
                 visitCounts: parsed.visitCounts && typeof parsed.visitCounts === 'object' ? parsed.visitCounts : {},
                 xp: Number(parsed.xp) || 0,
                 records: parsed.records && typeof parsed.records === 'object' ? parsed.records : {},
-                events: Array.isArray(parsed.events) ? parsed.events.slice(-100) : []
+                events: Array.isArray(parsed.events) ? parsed.events.slice(-100) : [],
+                skills: parsed.skills && typeof parsed.skills === 'object' ? parsed.skills : {},
+                inventory: Array.isArray(parsed.inventory) ? parsed.inventory : [...base.inventory],
+                equipped: parsed.equipped && typeof parsed.equipped === 'object' ? { ...base.equipped, ...parsed.equipped } : { ...base.equipped },
+                stats: parsed.stats && typeof parsed.stats === 'object' ? { ...base.stats, ...parsed.stats } : { ...base.stats }
             };
         } catch (error) {
             return base;
@@ -211,12 +237,100 @@ export class NEXUSProfile {
             playtimeSeconds: Math.round(this.state.playtimeMs / 1000),
             xp: this.state.xp || 0,
             level: Math.floor((this.state.xp || 0) / 200) + 1,
-            records: { ...this.state.records }
+            records: { ...this.state.records },
+            skills: { ...(this.state.skills || {}) },
+            inventory: [...(this.state.inventory || [])],
+            equipped: { ...(this.state.equipped || {}) },
+            stats: { ...(this.state.stats || {}) }
+        };
+    }
+
+    getSkillLevel(id) { return Number(this.state.skills?.[id] || 0); }
+    canUnlockSkill(id) {
+        const skill = SKILLS.find(s => s.id === id);
+        if (!skill) return false;
+        const lvl = this.getSkillLevel(id);
+        return lvl < skill.max && (this.state.xp || 0) >= skill.cost;
+    }
+    unlockSkill(id) {
+        const skill = SKILLS.find(s => s.id === id);
+        if (!skill) return false;
+        const lvl = this.getSkillLevel(id);
+        if (lvl >= skill.max || (this.state.xp || 0) < skill.cost) return false;
+        this.state.xp -= skill.cost;
+        this.state.skills[id] = lvl + 1;
+        this.recordEvent('skill-unlock', { id, level: lvl + 1 });
+        this.save();
+        return true;
+    }
+    addItem(id) {
+        if (!ITEMS.find(i => i.id === id)) return false;
+        if (!this.state.inventory.includes(id)) this.state.inventory.push(id);
+        this.save();
+        return true;
+    }
+    equipItem(id) {
+        const item = ITEMS.find(i => i.id === id);
+        if (!item || !this.state.inventory.includes(id)) return false;
+        this.state.equipped[item.type] = id;
+        this.save();
+        return true;
+    }
+    getEquipped(type) { return this.state.equipped?.[type] || null; }
+    getPlayerStats() {
+        const hpSkill = this.getSkillLevel('hp-up');
+        const dmgSkill = this.getSkillLevel('dmg-up');
+        const speedSkill = this.getSkillLevel('speed');
+        const shieldSkill = this.getSkillLevel('shield');
+        const critSkill = this.getSkillLevel('crit');
+        const weapon = ITEMS.find(i => i.id === this.state.equipped?.weapon) || ITEMS[0];
+        const skin = ITEMS.find(i => i.id === this.state.equipped?.skin) || ITEMS[3];
+        return {
+            maxHp: 100 + hpSkill * 25 + (skin.hp || 0),
+            damage: (weapon.dmg || 1) + dmgSkill,
+            fireRate: weapon.rate || 1,
+            speedMult: 1 + speedSkill * 0.15,
+            dash: this.getSkillLevel('dash') > 0,
+            shieldMax: shieldSkill * 20,
+            shieldRegen: shieldSkill * 2.5,
+            critChance: critSkill * 0.1,
+            weaponId: weapon.id,
+            skinId: skin.id
         };
     }
 
     export() {
-        return JSON.stringify({ ...this.getSummary(), events: this.state.events }, null, 2);
+        return JSON.stringify({ ...this.state }, null, 2);
+    }
+
+    importData(jsonText) {
+        try {
+            const parsed = JSON.parse(jsonText);
+            if (!parsed || typeof parsed !== 'object') return false;
+            // merge over defaults
+            const defaults = {
+                version: 2, visited: [], visitCounts: {}, unlocked: [], playtimeMs: 0, xp: 0,
+                records: {}, events: [], firstSeen: Date.now(), lastSeen: Date.now(),
+                skills: {}, inventory: ['blaster-mk1','suit-basic'], equipped: { weapon:'blaster-mk1', skin:'suit-basic' },
+                stats: { kills:0, deaths:0, damageDealt:0, bossesDefeated:0 }
+            };
+            this.state = {
+                ...defaults,
+                ...parsed,
+                visited: Array.isArray(parsed.visited) ? parsed.visited : defaults.visited,
+                unlocked: Array.isArray(parsed.unlocked) ? parsed.unlocked : defaults.unlocked,
+                visitCounts: parsed.visitCounts && typeof parsed.visitCounts === 'object' ? parsed.visitCounts : defaults.visitCounts,
+                xp: Number(parsed.xp) || 0,
+                records: parsed.records && typeof parsed.records === 'object' ? parsed.records : defaults.records,
+                events: Array.isArray(parsed.events) ? parsed.events.slice(-100) : [],
+                skills: parsed.skills && typeof parsed.skills === 'object' ? parsed.skills : defaults.skills,
+                inventory: Array.isArray(parsed.inventory) ? parsed.inventory : defaults.inventory,
+                equipped: parsed.equipped && typeof parsed.equipped === 'object' ? { ...defaults.equipped, ...parsed.equipped } : defaults.equipped,
+                stats: parsed.stats && typeof parsed.stats === 'object' ? { ...defaults.stats, ...parsed.stats } : defaults.stats
+            };
+            this.save();
+            return true;
+        } catch(e) { return false; }
     }
 
     reset() {
@@ -225,4 +339,6 @@ export class NEXUSProfile {
     }
 
     get achievements() { return ACHIEVEMENTS; }
+    get skills() { return SKILLS; }
+    get items() { return ITEMS; }
 }
