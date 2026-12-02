@@ -582,7 +582,7 @@ export class PlanetDiveWorld {
                 const dy = Math.max(-40, Math.min(40, (e.movementY || 0))) * sens;
                 if (dx || dy) {
                     this.camYaw -= dx * 0.0022;
-                    this.camPitch = Math.max(0.08, Math.min(1.2, this.camPitch - dy * 0.0020));
+                    this.camPitch = Math.max(-1.1, Math.min(1.2, this.camPitch - dy * 0.0020));
                 }
                 return;
             }
@@ -696,7 +696,8 @@ export class PlanetDiveWorld {
             ? this.infoNodes[0].position.clone().normalize()
             : new THREE.Vector3(0, 1, 0);
         this.placePlayerOnSurface(spawnNormal);
-        if (this.playerShadow) this.playerShadow.visible = true;
+        if (this.playerShadow) this.playerShadow.visible = false;
+        if (this.player) this.player.visible = false;
 
         this.state = 'surface';
         this.closeInfo();
@@ -758,6 +759,7 @@ export class PlanetDiveWorld {
         this.scene.background = new THREE.Color(this.config.palette.background || '#02030a');
         this.scene.fog = null;
         this.distance = Math.max(this.config.radius * 2.8, this.distance);
+        this.camera.fov = 65; this.camera.updateProjectionMatrix();
         this.applyOrbitCamera();
         this.state = 'outside';
         this.setHudText(this.config.outsideText || 'CLIC O [E] PARA ENTRAR');
@@ -912,11 +914,15 @@ export class PlanetDiveWorld {
         const t = Math.min(1, c.time / c.duration);
         if (c.type === 'intro') {
             const up = this.playerPos.clone().normalize();
-            const from = up.clone().multiplyScalar(this.surfaceR + 18).add(new THREE.Vector3(3,5,3));
-            const to = this.player.position.clone().add(up.clone().multiplyScalar(4)).add(new THREE.Vector3(2,1.5,2));
+            const base = this.getTangentBasis(up);
+            const yawQ = new THREE.Quaternion().setFromAxisAngle(up, this.camYaw);
+            const forward = base.forward.clone().applyQuaternion(yawQ).normalize();
+            const camForward = forward.clone().multiplyScalar(Math.cos(this.camPitch)).add(up.clone().multiplyScalar(Math.sin(this.camPitch))).normalize();
+            const from = up.clone().multiplyScalar(this.surfaceR + 16).add(forward.clone().multiplyScalar(-8));
+            const to = this.player.position.clone().add(up.clone().multiplyScalar(1.65));
             this.camera.position.lerpVectors(from, to, t*t*(3-2*t));
             this.camera.up.copy(up);
-            this.camera.lookAt(this.player.position.clone().add(up.clone().multiplyScalar(1.2)));
+            this.camera.lookAt(to.clone().add(camForward));
         } else if (c.type === 'outro') {
             const target = this.boss ? this.boss.position.clone() : this.player.position.clone();
             const ang = t * Math.PI * 1.2;
@@ -1304,7 +1310,7 @@ export class PlanetDiveWorld {
         const lookX = ax(2), lookY = ax(3);
         if (this.state === 'surface' && !this.cinematic) {
             this.camYaw -= lookX * delta * 2.2;
-            this.camPitch = Math.max(0.08, Math.min(1.2, this.camPitch - lookY * delta * 2.0));
+            this.camPitch = Math.max(-1.1, Math.min(1.2, this.camPitch - lookY * delta * 2.0));
             if (gp.buttons[0]?.pressed && this.jumpOffset <= 0.01) this.jumpVel = 5.5;
             if (gp.buttons[2]?.pressed || gp.buttons[7]?.pressed) this.shoot();
             if (gp.buttons[1]?.pressed) this.interactNearestBeacon();
@@ -1416,6 +1422,7 @@ export class PlanetDiveWorld {
         const moveZ = (this.keys['KeyW'] || this.keys['ArrowUp'] ? 1 : 0) - (this.keys['KeyS'] || this.keys['ArrowDown'] ? 1 : 0) + (this.gpMoveZ || 0);
         const moveX = (this.keys['KeyD'] || this.keys['ArrowRight'] ? 1 : 0) - (this.keys['KeyA'] || this.keys['ArrowLeft'] ? 1 : 0) + (this.gpMoveX || 0);
         const moving = Math.abs(moveX) > 0.01 || Math.abs(moveZ) > 0.01;
+        this.isMoving = moving;
         if (this.dashCd > 0) this.dashCd = Math.max(0, this.dashCd - delta);
         if (this.dashTime > 0) this.dashTime = Math.max(0, this.dashTime - delta);
 
@@ -1469,9 +1476,9 @@ export class PlanetDiveWorld {
             this.playerParts.legR.rotation.x = -swing;
             this.playerParts.armL.rotation.x = shootPose ? -1.2 : -swing * 0.8;
             this.playerParts.armR.rotation.x = shootPose ? -1.2 : swing * 0.8;
-            this.player.visible = hurt ? Math.floor(performance.now()/60)%2===0 : true;
         }
-        if (this.bossDefeated && this.playerParts) { this.playerParts.armL.rotation.z = 2.6; this.playerParts.armR.rotation.z = -2.6; }
+        // Primera persona: ocultar cuerpo propio para evitar clipping
+        if (this.player) this.player.visible = false;
     }
 
     updateBeacons(delta, elapsed) {
@@ -1516,14 +1523,19 @@ export class PlanetDiveWorld {
         const forward = base.forward.clone().applyQuaternion(yawQ).normalize();
         const camForward = forward.clone().multiplyScalar(Math.cos(this.camPitch)).add(up.clone().multiplyScalar(Math.sin(this.camPitch))).normalize();
 
-        const target = this.player.position.clone().add(up.clone().multiplyScalar(1.2));
-        const camPos = target.clone()
-            .add(up.clone().multiplyScalar(this.camDist * 0.45))
-            .add(camForward.clone().multiplyScalar(-this.camDist));
-        this.camera.position.lerp(camPos, 0.18);
-        this.camera.up.lerp(up, 0.2);
+        // Primera persona estilo COD: cámara a la altura de los ojos
+        const eye = this.player.position.clone().add(up.clone().multiplyScalar(1.65));
+        if (this.isMoving && this.jumpOffset < 0.1) {
+            eye.add(up.clone().multiplyScalar(Math.sin(this.walkTime*1.2)*0.05));
+            const right = new THREE.Vector3().crossVectors(camForward, up).normalize();
+            eye.add(right.multiplyScalar(Math.cos(this.walkTime*0.6)*0.03));
+        }
+        this.camera.position.lerp(eye, 0.35);
+        this.camera.up.lerp(up, 0.25);
         this.camera.up.normalize();
-        this.camera.lookAt(target);
+        this.camera.lookAt(this.camera.position.clone().add(camForward));
+        const targetFov = this.dashTime > 0 ? 78 : 68;
+        if (Math.abs(this.camera.fov - targetFov) > 0.2) { this.camera.fov += (targetFov - this.camera.fov) * 0.12; this.camera.updateProjectionMatrix(); }
     }
 
     resize() {}
@@ -1542,6 +1554,7 @@ export class PlanetDiveWorld {
         window.removeEventListener('keyup', this.onKeyUp);
         this.setGlobalNodes(true);
         this.camera.up.set(0, 1, 0);
+        this.camera.fov = 65; this.camera.updateProjectionMatrix();
         this.crosshair?.remove();
         this.bossHud?.remove();
         this.playerHud?.remove();
