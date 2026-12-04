@@ -93,6 +93,8 @@ export class PlanetDiveWorld {
         this.tracerPool = [];
         this.lowHpWarn = 0;
         this.objectiveText = '';
+        this.ads = false;
+        this.score = 0;
     }
 
     async init() {
@@ -449,6 +451,7 @@ export class PlanetDiveWorld {
             #planet-crosshair.visible { display:block; }
             #planet-crosshair.shoot { transform:scale(1.45); filter:drop-shadow(0 0 8px #fff); }
             #planet-crosshair.move { transform:scale(1.18); }
+            #planet-crosshair.ads { transform:scale(0.7); filter:drop-shadow(0 0 6px #00ffcc); }
             #planet-crosshair::before, #planet-crosshair::after { content:''; position:absolute; background:#7fffe0; box-shadow:0 0 10px #00ffcc, 0 0 20px rgba(0,255,204,.35); border-radius:2px; }
             #planet-crosshair::before { left:17px; top:0; width:4px; height:38px; }
             #planet-crosshair::after { top:17px; left:0; width:38px; height:4px; }
@@ -541,7 +544,7 @@ export class PlanetDiveWorld {
 
         const pause = document.createElement('div');
         pause.id = 'planet-pause';
-        pause.innerHTML = `<h3>PAUSA</h3><p><kbd>Click</kbd> continuar · <kbd>O</kbd> ajustes · <kbd>X</kbd> volver a órbita</p><p style="color:#ffd36b">Objetivo: derrota al boss y descubre los datos del mundo.</p>`;
+        pause.innerHTML = `<h3>PAUSA</h3><p><kbd>Click</kbd> continuar · <kbd>O</kbd> ajustes · <kbd>X</kbd> volver a órbita</p><p style="color:#ffd36b">Click der. = apuntar (ADS) · Q = habilidad NOVA</p>`;
         document.body.appendChild(pause);
         this.pauseEl = pause;
 
@@ -553,7 +556,7 @@ export class PlanetDiveWorld {
 
         const tut = document.createElement('div');
         tut.id = 'planet-tutorial';
-        tut.textContent = 'WASD mover · Mouse mirar · Click disparar · Q habilidad · E dato · SHIFT dash · ESC mouse';
+        tut.textContent = 'WASD mover · Mouse mirar · Click disparar · Click der. apuntar · Q habilidad · SHIFT dash · E dato · ESC mouse';
         document.body.appendChild(tut);
         this.tutorialEl = tut;
 
@@ -609,6 +612,7 @@ export class PlanetDiveWorld {
         };
 
         this.onDown = e => {
+            if (e.button === 2) { if (this.state==='surface' && this.locked) { this.ads = true; this.crosshair?.classList.add('ads'); } return; }
             if (e.button !== 0) return;
             if (this.state === 'surface' && !this.locked && !this.infoPanel?.classList.contains('visible')) {
                 canvas.requestPointerLock?.();
@@ -623,6 +627,7 @@ export class PlanetDiveWorld {
             canvas.setPointerCapture?.(e.pointerId);
         };
         this.onUp = e => {
+            if (e.button === 2) { this.ads = false; this.crosshair?.classList.remove('ads'); return; }
             if (this.locked) {
                 if (e.button === 0) this.onClick(e);
                 return;
@@ -657,7 +662,8 @@ export class PlanetDiveWorld {
             this.lastY = e.clientY;
         };
         this.onPointerCancel = () => { this.dragging = false; this.dragPointerId = null; };
-        this.onBlur = () => { this.dragging = false; this.dragPointerId = null; this.keys = {}; };
+        this.onBlur = () => { this.dragging = false; this.dragPointerId = null; this.keys = {}; this.ads = false; this.crosshair?.classList.remove('ads'); };
+        this.onContext = e => e.preventDefault();
         this.onWheel = e => {
             if (this.state === 'outside') {
                 this.distance = Math.max(this.config.radius * 1.35,
@@ -696,6 +702,7 @@ export class PlanetDiveWorld {
         window.addEventListener('pointercancel', this.onPointerCancel);
         window.addEventListener('blur', this.onBlur);
         canvas.addEventListener('wheel', this.onWheel, { passive: false });
+        canvas.addEventListener('contextmenu', this.onContext);
         window.addEventListener('keydown', this.onKeyDown);
         window.addEventListener('keyup', this.onKeyUp);
     }
@@ -767,6 +774,7 @@ export class PlanetDiveWorld {
         this.state = 'surface';
         this.closeInfo();
         this.baseFov = 68; this.camera.fov = 68; this.camera.updateProjectionMatrix();
+        document.body.classList.add('nexus-immersive');
         this.renderer.domElement.requestPointerLock?.();
         this.crosshair?.classList.toggle('visible', !!this.locked);
         this.pauseEl?.classList.toggle('visible', !this.locked);
@@ -774,6 +782,8 @@ export class PlanetDiveWorld {
         if (this.tutorialEl) { this.tutorialEl.classList.add('visible'); setTimeout(()=>this.tutorialEl?.classList.remove('visible'), 5000); }
         this.playerHud?.classList.add('visible');
         this.minimap?.classList.add('visible');
+        if (this.hud) this.hud.style.display = 'none';
+        this.actionButton?.classList.remove('visible');
         this.applyPlayerStats();
         this.buildWeapon();
         if (this.weaponMesh) this.weaponMesh.visible = true;
@@ -835,6 +845,8 @@ export class PlanetDiveWorld {
         this.camera.fov = 65; this.camera.updateProjectionMatrix();
         this.applyOrbitCamera();
         this.state = 'outside';
+        document.body.classList.remove('nexus-immersive');
+        if (this.hud) this.hud.style.display = '';
         this.setHudText(this.config.outsideText || 'CLIC O [E] PARA ENTRAR');
     }
 
@@ -910,6 +922,7 @@ export class PlanetDiveWorld {
     }
     addShake(str=0.4, time=0.25) { this.shakeStrength = Math.max(this.shakeStrength, str); this.shakeTime = Math.max(this.shakeTime, time); }
     spawnDamageNumber(pos, text, color='#ffdd66') {
+        if (this.damageNumbers.length > 12) { const old = this.damageNumbers.shift(); old?.el?.remove(); }
         const el = document.createElement('div');
         el.className = 'nexus-dmg-num';
         el.textContent = text;
@@ -1270,6 +1283,7 @@ export class PlanetDiveWorld {
         N?.audio?.playTone({ frequency: crit?160:120, type: 'square', duration: 0.15, gain: 0.09 });
         N?.audio?.playTone({ frequency: crit?760:520, type: 'triangle', duration: 0.12, gain: 0.06 });
         if (N?.profile) { N.profile.state.stats.damageDealt = (N.profile.state.stats.damageDealt||0) + damage; }
+        this.score = (this.score||0) + (crit ? 25 : 10);
 
         for (let i=0;i<12;i++){
             const p = new THREE.Mesh(new THREE.SphereGeometry(crit?0.32:0.22,6,6), new THREE.MeshBasicMaterial({ color: crit?0xffee66:0xff6644, transparent:true, opacity:1 }));
@@ -1296,6 +1310,7 @@ export class PlanetDiveWorld {
 
     defeatBoss() {
         this.bossDefeated = true;
+        this.score = (this.score||0) + 500;
         const N = window.NEXUS;
         N?.audio?.playTone({ frequency: 220, type: 'sine', duration: 0.5, gain: 0.12 });
         N?.audio?.playTone({ frequency: 440, type: 'sine', duration: 0.6, gain: 0.1 });
@@ -1446,8 +1461,8 @@ export class PlanetDiveWorld {
         const dirs = ['↑','↗','→','↘','↓','↙','←','↖'];
         const idx = Math.round(((ang/(Math.PI*2))+1)%1 * 8) % 8;
         const ab = this.abilityCd > 0 ? ` · Q:${this.abilityCd.toFixed(1)}s` : ' · Q:LISTA';
-        this.compassEl.textContent = `OBJETIVO: ${label} ${dirs[idx]} ${dist.toFixed(0)}m${ab}`;
-        this.objectiveText = this.bossDefeated ? 'Objetivo: lee todas las balizas' : `Objetivo: elimina al boss (${label} ${dist.toFixed(0)}m)${ab}`;
+        this.compassEl.textContent = `${label} ${dirs[idx]} ${dist.toFixed(0)}m${ab} · SCORE ${this.score||0}`;
+        this.objectiveText = this.bossDefeated ? `Objetivo: lee balizas · SCORE ${this.score||0}` : `Objetivo: elimina al boss (${dist.toFixed(0)}m) · SCORE ${this.score||0}`;
     }
 
     spawnPickup(pos, type='heal') {
@@ -1707,7 +1722,7 @@ export class PlanetDiveWorld {
         this.camera.up.lerp(up, 0.25);
         this.camera.up.normalize();
         this.camera.lookAt(this.camera.position.clone().add(camForward));
-        const targetFov = this.dashTime > 0 ? Math.min(85, this.baseFov + 10) : this.baseFov;
+        const targetFov = this.ads ? Math.max(45, this.baseFov - 18) : (this.dashTime > 0 ? Math.min(85, this.baseFov + 10) : this.baseFov);
         if (Math.abs(this.camera.fov - targetFov) > 0.2) { this.camera.fov += (targetFov - this.camera.fov) * 0.12; this.camera.updateProjectionMatrix(); }
     }
 
@@ -1723,11 +1738,13 @@ export class PlanetDiveWorld {
         window.removeEventListener('pointercancel', this.onPointerCancel);
         window.removeEventListener('blur', this.onBlur);
         canvas.removeEventListener('wheel', this.onWheel);
+        canvas.removeEventListener('contextmenu', this.onContext);
         window.removeEventListener('keydown', this.onKeyDown);
         window.removeEventListener('keyup', this.onKeyUp);
         this.setGlobalNodes(true);
         this.camera.up.set(0, 1, 0);
         this.camera.fov = 65; this.camera.updateProjectionMatrix();
+        document.body.classList.remove('nexus-immersive');
         this.crosshair?.remove();
         this.bossHud?.remove();
         this.playerHud?.remove();

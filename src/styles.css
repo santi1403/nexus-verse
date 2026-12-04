@@ -574,3 +574,11 @@ body.high-contrast #top-hud { background: #000; }
     font-size: calc(0.8rem * var(--nexus-text-scale));
 }
 :focus-visible { outline: 2px solid #00f3ff; outline-offset: 2px; }
+
+/* Modo inmersivo FPS (planeta) */
+body.nexus-immersive #controls-hud,
+body.nexus-immersive #nexus-tutorial,
+body.nexus-immersive #nexus-mission-panel { display:none !important; }
+body.nexus-immersive #top-hud { background: rgba(0,0,0,0.15); border-bottom-color: rgba(0,243,255,0.15); padding:6px 12px; }
+body.nexus-immersive .coords { opacity:.45; font-size:.6rem; }
+body.nexus-immersive #world-badge { opacity:.75; }

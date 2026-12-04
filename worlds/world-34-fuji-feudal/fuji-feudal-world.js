@@ -1,4 +1,4 @@
-import { PlanetDiveWorld } from '../planet-dive.js';
+import { PlanetDiveWorld } from '../planet-dive.js?v=33';
 
 export class FujiFeudalWorld extends PlanetDiveWorld {
     constructor(scene, camera, renderer) {
