@@ -532,7 +532,7 @@ export class PlanetDiveWorld {
         panel.addEventListener('click', event => {
             if (event.target === panel || event.target.id === 'planet-info-close') {
                 this.closeInfo();
-                if (this.state === 'surface') this.renderer.domElement.requestPointerLock?.();
+                if (this.state === 'surface') try{const _pl=this.renderer.domElement.requestPointerLock?.(); if(_pl&&_pl.catch) _pl.catch(()=>{});}catch(e){}
             }
         });
 
@@ -677,7 +677,7 @@ export class PlanetDiveWorld {
             this.keys[e.code] = true;
             if (e.code === 'Escape') {
                 if (this.locked) { document.exitPointerLock?.(); return; }
-                if (this.infoPanel?.classList.contains('visible')) { this.closeInfo(); this.renderer.domElement.requestPointerLock?.(); return; }
+                if (this.infoPanel?.classList.contains('visible')) { this.closeInfo(); try{const _pl=this.renderer.domElement.requestPointerLock?.(); if(_pl&&_pl.catch) _pl.catch(()=>{});}catch(e){} return; }
             }
             if (e.code === 'KeyE' || e.code === 'Enter') {
                 if (this.state === 'outside') this.startDive();
@@ -726,7 +726,7 @@ export class PlanetDiveWorld {
 
     startDive() {
         if (this.state !== 'outside') return;
-        this.renderer.domElement.requestPointerLock?.();
+        try{const _pl=this.renderer.domElement.requestPointerLock?.(); if(_pl&&_pl.catch) _pl.catch(()=>{});}catch(e){}
         this.state = 'diving-in';
         this.transition = 0;
         this.setGlobalNodes(false);
@@ -775,7 +775,7 @@ export class PlanetDiveWorld {
         this.closeInfo();
         this.baseFov = 68; this.camera.fov = 68; this.camera.updateProjectionMatrix();
         document.body.classList.add('nexus-immersive');
-        this.renderer.domElement.requestPointerLock?.();
+        try{const _pl=this.renderer.domElement.requestPointerLock?.(); if(_pl&&_pl.catch) _pl.catch(()=>{});}catch(e){}
         this.crosshair?.classList.toggle('visible', !!this.locked);
         this.pauseEl?.classList.toggle('visible', !this.locked);
         this.compassEl?.classList.toggle('visible', !!this.locked);
@@ -1365,7 +1365,13 @@ export class PlanetDiveWorld {
         const cur = this.worldId || N?.engine?.activeEntry?.id || 1;
         const next = cur >= 49 ? 21 : cur + 1;
         this.setHudText(`<b>¡VICTORIA!</b> Pasando al siguiente mundo...`);
-        setTimeout(() => { try { N?.loadWorld?.(next); } catch(e) { console.error(e); } }, 900);
+        if (this._advanceTimer) clearTimeout(this._advanceTimer);
+        this._advanceTimer = setTimeout(() => {
+            try {
+                if (N?.engine?.activeWorld !== this) return; // mundo ya cambió
+                N?.loadWorld?.(next);
+            } catch(e) { console.error(e); }
+        }, 900);
     }
 
     updateBossHud() {
@@ -1381,7 +1387,8 @@ export class PlanetDiveWorld {
         if (name) name.textContent = this.bossDefeated ? '☠ ' + this.config.boss.name : '⚔ ' + this.config.boss.name + ' · ' + phase;
         if (lore) lore.textContent = this.config.boss.lore || '';
         if (fill) fill.style.width = `${(alive/3)*100}%`;
-        if (wp) wp.innerHTML = `Puntos débiles: <b style="color:#ff5566">${alive}/3</b> · <b style="color:#00ffcc">CLICK</b> dispara · <b style="color:#ffd36b">Q</b> NOVA`;
+        if (wp) wp.innerHTML = `Puntos debiles: <b style="color:#ff5566">${alive}/3</b> · <b style="color:#00ffcc">CLICK</b> dispara · <b style="color:#ffd36b">Q</b> NOVA`;
+    }
 
     updateBoss(delta, elapsed) {
         if (!this.boss) return;
@@ -1770,6 +1777,7 @@ export class PlanetDiveWorld {
     resize() {}
 
     dispose() {
+        if (this._advanceTimer) { clearTimeout(this._advanceTimer); this._advanceTimer = null; }
         const canvas = this.renderer.domElement;
         document.removeEventListener('pointerlockchange', this.onLockChange);
         document.exitPointerLock?.();

@@ -1,5 +1,5 @@
 // Viaje al interior de : orquestador del sistema planetario
-import { PlanetDiveWorld } from '../planet-dive.js?v=34';
+import { PlanetDiveWorld } from '../planet-dive.js?v=37';
 
 export class EarthWorld extends PlanetDiveWorld {
     constructor(scene, camera, renderer) {
