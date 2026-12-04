@@ -1,0 +1,13 @@
+{
+  "systemConfig": {
+    "title": "NEXUS GLOBAL SATELLITE TRACKER",
+    "orbitAltitude": 15.0,
+    "satelliteCount": 120,
+    "networkColor": "#00f3ff"
+  },
+  "constellations": [
+    { "id": 0, "name": "Red Órbita Baja (LEO)" },
+    { "id": 1, "name": "Defensa Geoestacionaria" },
+    { "id": 2, "name": "Enlaces Cuánticos Satelitales" }
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "fractalConfig": {
+    "title": "NEXUS 3D FRACTAL EXPLORER",
+    "maxIterations": 64,
+    "defaultScale": 2.0,
+    "glowColor": "#ff00ff"
+  },
+  "palettes": [
+    { "id": 0, "name": "Nebulosa Neón Ciber" },
+    { "id": 1, "name": "Espectro Cuántico Dourado" },
+    { "id": 2, "name": "Abismo Matrix Verde" }
+  ]
+}

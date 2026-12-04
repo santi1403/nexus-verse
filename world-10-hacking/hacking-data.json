@@ -1,0 +1,13 @@
+{
+  "systemConfig": {
+    "title": "NEXUS QUANTUM HACKING INTERFACE",
+    "nodeCount": 16,
+    "securityProtocol": "AES-QUAN-256",
+    "matrixColor": "#00ff66"
+  },
+  "protocols": [
+    { "id": 0, "name": "Inyección de Nodo Cuántico" },
+    { "id": 1, "name": "Desencriptación de Red Neuronal" },
+    { "id": 2, "name": "Bypass de Firewall ZKP" }
+  ]
+}

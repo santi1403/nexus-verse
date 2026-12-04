@@ -1,0 +1,13 @@
+{
+  "trackConfig": {
+    "title": "NEXUS SYNTHWAVE RACER",
+    "trackLength": 500,
+    "neonColor": "#ff007f",
+    "skyColor": "#05021a"
+  },
+  "shipConfig": {
+    "maxSpeed": 45.0,
+    "acceleration": 0.8,
+    "handling": 1.2
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "fluidConfig": {
+    "title": "NEXUS FLUID DYNAMICS 3D",
+    "particleCount": 1500,
+    "viscosity": 0.85,
+    "gravity": -9.81
+  },
+  "simulationModes": [
+    { "id": 0, "name": "Flujo Laminar Cuántico" },
+    { "id": 1, "name": "Turbulencia Gravitacional" },
+    { "id": 2, "name": "Vórtice Magnético" }
+  ]
+}
