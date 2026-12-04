@@ -1022,7 +1022,11 @@ export class PlanetDiveWorld {
             this.camera.up.set(0,1,0);
             this.camera.lookAt(target);
         }
-        if (c.time >= c.duration) { this.cinematic = null; this.cineEl?.classList.remove('visible'); }
+        if (c.time >= c.duration) {
+            const type = c.type;
+            this.cinematic = null; this.cineEl?.classList.remove('visible');
+            if (type === 'outro' && this.bossDefeated) this.advanceToNextWorld();
+        }
         return true;
     }
 
@@ -1148,18 +1152,24 @@ export class PlanetDiveWorld {
             add(new THREE.BoxGeometry(5.2,0.25,2.0), matGlow, 0,7.8,-6.5,1,1,1,0.15,0,0);
         }
 
-        // weak points
-        const wpPositions = this.getWeakPointPositions(type);
+        // weak points (siempre 3)
+        const wpPositions = this.getWeakPointPositions(type).slice(0, 3);
+        while (wpPositions.length < 3) wpPositions.push({x:0,y:6+wpPositions.length*2,z:2});
         wpPositions.forEach((p, i) => {
             const wp = new THREE.Mesh(
-                new THREE.SphereGeometry(0.9, 16, 16),
-                new THREE.MeshStandardMaterial({ color: 0xff2244, emissive: 0xff3355, emissiveIntensity: 2.2, metalness: 0.2, roughness: 0.15 })
+                new THREE.SphereGeometry(1.05, 16, 16),
+                new THREE.MeshStandardMaterial({ color: 0xff2244, emissive: 0xff3355, emissiveIntensity: 2.8, metalness: 0.2, roughness: 0.12 })
             );
             wp.position.set(p.x, p.y, p.z);
-            wp.userData = { isWeakPoint: true, alive: true, index: i };
+            wp.userData = { isWeakPoint: true, alive: true, index: i, hp: 1 };
             group.add(wp);
+            const ring = new THREE.Mesh(new THREE.RingGeometry(1.2, 1.55, 24), new THREE.MeshBasicMaterial({ color: 0xff6677, transparent:true, opacity:0.8, side:THREE.DoubleSide, blending:THREE.AdditiveBlending, depthWrite:false }));
+            ring.position.copy(wp.position);
+            ring.userData.isWpRing = true;
+            wp.userData.ring = ring;
+            group.add(ring);
             this.weakPoints.push(wp);
-            this.disposables.push(wp.geometry, wp.material);
+            this.disposables.push(wp.geometry, wp.material, ring.geometry, ring.material);
         });
 
         const bossLight = new THREE.PointLight(accent, 2.2, 40);
@@ -1197,7 +1207,8 @@ export class PlanetDiveWorld {
             ymir: [ {x:0,y:12.5,z:2.2}, {x:-3.8,y:7.5,z:1.5}, {x:1.5,y:2.5,z:1.5} ],
             leviathan: [ {x:0,y:7.8,z:4.8}, {x:0,y:9,z:-2}, {x:0,y:6.5,z:-10} ]
         };
-        return map[type] || map.talos;
+        // Siempre 3 puntos débiles visibles (cabeza/pecho/núcleo)
+        return map[type] || [ {x:0,y:11.5,z:2.2}, {x:-3.0,y:7.2,z:1.8}, {x:2.4,y:3.2,z:1.2} ];
     }
 
     useAbility() {
@@ -1249,27 +1260,19 @@ export class PlanetDiveWorld {
     }
 
     createBeam(origin, dir) {
+        if (this.beams.length > 80) return;
         const len = 70;
         const end = origin.clone().add(dir.clone().multiplyScalar(len));
         const mid = origin.clone().add(end).multiplyScalar(0.5);
-        const geo = new THREE.CylinderGeometry(0.045, 0.045, len, 6, 1, true);
+        const geo = new THREE.CylinderGeometry(0.04, 0.04, len, 5, 1, true);
         const mat = new THREE.MeshBasicMaterial({ color: 0x88ffee, transparent: true, opacity: 0.95, blending: THREE.AdditiveBlending, depthWrite: false });
         const beam = new THREE.Mesh(geo, mat);
         beam.position.copy(mid);
         beam.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir.clone().normalize());
-        beam.userData.life = 0.1;
+        beam.userData.life = 0.08;
         this.scene.add(beam);
         this.beams.push(beam);
-
-        const glowGeo = new THREE.CylinderGeometry(0.12, 0.12, len, 6, 1, true);
-        const glowMat = new THREE.MeshBasicMaterial({ color: 0x00ffcc, transparent: true, opacity: 0.35, blending: THREE.AdditiveBlending, depthWrite: false });
-        const glow = new THREE.Mesh(glowGeo, glowMat);
-        glow.position.copy(mid);
-        glow.quaternion.copy(beam.quaternion);
-        glow.userData.life = 0.1;
-        this.scene.add(glow);
-        this.beams.push(glow);
-        this.disposables.push(geo, mat, glowGeo, glowMat);
+        this.disposables.push(geo, mat);
     }
 
     hitWeakPoint(wp, damage=1, crit=false) {
@@ -1285,11 +1288,12 @@ export class PlanetDiveWorld {
         if (N?.profile) { N.profile.state.stats.damageDealt = (N.profile.state.stats.damageDealt||0) + damage; }
         this.score = (this.score||0) + (crit ? 25 : 10);
 
-        for (let i=0;i<12;i++){
-            const p = new THREE.Mesh(new THREE.SphereGeometry(crit?0.32:0.22,6,6), new THREE.MeshBasicMaterial({ color: crit?0xffee66:0xff6644, transparent:true, opacity:1 }));
+        const pc = this.beams.length > 70 ? 4 : 8;
+        for (let i=0;i<pc;i++){
+            const p = new THREE.Mesh(new THREE.SphereGeometry(crit?0.28:0.2,5,5), new THREE.MeshBasicMaterial({ color: crit?0xffee66:0xff6644, transparent:true, opacity:1 }));
             p.position.copy(worldPos);
-            p.userData.vel = new THREE.Vector3((Math.random()-0.5)*10, Math.random()*8, (Math.random()-0.5)*10);
-            p.userData.life = 0.7;
+            p.userData.vel = new THREE.Vector3((Math.random()-0.5)*8, Math.random()*7, (Math.random()-0.5)*8);
+            p.userData.life = 0.55;
             this.scene.add(p);
             this.beams.push(p);
             this.disposables.push(p.geometry, p.material);
@@ -1301,6 +1305,7 @@ export class PlanetDiveWorld {
         wp.material.color.setHex(0x333333);
         wp.material.emissiveIntensity = 0.1;
         wp.scale.setScalar(0.45);
+        if (wp.userData.ring) wp.userData.ring.visible = false;
         this.spawnPickup(worldPos, Math.random() < 0.5 ? 'heal' : 'shield');
         this.updateBossHud();
         const alive = this.weakPoints.filter(w => w.userData.alive).length;
@@ -1312,9 +1317,21 @@ export class PlanetDiveWorld {
         this.bossDefeated = true;
         this.score = (this.score||0) + 500;
         const N = window.NEXUS;
+        N?.audio?.playTone({ frequency: 80, type: 'sawtooth', duration: 0.5, gain: 0.12 });
         N?.audio?.playTone({ frequency: 220, type: 'sine', duration: 0.5, gain: 0.12 });
         N?.audio?.playTone({ frequency: 440, type: 'sine', duration: 0.6, gain: 0.1 });
         N?.audio?.playTone({ frequency: 660, type: 'triangle', duration: 0.8, gain: 0.08 });
+        // Explosión épica
+        const origin = this.boss?.position?.clone() || this.player?.position?.clone() || new THREE.Vector3();
+        for (let i=0;i<16;i++) {
+            const m = new THREE.Mesh(new THREE.SphereGeometry(0.25+Math.random()*0.45,5,5), new THREE.MeshBasicMaterial({ color: i%2?0xffaa33:0xff4422, transparent:true, opacity:1, blending:THREE.AdditiveBlending }));
+            m.position.copy(origin).add(new THREE.Vector3((Math.random()-0.5)*4, Math.random()*5, (Math.random()-0.5)*4));
+            m.userData.vel = new THREE.Vector3((Math.random()-0.5)*16, Math.random()*12, (Math.random()-0.5)*16);
+            m.userData.life = 1.0 + Math.random()*0.5;
+            this.scene.add(m); this.beams.push(m); this.disposables.push(m.geometry,m.material);
+        }
+        this.addShake(0.9, 0.8);
+        N?.postProcessing?.setDamage?.(0.25);
         N?.profile?.recordEvent('boss-defeated', { planet: this.folder });
         N?.missions?.checkSideMission?.('boss');
         if (N?.profile) {
@@ -1343,6 +1360,14 @@ export class PlanetDiveWorld {
         if (this.boss) this.boss.userData.defeatTime = 0;
     }
 
+    advanceToNextWorld() {
+        const N = window.NEXUS;
+        const cur = this.worldId || N?.engine?.activeEntry?.id || 1;
+        const next = cur >= 49 ? 21 : cur + 1;
+        this.setHudText(`<b>¡VICTORIA!</b> Pasando al siguiente mundo...`);
+        setTimeout(() => { try { N?.loadWorld?.(next); } catch(e) { console.error(e); } }, 900);
+    }
+
     updateBossHud() {
         const name = document.getElementById('boss-hud-name');
         const lore = document.getElementById('boss-hud-lore');
@@ -1352,29 +1377,42 @@ export class PlanetDiveWorld {
         if (!this.config.boss) { hud?.classList.remove('visible'); return; }
         if (this.state === 'surface') hud?.classList.add('visible'); else hud?.classList.remove('visible');
         const alive = this.weakPoints.filter(w => w.userData.alive).length;
-        const phase = alive === 3 ? 'FASE 1' : alive === 2 ? 'FASE 2' : alive === 1 ? 'FASE 3 · ENFURECIDO' : 'DERROTADO';
-        if (name) name.textContent = this.bossDefeated ? '☠ ' + this.config.boss.name : '⚠ ' + this.config.boss.name + ' · ' + phase;
+        const phase = alive === 3 ? 'FASE 1' : alive === 2 ? 'FASE 2' : alive === 1 ? 'FASE 3 - ENFURECIDO' : 'DERROTADO';
+        if (name) name.textContent = this.bossDefeated ? '☠ ' + this.config.boss.name : '⚔ ' + this.config.boss.name + ' · ' + phase;
         if (lore) lore.textContent = this.config.boss.lore || '';
         if (fill) fill.style.width = `${(alive/3)*100}%`;
-        if (wp) wp.innerHTML = `Puntos débiles: <b style="color:#ff5566">${alive}/3</b> · <b style="color:#00ffcc">CLIC</b> disparar · evita proyectiles`;
-    }
+        if (wp) wp.innerHTML = `Puntos débiles: <b style="color:#ff5566">${alive}/3</b> · <b style="color:#00ffcc">CLICK</b> dispara · <b style="color:#ffd36b">Q</b> NOVA`;
 
     updateBoss(delta, elapsed) {
         if (!this.boss) return;
         if (this.bossDefeated) {
             this.boss.userData.defeatTime = (this.boss.userData.defeatTime || 0) + delta;
             const t = this.boss.userData.defeatTime;
-            this.boss.position.addScaledVector(this.boss.position.clone().normalize(), -delta * 2);
-            this.boss.rotation.z += delta * 0.4;
-            if (t > 2.5) this.boss.visible = false;
+            // Derrumbe épico: cae, se inclina y se hunde
+            const dirUp = this.boss.position.clone().normalize();
+            this.boss.position.addScaledVector(dirUp, -delta * (2.5 + t*1.5));
+            this.boss.rotation.z += delta * (0.6 + t*0.4);
+            this.boss.rotation.x += delta * 0.25;
+            const s = Math.max(0.2, 1 - t*0.18);
+            this.boss.scale.setScalar((this.config.boss.scale || 3.5) * s);
+            if (Math.random() < 0.25) {
+                const p = new THREE.Mesh(new THREE.SphereGeometry(0.25+Math.random()*0.35,6,6), new THREE.MeshBasicMaterial({ color: Math.random()<0.5?0xff6622:0xffcc44, transparent:true, opacity:0.9, blending:THREE.AdditiveBlending }));
+                p.position.copy(this.boss.position).add(new THREE.Vector3((Math.random()-0.5)*8, Math.random()*8, (Math.random()-0.5)*8));
+                p.userData.vel = new THREE.Vector3((Math.random()-0.5)*6, Math.random()*6, (Math.random()-0.5)*6);
+                p.userData.life = 0.8;
+                this.scene.add(p); this.beams.push(p); this.disposables.push(p.geometry,p.material);
+            }
+            if (t > 3.2) this.boss.visible = false;
             return;
         }
         this.boss.rotation.y += delta * 0.15;
-        this.boss.position.copy(this.boss.position.clone().normalize().multiplyScalar(this.config.radius + Math.sin(elapsed * 1.5) * 0.15));
+        this.boss.position.copy(this.boss.position).normalize().multiplyScalar(this.config.radius + Math.sin(elapsed * 1.5) * 0.15);
         this.weakPoints.forEach((wp, i) => {
             if (!wp.userData.alive) return;
-            wp.material.emissiveIntensity = 1.8 + Math.sin(elapsed * 4 + i) * 0.8;
-            wp.scale.setScalar(0.9 + Math.sin(elapsed * 3 + i) * 0.12);
+            wp.material.emissiveIntensity = 2.2 + Math.sin(elapsed * 4 + i) * 0.9;
+            wp.scale.setScalar(1.0 + Math.sin(elapsed * 3 + i) * 0.14);
+            const ring = wp.userData.ring;
+            if (ring) { ring.visible = true; ring.lookAt(this.camera.position); ring.scale.setScalar(1 + Math.sin(elapsed*3+i)*0.08); ring.material.opacity = 0.55 + Math.sin(elapsed*4+i)*0.2; }
         });
 
         // Boss AI phases + attacks
@@ -1442,6 +1480,9 @@ export class PlanetDiveWorld {
 
     updateCompass() {
         if (!this.compassEl || this.state !== 'surface') return;
+        this._compassTimer = (this._compassTimer || 0) - (1/60);
+        if (this._compassTimer > 0) return;
+        this._compassTimer = 0.1;
         let target = null; let label = '';
         if (!this.bossDefeated && this.boss) { target = this.boss.position.clone(); label = 'BOSS'; }
         else {
