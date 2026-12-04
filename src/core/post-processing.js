@@ -184,11 +184,11 @@ export class PostProcessing {
         const uniforms = this.compositeMaterial.uniforms;
         const tint = new THREE.Color(grade.tint || '#ffffff').lerp(new THREE.Color(0xffffff), 0.55);
         uniforms.uTint.value.set(tint.r, tint.g, tint.b);
-        uniforms.uSaturation.value = grade.saturation ?? 1.05;
-        uniforms.uContrast.value = grade.contrast ?? 1.06;
-        uniforms.uChromatic.value = grade.chromatic ?? (grade.tint ? 1.1 : 0.55);
-        uniforms.uGrain.value = grade.grain ?? 0.012;
-        uniforms.uVignette.value = grade.vignette ?? 0.84;
+        uniforms.uSaturation.value = grade.saturation ?? 1.12;
+        uniforms.uContrast.value = grade.contrast ?? 1.1;
+        uniforms.uChromatic.value = grade.chromatic ?? (grade.tint ? 1.2 : 0.7);
+        uniforms.uGrain.value = grade.grain ?? 0.018;
+        uniforms.uVignette.value = grade.vignette ?? 0.78;
         this.currentGrade = grade;
     }
 

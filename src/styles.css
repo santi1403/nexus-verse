@@ -582,3 +582,16 @@ body.nexus-immersive #nexus-mission-panel { display:none !important; }
 body.nexus-immersive #top-hud { background: rgba(0,0,0,0.15); border-bottom-color: rgba(0,243,255,0.15); padding:6px 12px; }
 body.nexus-immersive .coords { opacity:.45; font-size:.6rem; }
 body.nexus-immersive #world-badge { opacity:.75; }
+
+/* AAA UI polish */
+#top-hud { backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); box-shadow: 0 8px 30px rgba(0,0,0,.35); }
+#nexus-mission-panel, #nexus-tutorial, #nexus-settings-panel, .planet-info-card, #planet-pause .box, #boss-hud .box, #player-hud .box {
+  backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+  box-shadow: 0 10px 40px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.08);
+}
+#planet-crosshair { transition: transform .08s ease, filter .08s ease, opacity .15s ease; }
+#nexus-hitmarker { transition: opacity .05s linear; }
+#achievement-toast { backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); box-shadow: 0 10px 30px rgba(0,0,0,.4); }
+#boot-overlay .boot-box { backdrop-filter: blur(8px); box-shadow: 0 20px 80px rgba(0,0,0,.5); }
+button, select { transition: transform .12s ease, box-shadow .2s ease, background .2s ease; }
+button:hover, select:hover { transform: translateY(-1px); }

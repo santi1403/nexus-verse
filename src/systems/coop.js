@@ -43,7 +43,7 @@ export class CoopSystem {
             let g = this.ghosts.get(id);
             if (!g) {
                 const mat = new THREE.MeshStandardMaterial({ color:0x00ffcc, emissive:0x00ffcc, emissiveIntensity:0.5, transparent:true, opacity:0.45 });
-                const geo = new THREE.CapsuleGeometry ? new THREE.CapsuleGeometry(0.35,0.8,4,8) : new THREE.CylinderGeometry(0.35,0.35,1.4,8);
+                const geo = (typeof THREE.CapsuleGeometry === 'function') ? new THREE.CapsuleGeometry(0.35,0.8,4,8) : new THREE.CylinderGeometry(0.35,0.35,1.4,8);
                 g = new THREE.Mesh(geo, mat);
                 this.engine.scene.add(g);
                 this.ghosts.set(id, g);

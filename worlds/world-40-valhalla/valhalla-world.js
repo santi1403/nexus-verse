@@ -1,4 +1,4 @@
-import { PlanetDiveWorld } from '../planet-dive.js?v=38';
+import { PlanetDiveWorld } from '../planet-dive.js?v=40';
 
 export class ValhallaWorld extends PlanetDiveWorld {
     constructor(scene, camera, renderer) {

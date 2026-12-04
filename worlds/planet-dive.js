@@ -95,6 +95,21 @@ export class PlanetDiveWorld {
         this.objectiveText = '';
         this.ads = false;
         this.score = 0;
+        this._timers = new Set();
+        this._tmpV1 = new THREE.Vector3();
+        this._tmpV2 = new THREE.Vector3();
+        this._tmpV3 = new THREE.Vector3();
+        this.hitStop = 0;
+    }
+
+    trackTimeout(fn, ms) {
+        const id = setTimeout(() => { this._timers.delete(id); try { fn(); } catch(e) { console.error(e); } }, ms);
+        this._timers.add(id);
+        return id;
+    }
+    clearTrackedTimers() {
+        this._timers?.forEach(id => clearTimeout(id));
+        this._timers?.clear();
     }
 
     async init() {
@@ -512,7 +527,7 @@ export class PlanetDiveWorld {
         action.textContent = this.config.actionLabel || '[E] ATERRIZAR';
         document.body.appendChild(action);
         this.actionButton = action;
-        action.addEventListener('click', () => this.startDive());
+        this._onActionClick = () => this.startDive(); action.addEventListener('click', this._onActionClick);
 
         const fade = document.createElement('div');
         fade.id = 'planet-dive-fade';
@@ -534,12 +549,13 @@ export class PlanetDiveWorld {
             </div>`;
         document.body.appendChild(panel);
         this.infoPanel = panel;
-        panel.addEventListener('click', event => {
+        this._onInfoPanelClick = (event) => {
             if (event.target === panel || event.target.id === 'planet-info-close') {
                 this.closeInfo();
                 if (this.state === 'surface') try{const _pl=this.renderer.domElement.requestPointerLock?.(); if(_pl&&_pl.catch) _pl.catch(()=>{});}catch(e){}
             }
-        });
+        };
+        panel.addEventListener('click', this._onInfoPanelClick);
 
         const crosshair = document.createElement('div');
         crosshair.id = 'planet-crosshair';
@@ -791,7 +807,7 @@ export class PlanetDiveWorld {
         this.crosshair?.classList.toggle('visible', !!this.locked);
         this.pauseEl?.classList.toggle('visible', !this.locked);
         this.compassEl?.classList.toggle('visible', !!this.locked);
-        if (this.tutorialEl) { this.tutorialEl.classList.add('visible'); setTimeout(()=>this.tutorialEl?.classList.remove('visible'), 5000); }
+        if (this.tutorialEl) { this.tutorialEl.classList.add('visible'); this.trackTimeout(()=>this.tutorialEl?.classList.remove('visible'), 5000); }
         this.playerHud?.classList.add('visible');
         this.minimap?.classList.add('visible');
         if (this.hud) this.hud.style.display = 'none';
@@ -975,7 +991,7 @@ export class PlanetDiveWorld {
         this.addShake(0.7,0.5);
         const hardcore = N?.engine?.gameMode === 'hardcore';
         this.setHudText(hardcore ? '<b>HARDCORE: HAS CAÍDO.</b> Volviendo a órbita...' : '<b>HAS CAÍDO.</b> Reapareciendo...');
-        setTimeout(() => {
+        this.trackTimeout(() => {
             if (hardcore) { this.startOrbit(); return; }
             if (this.state !== 'surface') return;
             const spawnNormal = this.infoNodes.length ? this.infoNodes[0].position.clone().normalize() : new THREE.Vector3(0,1,0);
@@ -1266,7 +1282,7 @@ export class PlanetDiveWorld {
         this.muzzleFlash = 0.06;
         this.addShake(0.08, 0.08);
         this.crosshair?.classList.add('shoot');
-        setTimeout(()=>this.crosshair?.classList.remove('shoot'), 70);
+        this.trackTimeout(()=>this.crosshair?.classList.remove('shoot'), 70);
         const N = window.NEXUS;
         N?.audio?.playTone({ frequency: 180, type: 'sawtooth', duration: 0.06, gain: 0.06 });
         N?.audio?.playTone({ frequency: 920, type: 'square', duration: 0.03, gain: 0.025 });
@@ -1347,7 +1363,7 @@ export class PlanetDiveWorld {
         N?.audio?.playTone({ frequency: 660, type: 'triangle', duration: 0.8, gain: 0.08 });
         // Explosión épica CINEMÁTICA
         const origin = this.boss?.position?.clone() || this.player?.position?.clone() || new THREE.Vector3();
-        if (this.flashEl) { this.flashEl.style.opacity = '1'; setTimeout(()=>{ if(this.flashEl) this.flashEl.style.opacity='0'; }, 180); }
+        if (this.flashEl) { this.flashEl.style.opacity = '1'; this.trackTimeout(()=>{ if(this.flashEl) this.flashEl.style.opacity='0'; }, 180); }
         // núcleo de explosión
         const coreGeo = new THREE.SphereGeometry(1.2, 16, 16);
         const coreMat = new THREE.MeshBasicMaterial({ color: 0xfff2cc, transparent:true, opacity:1, blending:THREE.AdditiveBlending });
@@ -1375,6 +1391,7 @@ export class PlanetDiveWorld {
             this.scene.add(d); this.beams.push(d); this.disposables.push(d.geometry,d.material);
         }
         this.addShake(1.2, 1.0);
+        this.hitStop = 0.12;
         N?.postProcessing?.setDamage?.(0.25);
         N?.profile?.recordEvent('boss-defeated', { planet: this.folder });
         N?.missions?.checkSideMission?.('boss');
@@ -1629,6 +1646,7 @@ export class PlanetDiveWorld {
     }
 
     update(delta, elapsed) {
+        if (this.hitStop > 0) { this.hitStop -= delta; this.updateBeams(delta*0.25); return; }
         this.updateBeams(delta);
         const _N = window.NEXUS; const _dv = _N?.postProcessing?.compositeMaterial?.uniforms?.uDamage?.value||0; if (_dv>0) _N.postProcessing.setDamage(_dv - delta*2.2);
         if (this.state==='surface' && this.playerHP > 0 && this.playerHP < this.playerMaxHP*0.35) { this.lowHpWarn -= delta; if (this.lowHpWarn<=0){ this.lowHpWarn=1.2; window.NEXUS?.audio?.playTone({frequency:70,type:'sine',duration:0.08,gain:0.03}); window.NEXUS?.postProcessing?.setDamage(Math.max(_dv,0.18)); } }
@@ -1826,9 +1844,12 @@ export class PlanetDiveWorld {
 
     dispose() {
         if (this._advanceTimer) { clearTimeout(this._advanceTimer); this._advanceTimer = null; }
+        this.clearTrackedTimers();
         const canvas = this.renderer.domElement;
         document.removeEventListener('pointerlockchange', this.onLockChange);
-        document.exitPointerLock?.();
+        try { const _pl = document.exitPointerLock?.(); _pl?.catch?.(()=>{}); } catch(e){}
+        this.actionButton?.removeEventListener?.('click', this._onActionClick);
+        this.infoPanel?.removeEventListener?.('click', this._onInfoPanelClick);
         canvas.removeEventListener('pointerdown', this.onDown);
         window.removeEventListener('pointerup', this.onUp);
         window.removeEventListener('pointermove', this.onMove);

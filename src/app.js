@@ -1,4 +1,4 @@
-import { WORLDS, getWorldEntry, NEXUS_VERSION } from './world-registry.js?v=54';
+import { WORLDS, getWorldEntry, NEXUS_VERSION } from './world-registry.js?v=56';
 import { AssetManager } from './core/asset-manager.js?v=50';
 import { NEXUSProfile, SKILLS, ITEMS } from './core/profile.js?v=50';
 import { SettingsPanel } from './ui/settings.js?v=50';
@@ -13,7 +13,7 @@ import { PhotoMode } from './systems/photo-mode.js?v=50';
 import { ReplaySystem } from './systems/replay.js?v=50';
 import { TutorialSystem } from './systems/tutorial.js?v=50';
 import { InteractionSystem } from './systems/interaction-system.js?v=50';
-import { CoopSystem } from './systems/coop.js?v=50';
+import { CoopSystem } from './systems/coop.js?v=51';
 
 const BOOT_MESSAGES = [
     'INICIALIZANDO NÚCLEO WEBGL...',
@@ -728,6 +728,7 @@ class NexusEngine {
 
     animate() {
         requestAnimationFrame(() => this.animate());
+        if (document.hidden) { this.clock.getDelta(); this.simAccumulator = 0; return; }
 
         const frameDelta = Math.min(this.clock.getDelta(), 0.1);
         const paused = this.settings ? this.settings.paused : false;
