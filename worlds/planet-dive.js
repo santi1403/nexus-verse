@@ -490,9 +490,9 @@ export class PlanetDiveWorld {
             #nexus-minimap.visible { display:block; }
             #nexus-cine { position:fixed; inset:0; z-index:70; pointer-events:none; display:none; }
             #nexus-cine.visible { display:block; }
-            #nexus-cine .bar { position:absolute; left:0; width:100%; height:10vh; background:#000; }
-            #nexus-cine .bar.top { top:0; } #nexus-cine .bar.bot { bottom:0; }
-            #nexus-cine .caption { position:absolute; bottom:12vh; left:50%; transform:translateX(-50%); color:#fff; font-family:'Courier New',monospace; font-size:1.1rem; text-align:center; text-shadow:0 0 12px #000; letter-spacing:2px; }
+            #nexus-cine .bar { position:absolute; left:0; width:100%; height:11vh; background:linear-gradient(180deg,#000,rgba(0,0,0,.85)); }
+            #nexus-cine .bar.top { top:0; border-bottom:1px solid rgba(255,200,80,.35); } #nexus-cine .bar.bot { bottom:0; border-top:1px solid rgba(255,200,80,.35); }
+            #nexus-cine .caption { position:absolute; bottom:13vh; left:50%; transform:translateX(-50%); color:#fff; font-family:'Orbitron',monospace; font-size:1.25rem; text-align:center; text-shadow:0 0 18px #ff8844,0 0 40px #000; letter-spacing:3px; }
         `;
         document.head.appendChild(style);
 
@@ -518,6 +518,11 @@ export class PlanetDiveWorld {
         fade.id = 'planet-dive-fade';
         document.body.appendChild(fade);
         this.fade = fade;
+        const flash = document.createElement('div');
+        flash.id = 'planet-flash';
+        flash.style.cssText = 'position:fixed;inset:0;z-index:56;background:radial-gradient(circle,rgba(255,240,200,.95),rgba(255,120,40,.25) 40%,rgba(0,0,0,0) 75%);opacity:0;pointer-events:none;transition:opacity .12s ease;';
+        document.body.appendChild(flash);
+        this.flashEl = flash;
 
         const panel = document.createElement('div');
         panel.id = 'planet-info-overlay';
@@ -762,7 +767,14 @@ export class PlanetDiveWorld {
         this.surfaceGroup.visible = true;
         this.outside.visible = true; // mantener planeta y estrellas como entorno
         this.scene.background = new THREE.Color(this.config.palette.background || '#02030a');
-        this.scene.fog = new THREE.FogExp2(new THREE.Color(this.config.palette.background || '#02030a').getHex(), 0.012);
+        this.scene.fog = new THREE.FogExp2(new THREE.Color(this.config.palette.background || '#02030a').getHex(), 0.009);
+        if (!this.surfaceLight) {
+            this.surfaceLight = new THREE.DirectionalLight(0xffffff, 1.15);
+            this.surfaceLight.position.set(30, 60, 20);
+            this.surfaceGroup.add(this.surfaceLight);
+            this.surfaceFill = new THREE.HemisphereLight(0x88aaff, 0x223311, 0.55);
+            this.surfaceGroup.add(this.surfaceFill);
+        }
 
         const spawnNormal = this.infoNodes.length
             ? this.infoNodes[0].position.clone().normalize()
@@ -995,9 +1007,12 @@ export class PlanetDiveWorld {
     startCinematic(type) {
         if (this.cinematic) return;
         const cap = document.getElementById('nexus-cine-cap');
-        if (cap) cap.textContent = type === 'intro' ? (this.config.name || 'MISIÓN') : `BOSS DERROTADO · ${this.config.boss?.name || ''}`;
+        if (cap) {
+            if (type === 'intro') cap.innerHTML = `<div style="font-size:.8rem;color:#00f3ff;margin-bottom:8px">MISIÓN</div><div>${this.config.name || 'MISIÓN'}</div>`;
+            else cap.innerHTML = `<div style="font-size:2rem;color:#ffd36b;margin-bottom:10px;text-shadow:0 0 30px #ff6600">VICTORIA</div><div>💥 ${this.config.boss?.name || 'BOSS'} DERROTADO 💥</div><div style="font-size:.75rem;color:#9ad7ff;margin-top:8px">Siguiente nivel cargando...</div>`;
+        }
         this.cineEl?.classList.add('visible');
-        this.cinematic = { type, time: 0, duration: type === 'intro' ? 2.4 : 2.8 };
+        this.cinematic = { type, time: 0, duration: type === 'intro' ? 2.2 : 3.8 };
     }
     updateCinematic(delta) {
         if (!this.cinematic) return false;
@@ -1009,22 +1024,31 @@ export class PlanetDiveWorld {
             const yawQ = new THREE.Quaternion().setFromAxisAngle(up, this.camYaw);
             const forward = base.forward.clone().applyQuaternion(yawQ).normalize();
             const camForward = forward.clone().multiplyScalar(Math.cos(this.camPitch)).add(up.clone().multiplyScalar(Math.sin(this.camPitch))).normalize();
-            const from = up.clone().multiplyScalar(this.surfaceR + 16).add(forward.clone().multiplyScalar(-8));
+            const from = up.clone().multiplyScalar(this.surfaceR + 24).add(forward.clone().multiplyScalar(-10)).add(base.right.clone().multiplyScalar(8));
             const to = this.player.position.clone().add(up.clone().multiplyScalar(1.65));
-            this.camera.position.lerpVectors(from, to, t*t*(3-2*t));
+            const k = t*t*(3-2*t);
+            this.camera.position.lerpVectors(from, to, k);
             this.camera.up.copy(up);
-            this.camera.lookAt(to.clone().add(camForward));
+            const look = to.clone().add(camForward.clone().multiplyScalar(10)).add(up.clone().multiplyScalar(2.5*(1-k)));
+            this.camera.lookAt(look);
+            this.camera.fov = 78 - k*10; this.camera.updateProjectionMatrix();
         } else if (c.type === 'outro') {
             const target = this.boss ? this.boss.position.clone() : this.player.position.clone();
-            const ang = t * Math.PI * 1.2;
-            const r = 18;
-            this.camera.position.set(target.x + Math.cos(ang)*r, target.y + 10, target.z + Math.sin(ang)*r);
-            this.camera.up.set(0,1,0);
-            this.camera.lookAt(target);
+            const up = target.clone().normalize();
+            const ang = t * Math.PI * 1.8;
+            const r = 20 - t*5;
+            const camPos = target.clone().add(new THREE.Vector3(Math.cos(ang)*r, 8 + Math.sin(t*Math.PI)*8, Math.sin(ang)*r));
+            this.camera.position.lerp(camPos, 0.1);
+            this.camera.up.lerp(up, 0.08);
+            this.camera.lookAt(target.clone().add(new THREE.Vector3(0,4,0)));
+            this.camera.fov = 58 + Math.sin(t*Math.PI)*14; this.camera.updateProjectionMatrix();
+            if (this.flashEl) this.flashEl.style.opacity = t < 0.06 ? String(1-t*12) : '0';
         }
         if (c.time >= c.duration) {
             const type = c.type;
             this.cinematic = null; this.cineEl?.classList.remove('visible');
+            if (this.flashEl) this.flashEl.style.opacity = '0';
+            this.camera.fov = this.baseFov || 68; this.camera.updateProjectionMatrix();
             if (type === 'outro' && this.bossDefeated) this.advanceToNextWorld();
         }
         return true;
@@ -1321,16 +1345,36 @@ export class PlanetDiveWorld {
         N?.audio?.playTone({ frequency: 220, type: 'sine', duration: 0.5, gain: 0.12 });
         N?.audio?.playTone({ frequency: 440, type: 'sine', duration: 0.6, gain: 0.1 });
         N?.audio?.playTone({ frequency: 660, type: 'triangle', duration: 0.8, gain: 0.08 });
-        // Explosión épica
+        // Explosión épica CINEMÁTICA
         const origin = this.boss?.position?.clone() || this.player?.position?.clone() || new THREE.Vector3();
-        for (let i=0;i<16;i++) {
-            const m = new THREE.Mesh(new THREE.SphereGeometry(0.25+Math.random()*0.45,5,5), new THREE.MeshBasicMaterial({ color: i%2?0xffaa33:0xff4422, transparent:true, opacity:1, blending:THREE.AdditiveBlending }));
-            m.position.copy(origin).add(new THREE.Vector3((Math.random()-0.5)*4, Math.random()*5, (Math.random()-0.5)*4));
-            m.userData.vel = new THREE.Vector3((Math.random()-0.5)*16, Math.random()*12, (Math.random()-0.5)*16);
-            m.userData.life = 1.0 + Math.random()*0.5;
+        if (this.flashEl) { this.flashEl.style.opacity = '1'; setTimeout(()=>{ if(this.flashEl) this.flashEl.style.opacity='0'; }, 180); }
+        // núcleo de explosión
+        const coreGeo = new THREE.SphereGeometry(1.2, 16, 16);
+        const coreMat = new THREE.MeshBasicMaterial({ color: 0xfff2cc, transparent:true, opacity:1, blending:THREE.AdditiveBlending });
+        const core = new THREE.Mesh(coreGeo, coreMat); core.position.copy(origin).add(new THREE.Vector3(0,5,0)); core.userData.life=0.7; core.userData.grow=18;
+        this.scene.add(core); this.beams.push(core); this.disposables.push(coreGeo,coreMat);
+        // onda expansiva
+        const ringGeo = new THREE.RingGeometry(1,1.6,48);
+        const ringMat = new THREE.MeshBasicMaterial({ color: 0xffcc66, transparent:true, opacity:0.95, side:THREE.DoubleSide, blending:THREE.AdditiveBlending, depthWrite:false });
+        const ring = new THREE.Mesh(ringGeo, ringMat); ring.position.copy(origin).add(new THREE.Vector3(0,5,0)); ring.lookAt(this.camera.position); ring.userData.life=0.9; ring.userData.grow=28;
+        this.scene.add(ring); this.beams.push(ring); this.disposables.push(ringGeo,ringMat);
+        // chispas
+        for (let i=0;i<26;i++) {
+            const m = new THREE.Mesh(new THREE.SphereGeometry(0.18+Math.random()*0.45,5,5), new THREE.MeshBasicMaterial({ color: i%3===0?0xffffff:(i%2?0xffaa33:0xff4422), transparent:true, opacity:1, blending:THREE.AdditiveBlending }));
+            m.position.copy(origin).add(new THREE.Vector3((Math.random()-0.5)*5, 2+Math.random()*6, (Math.random()-0.5)*5));
+            m.userData.vel = new THREE.Vector3((Math.random()-0.5)*20, 4+Math.random()*16, (Math.random()-0.5)*20);
+            m.userData.life = 1.2 + Math.random()*0.7;
             this.scene.add(m); this.beams.push(m); this.disposables.push(m.geometry,m.material);
         }
-        this.addShake(0.9, 0.8);
+        // escombros
+        for (let i=0;i<10;i++) {
+            const d = new THREE.Mesh(new THREE.BoxGeometry(0.4+Math.random()*0.8,0.4+Math.random()*0.8,0.4+Math.random()*0.8), new THREE.MeshStandardMaterial({ color: 0x555566, emissive:0xff6622, emissiveIntensity:0.6, roughness:0.9 }));
+            d.position.copy(origin).add(new THREE.Vector3((Math.random()-0.5)*4, 1+Math.random()*5, (Math.random()-0.5)*4));
+            d.userData.vel = new THREE.Vector3((Math.random()-0.5)*10, 3+Math.random()*10, (Math.random()-0.5)*10);
+            d.userData.life = 2.2; d.userData.spin = new THREE.Vector3(Math.random()*4,Math.random()*4,Math.random()*4);
+            this.scene.add(d); this.beams.push(d); this.disposables.push(d.geometry,d.material);
+        }
+        this.addShake(1.2, 1.0);
         N?.postProcessing?.setDamage?.(0.25);
         N?.profile?.recordEvent('boss-defeated', { planet: this.folder });
         N?.missions?.checkSideMission?.('boss');
@@ -1566,12 +1610,16 @@ export class PlanetDiveWorld {
         for (let i = this.beams.length - 1; i >= 0; i--) {
             const b = this.beams[i];
             b.userData.life -= delta;
+            if (b.userData.grow) { b.scale.addScalar(delta * b.userData.grow); b.userData.grow *= 0.92; }
+            if (b.userData.spin) { b.rotation.x += b.userData.spin.x*delta; b.rotation.y += b.userData.spin.y*delta; b.rotation.z += b.userData.spin.z*delta; }
             if (b.userData.vel) {
                 b.position.addScaledVector(b.userData.vel, delta);
-                b.userData.vel.multiplyScalar(0.96);
-                if (b.material) b.material.opacity = Math.max(0, b.userData.life / 0.8);
+                b.userData.vel.y -= delta * 2.5;
+                b.userData.vel.multiplyScalar(0.97);
+                if (b.material) b.material.opacity = Math.max(0, Math.min(1, b.userData.life / 0.8));
             } else if (b.material) {
-                b.material.opacity = Math.max(0, b.userData.life / 0.12);
+                const base = b.scale.x > 2 ? 0.7 : 0.12;
+                b.material.opacity = Math.max(0, Math.min(1, b.userData.life / base));
             }
             if (b.userData.life <= 0) {
                 this.scene.remove(b);
@@ -1803,6 +1851,7 @@ export class PlanetDiveWorld {
         this.hud?.remove();
         this.actionButton?.remove();
         this.fade?.remove();
+        this.flashEl?.remove();
         this.infoPanel?.remove();
         this.pauseEl?.remove();
         this.compassEl?.remove();

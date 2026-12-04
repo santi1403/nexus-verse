@@ -1,4 +1,4 @@
-import { PlanetDiveWorld } from '../planet-dive.js?v=37';
+import { PlanetDiveWorld } from '../planet-dive.js?v=38';
 
 export class GreatWallWorld extends PlanetDiveWorld {
     constructor(scene, camera, renderer) {
