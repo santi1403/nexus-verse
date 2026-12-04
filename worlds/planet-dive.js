@@ -74,6 +74,7 @@ export class PlanetDiveWorld {
         this.lastShot = 0;
         this.cinematic = null; // {type,time,duration,data}
         this.bossProjectiles = [];
+        this.npcs = [];
         this.bossPhase = 1;
         this.bossAttackCd = 0;
         this.dashCd = 0;
@@ -100,6 +101,8 @@ export class PlanetDiveWorld {
         this._tmpV2 = new THREE.Vector3();
         this._tmpV3 = new THREE.Vector3();
         this.hitStop = 0;
+        this.npcs = [];
+        this.npcSpawnTimer = 0;
     }
 
     trackTimeout(fn, ms) {
@@ -227,6 +230,7 @@ export class PlanetDiveWorld {
         this.buildSurfaceProps(palette);
         this.buildInfoBeacons(palette);
         this.buildBoss(palette);
+        this.buildNPCs(palette);
     }
 
     buildPlayer(palette) {
@@ -1251,6 +1255,155 @@ export class PlanetDiveWorld {
         return map[type] || [ {x:0,y:11.5,z:2.2}, {x:-3.0,y:7.2,z:1.8}, {x:2.4,y:3.2,z:1.2} ];
     }
 
+    getNPCConfig() {
+        const t = (this.config?.boss?.creature || '').toLowerCase();
+        const name = (this.config?.name || '').toLowerCase();
+        if (t.includes('megalodon') || name.includes('tierra') || name.includes('ocean')) return { type:'shark', name:'Tiburón hostil', color:0x66d9ff, count:5, speed:4.5, hp:2, dmg:10, scale:0.9 };
+        if (t.includes('kraken')) return { type:'tentacle', name:'Cría del Kraken', color:0x88ffcc, count:5, speed:3.5, hp:2, dmg:8, scale:1.0 };
+        if (t.includes('cerberus')) return { type:'wolf', name:'Sabueso infernal', color:0xff8844, count:6, speed:5.2, hp:2, dmg:10, scale:0.9 };
+        if (t.includes('typhon')) return { type:'spirit', name:'Espíritu de tormenta', color:0xffdd66, count:5, speed:4.8, hp:2, dmg:8, scale:1.0 };
+        if (t.includes('talos')) return { type:'drone', name:'Drone de bronce', color:0xffaa55, count:5, speed:4.0, hp:3, dmg:8, scale:0.9 };
+        if (t.includes('cronos')) return { type:'shade', name:'Sombra temporal', color:0xcc88ff, count:5, speed:4.2, hp:2, dmg:9, scale:1.0 };
+        if (t.includes('ymir')) return { type:'wolf', name:'Lobo de hielo', color:0xbbeeff, count:6, speed:5.0, hp:2, dmg:9, scale:0.9 };
+        if (t.includes('leviathan')) return { type:'serpent', name:'Serpiente abisal', color:0x66ffcc, count:5, speed:4.6, hp:2, dmg:9, scale:0.95 };
+        if (t.includes('zeus') || name.includes('olymp')) return { type:'spirit', name:'Esbirro del rayo', color:0xffee88, count:6, speed:5.2, hp:2, dmg:9, scale:0.9 };
+        if (t.includes('ra') || name.includes('egypt')) return { type:'scarab', name:'Escarabajo solar', color:0xffcc44, count:6, speed:4.4, hp:2, dmg:8, scale:0.8 };
+        if (t.includes('thor') || name.includes('asgard')) return { type:'wolf', name:'Draugr lobo', color:0x99ccff, count:6, speed:5.0, hp:2, dmg:9, scale:0.9 };
+        if (t.includes('anubis') || name.includes('duat')) return { type:'shade', name:'Guerrero de Duat', color:0xffcc88, count:6, speed:4.6, hp:2, dmg:10, scale:0.9 };
+        if (t.includes('amaterasu') || name.includes('fuji')) return { type:'spirit', name:'Yokai de fuego', color:0xff7744, count:6, speed:5.0, hp:2, dmg:9, scale:0.9 };
+        if (t.includes('mars') || name.includes('rome')) return { type:'drone', name:'Legionario espectral', color:0xff6655, count:6, speed:4.8, hp:2, dmg:9, scale:0.9 };
+        if (t.includes('poseidon') || name.includes('atlantis')) return { type:'shark', name:'Tiburón de Atlantis', color:0x55ddff, count:6, speed:5.0, hp:2, dmg:9, scale:0.9 };
+        if (t.includes('quetzal') || name.includes('kukulkan')) return { type:'serpent', name:'Serpiente emplumada', color:0x88ff88, count:6, speed:5.0, hp:2, dmg:9, scale:0.9 };
+        if (t.includes('hades') || name.includes('mictlan')) return { type:'shade', name:'Alma errante', color:0xff88aa, count:6, speed:4.5, hp:2, dmg:9, scale:0.9 };
+        if (t.includes('fenrir') || name.includes('ragnarok')) return { type:'wolf', name:'Lobo de Ragnarok', color:0xff6666, count:7, speed:5.6, hp:2, dmg:10, scale:0.95 };
+        return { type:'shade', name:'Minion hostil', color:0xff6666, count:5, speed:4.2, hp:2, dmg:8, scale:0.9 };
+    }
+
+    makeNPCMesh(cfg) {
+        const g = new THREE.Group();
+        const mat = new THREE.MeshStandardMaterial({ color: cfg.color, emissive: cfg.color, emissiveIntensity: 0.45, roughness:0.45, metalness:0.25 });
+        const dark = new THREE.MeshStandardMaterial({ color: 0x222233, emissive: cfg.color, emissiveIntensity: 0.15, roughness:0.8 });
+        const add = (geo,m,x,y,z,sx=1,sy=1,sz=1,rx=0,ry=0,rz=0)=>{ const mesh=new THREE.Mesh(geo,m); mesh.position.set(x,y,z); mesh.scale.set(sx,sy,sz); mesh.rotation.set(rx,ry,rz); g.add(mesh); this.disposables.push(geo,m); return mesh; };
+        if (cfg.type==='shark') {
+            add(new THREE.SphereGeometry(0.7,10,8), mat, 0,0.5,0,1.8,0.8,1.0);
+            add(new THREE.ConeGeometry(0.45,1.0,8), mat, 0,0.5,1.1,1,1,1,Math.PI/2,0,0);
+            add(new THREE.ConeGeometry(0.25,0.8,6), mat, 0,1.0,-0.2,1,1,1,-0.3,0,0);
+            add(new THREE.BoxGeometry(1.4,0.08,0.5), mat, 0,0.45,-0.2);
+            add(new THREE.SphereGeometry(0.08,6,6), new THREE.MeshBasicMaterial({color:0xffffff}), 0.25,0.7,0.9);
+            add(new THREE.SphereGeometry(0.08,6,6), new THREE.MeshBasicMaterial({color:0xffffff}), -0.25,0.7,0.9);
+        } else if (cfg.type==='wolf') {
+            add(new THREE.SphereGeometry(0.6,10,8), mat, 0,0.7,0,1.4,0.9,1.1);
+            add(new THREE.SphereGeometry(0.35,10,8), mat, 0,1.0,0.7,1,0.9,1.2);
+            add(new THREE.ConeGeometry(0.12,0.35,6), mat, 0.18,1.35,0.55); add(new THREE.ConeGeometry(0.12,0.35,6), mat, -0.18,1.35,0.55);
+            add(new THREE.BoxGeometry(0.18,0.5,0.18), dark, 0.35,0.25,0.35); add(new THREE.BoxGeometry(0.18,0.5,0.18), dark, -0.35,0.25,0.35);
+            add(new THREE.BoxGeometry(0.18,0.5,0.18), dark, 0.35,0.25,-0.35); add(new THREE.BoxGeometry(0.18,0.5,0.18), dark, -0.35,0.25,-0.35);
+        } else if (cfg.type==='drone') {
+            add(new THREE.SphereGeometry(0.55,10,10), mat, 0,0.9,0);
+            add(new THREE.TorusGeometry(0.8,0.08,8,18), dark, 0,0.9,0,Math.PI/2,0,0);
+            add(new THREE.CylinderGeometry(0.08,0.08,1.2,8), dark, 0,0.2,0);
+            add(new THREE.SphereGeometry(0.12,8,8), new THREE.MeshBasicMaterial({color:0xff4444}), 0,0.9,0.55);
+        } else if (cfg.type==='serpent') {
+            for(let i=0;i<5;i++) add(new THREE.SphereGeometry(0.32-i*0.03,8,8), mat, 0,0.5+i*0.08,-i*0.35,1.2,0.8,1.2);
+            add(new THREE.SphereGeometry(0.28,8,8), new THREE.MeshBasicMaterial({color:0xffffff}), 0.12,0.7,0.2);
+            add(new THREE.SphereGeometry(0.28,8,8), new THREE.MeshBasicMaterial({color:0xffffff}), -0.12,0.7,0.2);
+        } else if (cfg.type==='scarab') {
+            add(new THREE.SphereGeometry(0.55,10,8), mat, 0,0.45,0,1.1,0.7,1.3);
+            add(new THREE.SphereGeometry(0.28,8,8), dark, 0,0.55,0.7,1,0.8,1);
+            for(let i=0;i<3;i++){ add(new THREE.BoxGeometry(0.7,0.05,0.08), dark, 0.55,0.25,0.3-i*0.3,1,1,1,0,0,-0.4); add(new THREE.BoxGeometry(0.7,0.05,0.08), dark, -0.55,0.25,0.3-i*0.3,1,1,1,0,0,0.4); }
+        } else {
+            add(new THREE.SphereGeometry(0.55,10,10), mat, 0,0.9,0,1,1.2,1);
+            add(new THREE.ConeGeometry(0.55,1.2,10), mat, 0,0.1,0,1,1,1,Math.PI,0,0);
+            add(new THREE.SphereGeometry(0.1,8,8), new THREE.MeshBasicMaterial({color:0xffffff}), 0.18,1.0,0.45);
+            add(new THREE.SphereGeometry(0.1,8,8), new THREE.MeshBasicMaterial({color:0xffffff}), -0.18,1.0,0.45);
+        }
+        g.scale.setScalar(cfg.scale || 1);
+        g.userData = { isNPC:true, hp:cfg.hp, maxHp:cfg.hp, speed:cfg.speed, dmg:cfg.dmg, name:cfg.name, alive:true, attackCd:0, bob:Math.random()*Math.PI*2 };
+        return g;
+    }
+
+    buildNPCs(palette) {
+        this.npcs.forEach(n=>{ try{ this.surfaceGroup.remove(n.mesh); }catch(e){} });
+        this.npcs = [];
+        const cfg = this.getNPCConfig();
+        for (let i=0;i<cfg.count;i++) {
+            const mesh = this.makeNPCMesh(cfg);
+            const a = (i/cfg.count) * Math.PI * 2;
+            const r = this.config.radius + 1.2;
+            const dir = new THREE.Vector3(Math.cos(a)*0.8, 0.4 + (i%3)*0.2, Math.sin(a)*0.8).normalize();
+            mesh.position.copy(dir.multiplyScalar(r));
+            mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0), mesh.position.clone().normalize());
+            this.surfaceGroup.add(mesh);
+            this.npcs.push({ mesh, cfg, spawnDir: mesh.position.clone().normalize(), deadTimer:0 });
+        }
+    }
+
+    updateNPCs(delta, elapsed) {
+        if (this.state !== 'surface' || !this.npcs?.length) return;
+        const playerPos = this.player?.position;
+        if (!playerPos) return;
+        for (const npc of this.npcs) {
+            const m = npc.mesh;
+            if (!m.userData.alive) {
+                npc.deadTimer -= delta;
+                if (npc.deadTimer <= 0) {
+                    m.userData.alive = true; m.userData.hp = m.userData.maxHp; m.visible = true;
+                    const dir = npc.spawnDir.clone().applyAxisAngle(new THREE.Vector3(0,1,0), Math.random()*Math.PI*2).normalize();
+                    m.position.copy(dir.multiplyScalar(this.config.radius + 1.2));
+                }
+                continue;
+            }
+            const up = m.position.clone().normalize();
+            const toPlayer = playerPos.clone().sub(m.position);
+            const dist = toPlayer.length();
+            const tangentToPlayer = toPlayer.sub(up.clone().multiplyScalar(toPlayer.dot(up)));
+            if (tangentToPlayer.lengthSq() > 0.0001 && dist < 28) {
+                tangentToPlayer.normalize();
+                const speed = npc.cfg.speed * (dist > 10 ? 1 : 1.15);
+                m.position.addScaledVector(tangentToPlayer, speed * delta);
+            } else {
+                const tangent = new THREE.Vector3(-up.z, 0, up.x);
+                if (tangent.lengthSq() < 0.001) tangent.set(1,0,0);
+                tangent.normalize();
+                m.position.addScaledVector(tangent, npc.cfg.speed * 0.25 * delta * (Math.sin(elapsed + m.userData.bob) > 0 ? 1 : -1));
+            }
+            m.position.normalize().multiplyScalar(this.config.radius + 0.9 + Math.sin(elapsed*3 + m.userData.bob)*0.15);
+            const normal = m.position.clone().normalize();
+            const lookTarget = playerPos.clone();
+            const lookDir = lookTarget.sub(m.position); lookDir.sub(normal.clone().multiplyScalar(lookDir.dot(normal)));
+            if (lookDir.lengthSq() > 0.001) {
+                lookDir.normalize();
+                const right = new THREE.Vector3().crossVectors(lookDir, normal).normalize();
+                const mat = new THREE.Matrix4().makeBasis(right, normal, lookDir.clone().negate());
+                m.quaternion.slerp(new THREE.Quaternion().setFromRotationMatrix(mat), 0.08);
+            } else {
+                m.quaternion.slerp(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0,1,0), normal), 0.05);
+            }
+            m.userData.attackCd = Math.max(0, (m.userData.attackCd||0) - delta);
+            const d2 = m.position.distanceTo(playerPos);
+            if (d2 < 2.2 && m.userData.attackCd <= 0) {
+                this.damagePlayer(npc.cfg.dmg);
+                m.userData.attackCd = 1.2;
+                m.position.addScaledVector(playerPos.clone().sub(m.position).normalize(), -0.8).normalize().multiplyScalar(this.config.radius + 0.9);
+                window.NEXUS?.audio?.playTone({ frequency: 120, type:'sawtooth', duration:0.08, gain:0.05 });
+            }
+        }
+    }
+
+    damageNPC(npcObj, amount=1) {
+        const m = npcObj.mesh;
+        if (!m.userData.alive) return false;
+        m.userData.hp -= amount;
+        this.spawnDamageNumber(m.position.clone().add(new THREE.Vector3(0,1.2,0)), `${amount}`, '#ffcc66');
+        if (m.userData.hp <= 0) {
+            m.userData.alive = false; m.visible = false; npcObj.deadTimer = 6 + Math.random()*4;
+            this.score = (this.score||0) + 15;
+            window.NEXUS?.profile?.addXp(5);
+            window.NEXUS?.audio?.playTone({ frequency: 260, type:'square', duration:0.08, gain:0.04 });
+            return true;
+        }
+        return false;
+    }
+
     useAbility() {
         if (this.state !== 'surface' || this.cinematic || this.abilityCd > 0) return;
         this.abilityCd = this.abilityMaxCd;
@@ -1266,6 +1419,10 @@ export class PlanetDiveWorld {
             const d = wp.getWorldPosition(new THREE.Vector3()).distanceTo(origin);
             if (d < 35) this.hitWeakPoint(wp, 1, false);
         });
+        (this.npcs||[]).forEach(npc => {
+            if (!npc.mesh?.userData?.alive) return;
+            if (npc.mesh.position.distanceTo(origin) < 18) this.damageNPC(npc, 2);
+        });
         for (let i=this.bossProjectiles.length-1;i>=0;i--) {
             const p=this.bossProjectiles[i];
             if (p.mesh.position.distanceTo(origin) < 18) { this.scene.remove(p.mesh); this.bossProjectiles.splice(i,1); }
@@ -1273,7 +1430,7 @@ export class PlanetDiveWorld {
     }
 
     shoot() {
-        if (this.state !== 'surface' || this.bossDefeated || this.cinematic) return;
+        if (this.state !== 'surface' || this.cinematic) return;
         const now = performance.now() / 1000;
         const stats = this.getPlayerStats?.() || { damage:1, fireRate:1, critChance:0 };
         const cooldown = 0.22 * (stats.fireRate || 1);
@@ -1292,10 +1449,25 @@ export class PlanetDiveWorld {
         this.createBeam(origin, dir);
 
         const ray = new THREE.Raycaster(origin, dir, 0, 220);
-        const hits = ray.intersectObjects(this.weakPoints.filter(w => w.userData.alive), false);
-        if (hits.length) {
-            const crit = Math.random() < (stats.critChance || 0);
-            this.hitWeakPoint(hits[0].object, (stats.damage || 1) * (crit ? 2 : 1), crit);
+        if (!this.bossDefeated) {
+            const hits = ray.intersectObjects(this.weakPoints.filter(w => w.userData.alive), false);
+            if (hits.length) {
+                const crit = Math.random() < (stats.critChance || 0);
+                this.hitWeakPoint(hits[0].object, (stats.damage || 1) * (crit ? 2 : 1), crit);
+                return;
+            }
+        }
+        // NPCs
+        const npcMeshes = [];
+        for (const npc of (this.npcs||[])) { if (npc.mesh?.userData?.alive) npcMeshes.push(npc.mesh); }
+        if (npcMeshes.length) {
+            const hitsNpc = ray.intersectObjects(npcMeshes, true);
+            if (hitsNpc.length) {
+                let obj = hitsNpc[0].object;
+                while (obj && !obj.userData?.isNPC && obj.parent) obj = obj.parent;
+                const npc = (this.npcs||[]).find(n => n.mesh === obj);
+                if (npc) this.damageNPC(npc, (stats.damage || 1));
+            }
         }
     }
 
@@ -1682,6 +1854,7 @@ export class PlanetDiveWorld {
             }
             this.updateBeacons(delta, elapsed);
             this.updateBoss(delta, elapsed);
+            this.updateNPCs(delta, elapsed);
             this.updateBossProjectiles(delta);
             this.updateDamageNumbers(delta);
             this.updateHitMarker(delta);
@@ -1895,6 +2068,7 @@ export class PlanetDiveWorld {
         this.beams = [];
         this.bossProjectiles.forEach(p => { try { this.scene.remove(p.mesh); } catch(e){} });
         this.bossProjectiles = [];
+        this.npcs = [];
         this.pickups.forEach(p => { try { this.scene.remove(p.mesh); } catch(e){} });
         this.pickups = [];
         this.disposables.forEach(d => { try { d.dispose(); } catch (e) { /* noop */ } });

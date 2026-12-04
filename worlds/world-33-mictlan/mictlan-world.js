@@ -1,4 +1,4 @@
-import { PlanetDiveWorld } from '../planet-dive.js?v=40';
+import { PlanetDiveWorld } from '../planet-dive.js?v=42';
 
 export class MictlanWorld extends PlanetDiveWorld {
     constructor(scene, camera, renderer) {

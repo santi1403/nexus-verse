@@ -1,4 +1,4 @@
-import { WORLDS, getWorldEntry, NEXUS_VERSION } from './world-registry.js?v=56';
+import { WORLDS, getWorldEntry, NEXUS_VERSION } from './world-registry.js?v=58';
 import { AssetManager } from './core/asset-manager.js?v=50';
 import { NEXUSProfile, SKILLS, ITEMS } from './core/profile.js?v=50';
 import { SettingsPanel } from './ui/settings.js?v=50';
